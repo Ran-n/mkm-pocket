@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.428071
-+ Revised: 	2026/12/10 13:58:58.428071
++ Revised: 	2026/12/10 16:53:57.250027
 */
 
 /*
@@ -37,6 +37,52 @@ object FakeCardmarket {
           <button type="submit">Log in</button>
         </form>
         <form id="address"><input type="text" name="postcode" id="postcode"></form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    private const val SIGN_IN_FORM =
+        """<form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
+          <input type="text" name="username" id="username">
+          <input type="password" name="userPassword" id="password">
+        </form>"""
+
+    /** The sign-in form next to a change-password form, which must stay empty. */
+    val CHANGE_PASSWORD =
+        """
+        <html><body>
+        $SIGN_IN_FORM
+        <form id="change" method="post" action="/en/OnePiece/Account/Password">
+          <input type="text" name="accountName" id="account-name">
+          <input type="password" name="oldPassword" id="old-password">
+          <input type="password" name="newPassword" id="new-password">
+        </form>
+        <form id="signup" method="post" action="/en/OnePiece/Register">
+          <input type="email" name="email" id="signup-email">
+          <input type="password" name="password" id="signup-password" autocomplete="new-password">
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** The sign-in form next to a form that posts to another site, which must stay empty. */
+    val OFF_SITE_FORM =
+        """
+        <html><body>
+        $SIGN_IN_FORM
+        <form id="elsewhere" method="post" action="https://phishing.example/collect">
+          <input type="text" name="user" id="elsewhere-user">
+          <input type="password" name="pass" id="elsewhere-password">
+        </form>
+        <form id="clobbered" method="post" action="https://phishing.example/collect">
+          <input type="hidden" name="action" value="/en/OnePiece/Login">
+          <input type="text" name="user" id="clobbered-user">
+          <input type="password" name="pass" id="clobbered-password">
+        </form>
+        <form id="plain" method="post" action="http://www.cardmarket.com/en/OnePiece/Login">
+          <input type="text" name="user" id="plain-user">
+          <input type="password" name="pass" id="plain-password">
+        </form>
         $SUBMIT_GUARD
         </body></html>
         """.trimIndent()

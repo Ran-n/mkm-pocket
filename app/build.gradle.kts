@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:02.900971
-+ Revised: 	2026/12/10 13:58:58.049012
++ Revised: 	2026/12/10 16:53:57.213735
 */
 
 // :app — the Android application: the entry Activity, the wiring of every
@@ -33,7 +33,7 @@ android {
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
         testInstrumentationRunner = "com.breren.mkm.pocket.app.PocketTestRunner"
-        // Each instrumented test in a fresh process with no saved servers (Test Orchestrator).
+        // Each instrumented test in a fresh process with no saved login (Test Orchestrator).
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
         buildConfigField("String", "RELEASE_TARGET", "\"\"")
     }
@@ -97,12 +97,9 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.okhttp.tls)
-    androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.test.services.storage)
     androidTestImplementation(libs.biometric)
     debugImplementation(libs.compose.ui.test.manifest)

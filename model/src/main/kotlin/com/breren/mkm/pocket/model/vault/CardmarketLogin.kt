@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:05.921252
-+ Revised: 	2026/12/10 13:59:05.921252
++ Revised: 	2026/12/10 16:53:57.934168
 */
 
 /*
@@ -92,9 +92,10 @@ object LoginCodec {
         val saved =
             try {
                 json.decodeFromString(Saved.serializer(), text)
-            } catch (error: IllegalArgumentException) {
-                // SerializationException is one too: malformed JSON and missing fields both land here.
-                throw VaultException(VaultProblem.UNREADABLE, error)
+            } catch (ignored: IllegalArgumentException) {
+                // SerializationException is one too: malformed JSON and missing fields both land here. Its message
+                // can quote the JSON, password included, so it is never chained or logged; UNREADABLE says it all.
+                throw VaultException(VaultProblem.UNREADABLE)
             }
         if (saved.version > VERSION) throw VaultException(VaultProblem.UNREADABLE)
         return CardmarketLogin(saved.username, saved.password, saved.authenticatorSecret)

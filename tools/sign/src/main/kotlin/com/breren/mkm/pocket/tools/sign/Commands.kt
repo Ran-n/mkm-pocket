@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.018541
-+ Revised: 	2026/12/10 13:59:12.727281
++ Revised: 	2026/12/10 16:53:58.615621
 */
 
 /*
@@ -39,6 +39,8 @@ object Commands {
         } catch (error: IOException) {
             throw ToolException("couldn't write $path: ${error.message}", error)
         }
+        ownerOnly(file, io)
+        io.err.println("encrypt $path with gpg and delete the plain file once it is backed up")
         printPublic(ReleaseKey.fromSecret(secret), io)
         return 0
     }
@@ -142,16 +144,22 @@ object Commands {
         asset: File,
         version: String,
     ) {
-        val prefix = "${ReleaseTarget.APP}-$version-"
-        if (!asset.name.startsWith(
-                prefix,
-            )
-        ) {
-            throw ToolException(
-                "${asset.name}: an asset of $version is named $prefix…; sign from the release's checkout",
-            )
+        val expected = ReleaseTarget.assetName(version)
+        if (asset.name != expected) {
+            throw ToolException("${asset.name}: the release of $version is $expected; sign from the release's checkout")
         }
         if (!asset.isFile) throw ToolException("${asset.path} is not a file")
+    }
+
+    // A fresh key is a plain file until it is encrypted (docs/development.md, "Release keys"): owner-only meanwhile.
+    private fun ownerOnly(
+        file: File,
+        io: ToolIo,
+    ) {
+        val done =
+            file.setReadable(false, false) && file.setReadable(true, true) &&
+                file.setWritable(false, false) && file.setWritable(true, true)
+        if (!done) io.err.println("warning: couldn't make ${file.path} readable by its owner only")
     }
 
     private fun printPublic(

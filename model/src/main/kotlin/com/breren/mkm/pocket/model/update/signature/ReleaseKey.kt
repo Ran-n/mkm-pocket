@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.329361
-+ Revised: 	2026/12/10 13:59:05.760330
++ Revised: 	2026/12/10 16:53:57.905313
 */
 
 /*
@@ -34,7 +34,8 @@ class ReleaseKey(
     fun minisignForm(): String =
         Base64.getEncoder().encodeToString(byteArrayOf('E'.code.toByte(), 'd'.code.toByte()) + keyId + publicKey)
 
-    /** Bouncy Castle's form, or null when the bytes aren't a valid Ed25519 point (such a key trusts nothing). */
+    /** Bouncy Castle's form, or null when Bouncy Castle refuses the bytes. A key that isn't a real point is not
+     * refused here: it simply never verifies a signature, so it trusts nothing either. */
     internal fun parameters(): Ed25519PublicKeyParameters? =
         try {
             Ed25519PublicKeyParameters(publicKey, 0)
@@ -54,13 +55,9 @@ class ReleaseKey(
 
         /** The key in 64 hex characters; [IllegalArgumentException] otherwise. */
         fun fromHex(hex: String): ReleaseKey {
-            require(
-                hex.length == KEY_BYTES * 2 &&
-                    hex.all {
-                        it in "0123456789abcdefABCDEF"
-                    },
-            ) { "a public key is $KEY_BYTES bytes of hex" }
-            return ReleaseKey(hex.chunked(2).map { it.toInt(radix = 16).toByte() }.toByteArray())
+            val bytes = hexBytes(hex, KEY_BYTES)
+            requireNotNull(bytes) { "a public key is $KEY_BYTES bytes of hex" }
+            return ReleaseKey(bytes)
         }
 
         /** The public key of a 32-byte secret seed. */

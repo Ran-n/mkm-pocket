@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/10 13:59:05.175145
++ Revised: 	2026/12/10 16:53:57.783457
 */
 
 /*
@@ -87,7 +87,8 @@ object UpdateDecision {
         return if (newer != null && checkedAt != null) UpdateStatus.NoBuild(newer, checkedAt) else decided
     }
 
-    private fun isWanted(
+    /** Newer than [current], and not a pre-release unless [current] is one. */
+    fun isWanted(
         version: Version,
         current: Version,
     ): Boolean = version > current && (!version.isPreRelease || current.isPreRelease)
@@ -136,7 +137,12 @@ class Updater(
             log.warn("check_failed", "reasons" to failures)
             return UpdateStatus.Failed(UpdateFailure.AllSources(failures))
         }
-        val newest = answers.mapNotNull { it.release?.offer }.fold(null, ::newer)
+        // Only offers this copy would take compete: a pre-release on one forge mustn't hide the other's release.
+        val newest =
+            answers
+                .mapNotNull { it.release?.offer }
+                .filter { UpdateDecision.isWanted(it.version, copy.version) }
+                .fold(null, ::newer)
         val unbuilt =
             answers
                 .mapNotNull {
@@ -169,9 +175,15 @@ class Updater(
         error: Throwable,
     ): UpdateFailure =
         when (error) {
-            is TimeoutCancellationException -> UpdateFailure.Network(NetworkReason.TimedOut)
+            is TimeoutCancellationException -> {
+                log.warn("source_timed_out", "source" to forge.name)
+                UpdateFailure.Network(NetworkReason.TimedOut)
+            }
             is CancellationException -> throw error
-            is UpdateException -> error.failure
+            is UpdateException -> {
+                log.warn("source_failed", "source" to forge.name, "failure" to error.failure)
+                error.failure
+            }
             is OfferException -> {
                 log.warn("answer_unreadable", "source" to forge.name, "detail" to error.message)
                 UpdateFailure.BadAnswer(error.message.orEmpty())

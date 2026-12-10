@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.798094
-+ Revised: 	2026/12/10 13:59:14.873056
++ Revised: 	2026/12/10 16:53:58.987262
 */
 
 /*
@@ -44,6 +44,15 @@ class ContrastTest {
             "onPrimaryContainer" to (scheme.onPrimaryContainer to scheme.primaryContainer),
             "onError" to (scheme.onError to scheme.error),
             "onErrorContainer" to (scheme.onErrorContainer to scheme.errorContainer),
+            "onSecondary" to (scheme.onSecondary to scheme.secondary),
+            "onSecondaryContainer" to (scheme.onSecondaryContainer to scheme.secondaryContainer),
+            "onTertiary" to (scheme.onTertiary to scheme.tertiary),
+            "onTertiaryContainer" to (scheme.onTertiaryContainer to scheme.tertiaryContainer),
+            "inverseOnSurface" to (scheme.inverseOnSurface to scheme.inverseSurface),
+            "onSurface on a dialog" to (scheme.onSurface to scheme.surfaceContainerHigh),
+            "onSurface on a menu" to (scheme.onSurface to scheme.surfaceContainer),
+            "primary on a dialog" to (scheme.primary to scheme.surfaceContainerHigh),
+            "onSurfaceVariant on the top container" to (scheme.onSurfaceVariant to scheme.surfaceContainerHighest),
         )
     }
 

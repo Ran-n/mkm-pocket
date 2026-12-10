@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/10 13:59:07.191471
++ Revised: 	2026/12/10 16:53:58.115185
 */
 
 /*
@@ -184,6 +184,22 @@ class UpdateControllerTest : UpdateControllerFixture() {
         val timedOut = UpdateFailure.Network(NetworkReason.TimedOut)
         val reasons = FakeReleaseServer.FORGES.map { SourceFailure(it.name, timedOut) }
         assertEquals(UpdateStatus.Failed(UpdateFailure.AllSources(reasons)), controller.settled().status)
+    }
+
+    @Test
+    fun `a due automatic check doesn't cut a check now under way`() {
+        server.publish("1.1.0", ByteArray(10))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        clock.advance(Duration.ofDays(2))
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+
+        controller.checkNow()
+        controller.checkIfDue()
+
+        // Only the manual check shows its failure over a known offer; an automatic one would have kept the offer.
+        assertTrue(controller.settled().status is UpdateStatus.Failed)
     }
 
     @Test

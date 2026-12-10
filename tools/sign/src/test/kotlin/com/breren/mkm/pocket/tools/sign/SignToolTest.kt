@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.112953
-+ Revised: 	2026/12/10 13:59:12.970394
++ Revised: 	2026/12/10 16:53:58.716478
 */
 
 /*
@@ -21,6 +21,7 @@ import com.breren.mkm.pocket.model.update.signature.Statement
 import com.breren.mkm.pocket.model.update.signature.toHex
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -97,7 +98,27 @@ class SignToolTest {
         val asset = File(dir, ReleaseTarget.assetName("1.2.2")).apply { writeBytes(byteArrayOf(1)) }
 
         assertEquals(EXIT_FAILED, run(listOf("sign", "-", asset.path), io(strangerKey())))
-        assertTrue(err.toString().contains("an asset of 1.2.3 is named mkm-pocket-1.2.3-"))
+        assertTrue(err.toString().contains("the release of 1.2.3 is mkm-pocket-1.2.3-android-universal-portable.apk"))
+    }
+
+    @Test
+    fun `a file that only starts like the release is refused`() {
+        checkout("1.2.3")
+        val asset = File(dir, "mkm-pocket-1.2.3-anything.apk").apply { writeBytes(byteArrayOf(1)) }
+
+        assertEquals(EXIT_FAILED, run(listOf("sign", "-", asset.path), io(strangerKey())))
+        assertFalse(File(asset.path + ".minisig").exists())
+    }
+
+    @Test
+    fun `a version that isn't plain semver is refused`() {
+        listOf("v1.2.3", "1.2.3+build.5", "1.2").forEach { version ->
+            checkout(version)
+            err.reset()
+
+            assertEquals(EXIT_FAILED, run(listOf("asset-name"), io()), version)
+            assertTrue(err.toString().contains("mkmPocketVersion"), version)
+        }
     }
 
     @Test

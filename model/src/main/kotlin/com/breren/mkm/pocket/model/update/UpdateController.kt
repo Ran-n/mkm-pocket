@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/10 13:59:04.901119
++ Revised: 	2026/12/10 16:53:57.752083
 */
 
 /*
@@ -61,6 +61,8 @@ data class UpdateView(
     val banner: UpdateBanner? = null,
     /** The last offer a check found, kept when a later check fails: what Install update installs. */
     val offer: ReleaseOffer? = null,
+    /** A check is under way (About shows it, and Check now waits for it). */
+    val checking: Boolean = false,
 )
 
 /** Runs checks and installs; publishes [view]. */
@@ -89,10 +91,11 @@ class UpdateController(
 
     val view: StateFlow<UpdateView> = mutableView.asStateFlow()
 
-    /** Checks when automatic checks are on and one is due (UpdateSchedule asks). */
+    /** Checks when automatic checks are on and one is due (UpdateSchedule asks); never cuts a check under way. */
     fun checkIfDue() {
         val settings = mutableView.value.settings
         if (copy.build == BuildKind.Source || !settings.checkAutomatically || !isDue(settings)) return
+        if (checkJob?.isActive == true) return
         runCheck(CheckKind.AUTOMATIC)
     }
 
@@ -211,14 +214,19 @@ class UpdateController(
     private fun runCheck(kind: CheckKind) {
         if (copy.build == BuildKind.Source) return
         checkJob?.cancel()
+        mutableView.update { it.copy(checking = true) }
         checkJob =
             scope.launch {
-                val settings = mutableView.value.settings
-                val skipped = settings.skippedVersion?.let(Version::parse)
-                val now = clock.now()
-                when (val status = updater.check(skipped, now)) {
-                    is UpdateStatus.Failed -> failed(status, kind, now)
-                    else -> succeeded(status, now)
+                try {
+                    val settings = mutableView.value.settings
+                    val skipped = settings.skippedVersion?.let(Version::parse)
+                    val now = clock.now()
+                    when (val status = updater.check(skipped, now)) {
+                        is UpdateStatus.Failed -> failed(status, kind, now)
+                        else -> succeeded(status, now)
+                    }
+                } finally {
+                    mutableView.update { it.copy(checking = false) }
                 }
             }
     }

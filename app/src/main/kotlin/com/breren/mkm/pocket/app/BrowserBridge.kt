@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.815874
-+ Revised: 	2026/12/10 13:58:59.815874
++ Revised: 	2026/12/10 16:53:57.376329
 */
 
 /*
@@ -17,12 +17,17 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
@@ -43,9 +48,21 @@ class BrowserBridge(
     private val log: Logger,
     private val renewWebView: () -> Unit,
 ) : BrowserEvents {
+    /** How far the page has loaded (100: done); the browser slot draws a bar below 100. */
+    var progress by mutableIntStateOf(DONE)
+        private set
+
     override fun pageShown(url: String) = access.pageShown(url)
 
-    override fun pageProblem(problem: Problem) = access.pageProblem(problem)
+    override fun pageProgress(percent: Int) {
+        progress = percent
+    }
+
+    // A load that fails may never report 100: the bar goes with the problem card.
+    override fun pageProblem(problem: Problem) {
+        progress = DONE
+        access.pageProblem(problem)
+    }
 
     /** A new web view replaces the dead one, behind the problem screen; Try again loads the page in it. */
     override fun rendererGone() {
@@ -105,6 +122,25 @@ fun BrowserView(
     modifier: Modifier,
     open: AccessState.Open,
     holder: WebViewHolder,
+    progress: () -> Int,
+) {
+    Box(modifier = modifier) {
+        WebViewSlot(Modifier.fillMaxSize(), open, holder)
+        val percent = progress()
+        if (percent < DONE) {
+            LinearProgressIndicator(
+                progress = { percent / DONE.toFloat() },
+                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+            )
+        }
+    }
+}
+
+@Composable
+private fun WebViewSlot(
+    modifier: Modifier,
+    open: AccessState.Open,
+    holder: WebViewHolder,
 ) {
     key(holder.generation) {
         val browser = holder.obtain()
@@ -121,3 +157,5 @@ fun BrowserView(
         )
     }
 }
+
+private const val DONE = 100

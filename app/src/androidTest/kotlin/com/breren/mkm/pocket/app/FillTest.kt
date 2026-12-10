@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.608079
-+ Revised: 	2026/12/10 13:58:58.608079
++ Revised: 	2026/12/10 17:00:41.334141
 */
 
 /*
@@ -76,6 +76,37 @@ class FillTest {
     }
 
     @Test
+    fun formsThatChangeOrCreateAPasswordStayEmpty() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.CHANGE_PASSWORD)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        for (id in listOf("account-name", "old-password", "new-password", "signup-email", "signup-password")) {
+            assertEquals(id, "\"\"", harness.field(id))
+        }
+    }
+
+    @Test
+    fun formsThatPostAnywhereButCardmarketOverHttpsStayEmpty() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.OFF_SITE_FORM)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        for (id in listOf(
+            "elsewhere-user",
+            "elsewhere-password",
+            "clobbered-user",
+            "clobbered-password",
+            "plain-user",
+            "plain-password",
+        )) {
+            assertEquals(id, "\"\"", harness.field(id))
+        }
+    }
+
+    @Test
     fun aLockedAppFillsNothing() {
         harness.setUpAndOpen()
         AppHarness.onMain { harness.container.access.lock() }
@@ -92,7 +123,7 @@ class FillTest {
         MemoryLoginVault.saved = CardmarketLogin("card-buyer", "pw", "")
         AppHarness.onMain { harness.container.access.start() }
         harness.waitFor("the login open") { harness.container.access.login != null }
-        harness.waitForWebView()
+        harness.waitUntilHomeFailed()
 
         harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE)
 

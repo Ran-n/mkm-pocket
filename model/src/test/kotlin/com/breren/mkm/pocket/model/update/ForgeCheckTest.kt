@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.969125
-+ Revised: 	2026/12/10 13:59:06.936134
++ Revised: 	2026/12/10 16:53:58.085527
 */
 
 /*
@@ -58,6 +58,18 @@ class ForgeCheckTest {
             assertEquals(Version(1, 2, 0), offer.version)
             assertEquals("GitLab", offer.source)
             assertEquals(listOf("GitHub", "GitLab"), server.requests.sorted())
+        }
+
+    @Test
+    fun `a pre-release on one forge doesn't hide the other forge's release`() =
+        runTest {
+            server.publish("1.1.0", apk, forges = listOf(Forges.GITHUB))
+            server.publish("1.2.0-beta.1", apk, forges = listOf(Forges.GITLAB))
+
+            val offer = offered()
+
+            assertEquals(Version(1, 1, 0), offer.version)
+            assertEquals("GitHub", offer.source)
         }
 
     @Test
@@ -181,7 +193,7 @@ class ForgeCheckTest {
                 .answer(Forges.GITHUB, "1.1.0", name, "${FakeReleaseServer.FILES}/$name")
                 .replace("$name.minisig", "$name.sig")
 
-        assertNull(ReleaseOfferReader.read(Forges.GITHUB, answer))
+        assertNull(ReleaseOfferReader.release(Forges.GITHUB, answer).offer)
     }
 
     @Test
@@ -191,7 +203,7 @@ class ForgeCheckTest {
             listOf(name, "$name.b3", "$name.minisig").joinToString(",") { """{"name":"$it","url":"https://f/$it"}""" }
         val answer = """{"tag_name":"2.0.0","_links":{"self":"https://p"},"assets":{"links":[$links]}}"""
 
-        val offer = ReleaseOfferReader.read(Forges.GITLAB, answer)!!
+        val offer = ReleaseOfferReader.release(Forges.GITLAB, answer).offer!!
 
         assertEquals(Version(2, 0, 0), offer.version)
         assertEquals("https://f/$name.minisig", offer.signatureUrl)
@@ -200,7 +212,7 @@ class ForgeCheckTest {
     @Test
     fun `a tag that is not a version is refused`() {
         assertThrows<OfferException> {
-            ReleaseOfferReader.read(Forges.GITHUB, """{"tag_name":"latest","html_url":"h","assets":[]}""")
+            ReleaseOfferReader.release(Forges.GITHUB, """{"tag_name":"latest","html_url":"h","assets":[]}""")
         }
     }
 

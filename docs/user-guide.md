@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/10 14:10:24.127086
++ Revised: 	2026/12/10 16:53:57.535937
 -->
 
 # User guide
@@ -54,14 +54,16 @@ purpose, and the app asks for your sign-in again.
 
 ## Signing in to Cardmarket
 
-When Cardmarket asks you to sign in, open the menu (top right) and press
-**Fill in my sign-in**: the app types your username, password and the current
-code, and ticks "remember me". You press **Log in** yourself; the app never
-sends the form. The code chip in the bar shows the current code and its
-seconds left; tap it to copy the code.
+When Cardmarket shows its sign-in page, the app fills in your username and
+password and ticks "remember me" as soon as the page has loaded; on the code
+page it puts in the current code, and a new one each time it expires. You
+press **Log in** yourself; the app never sends the form. If a field stays
+empty (the page changed after loading), open the menu (top right) and press
+**Fill in my sign-in** to fill it again. The code chip in the bar shows the
+current code and its seconds left; tap it to copy the code.
 
-Cardmarket keeps you signed in for about 30 days; then it asks again and the
-fill makes that one tap.
+Cardmarket asks for the password and code again about every 30 days; with the
+fill that is one tap.
 
 Secure (`https`) pages open inside the app, so a payment page comes back to
 Cardmarket by itself; mail and phone links open in their apps. Your sign-in
@@ -71,7 +73,7 @@ is only ever filled into Cardmarket's own pages.
 
 | Item | What it does |
 |---|---|
-| **Fill in my sign-in** | Fills in Cardmarket's sign-in form |
+| **Fill in my sign-in** | Fills in Cardmarket's sign-in form again (it is filled when the page loads) |
 | **Copy the code** | Copies the current code (hidden from the clipboard preview) |
 | **Reload the page** | Reloads the page |
 | **Change my sign-in** | Edits the saved username, password or key |
@@ -104,7 +106,7 @@ third-party code and links.
 | Cardmarket's certificate isn't trusted | Check the phone's date and the network (a public Wi-Fi login page can cause it), then **Try again**. It can't be skipped. |
 | A new fingerprint was added to this phone | Android disabled the key; **Enter it again**. |
 | The saved sign-in can't be read | **Enter it again**. |
-| Set up a screen lock or a fingerprint | Add one in Android's settings, then **Try again**. |
+| Set up a screen lock on this phone first | Add one in Android's settings (on Android 9 and 10, also a fingerprint or face), then **Try again**. |
 | Too many tries | Unlock the phone with its screen lock, then **Try again**. |
 | Current code doesn't match the authenticator app | The key is wrong or the phone's clock is off; set the time to automatic. |
 | An update wasn't installed (checksum or signature) | The download was damaged or not genuine; try again later and report it if it repeats. |

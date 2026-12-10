@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 23:37:48.289540
-+ Revised: 	2026/12/10 13:59:04.625296
++ Revised: 	2026/12/10 16:53:57.689688
 */
 
 /*
@@ -11,7 +11,10 @@
  * a quit, the coroutine's cancellation), and whether a quit came after an
  * install began. A quit abandons a session only while its confirmation
  * hasn't been shown: once Android's window is up the person decides
- * there, and an install they approved is never abandoned under them.
+ * there, and an install they approved is never abandoned under them by a
+ * quit. The coroutine's cancellation ends the session whatever is shown:
+ * that is the Updater's 15-minute wait for an answer running out, after
+ * which the update can be tried again from About.
  */
 package com.breren.mkm.pocket.model.update
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.490922
-+ Revised: 	2026/12/10 13:59:03.490922
++ Revised: 	2026/12/10 16:53:57.598975
 */
 
 /*
@@ -28,10 +28,14 @@ import com.breren.mkm.pocket.model.vault.VaultException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Runs setup, unlocking, locking and forgetting; publishes [view]. [home] is where Cardmarket opens. */
 class AccessController(
@@ -45,6 +49,9 @@ class AccessController(
     private var job: Job? = null
     private var shownUrl: String? = null
     private var visits = 0
+
+    // The kind of the form shown last, so a second Save tap during Saving keeps it (EDIT keeps its Cancel).
+    private var setupKind = SetupKind.FIRST
 
     /** What the screen draws. */
     val view: StateFlow<AccessState> = mutableView.asStateFlow()
@@ -70,7 +77,7 @@ class AccessController(
     /** Checks [draft] and, when it is complete, seals it in the vault (the person unlocks) and opens Cardmarket. */
     fun save(draft: CardmarketLogin) =
         launchFlow {
-            val kind = (mutableView.value as? AccessState.Setup)?.kind ?: SetupKind.FIRST
+            val kind = setupKind
             val problems = LoginForm.problems(draft)
             if (problems.isNotEmpty()) {
                 log.info("form_incomplete", "problems" to problems)
@@ -81,6 +88,7 @@ class AccessController(
             val saved = attempt({ AccessState.Setup(kind, draft, problem = it) }) { vault.save(cleaned) }
             if (saved != null) {
                 log.info("login_saved", "kind" to kind, "has_secret" to (cleaned.totp != null))
+                currentCoroutineContext().ensureActive()
                 openWith(cleaned)
             }
         }
@@ -99,16 +107,26 @@ class AccessController(
         openWith(open)
     }
 
-    /** Deletes the saved login and signs out of Cardmarket on this phone (its cookies, storage and cache). */
-    fun forget() =
+    /**
+     * Deletes the saved login and signs out of Cardmarket on this phone (its cookies, storage and cache). The login
+     * is dropped at once, and the deleting runs to its end even if another action starts meanwhile.
+     */
+    fun forget() {
+        login = null
+        shownUrl = null
         launchFlow {
-            login = null
-            shownUrl = null
-            vault.forget()
-            browserData.clear()
+            withContext(NonCancellable) {
+                // Signed out of Cardmarket even when the vault fails to delete something (that failure still shows).
+                try {
+                    vault.forget()
+                } finally {
+                    browserData.clear()
+                }
+            }
             log.info("login_forgotten")
             show(AccessState.Setup(SetupKind.FIRST))
         }
+    }
 
     /** The web view shows [url]. */
     fun pageShown(url: String) {
@@ -136,18 +154,21 @@ class AccessController(
     }
 
     /** Back after the lock timeout: forgets the opened login and asks to unlock again, returning to the same page. */
-    fun relock() =
+    fun relock() {
+        // Only an open login needs locking: a locked or first-run screen holds nothing to hide, and a save under way
+        // (the person just confirmed it's them) must not be cancelled for it; it ends in Cardmarket, unlocked.
+        if (login == null || mutableView.value == AccessState.Saving) return
+        login = null
         launchFlow {
-            // Only an open login needs locking: a locked or first-run screen holds nothing to hide.
-            if (login == null) return@launchFlow
-            login = null
             log.info("locked_after_timeout")
             unlockSaved()
         }
+    }
 
     private suspend fun unlockSaved() {
         show(AccessState.Unlocking)
         val opened = attempt(::lockedOrReenter) { vault.open() } ?: return
+        currentCoroutineContext().ensureActive()
         log.info("unlocked")
         openWith(opened)
     }
@@ -169,16 +190,17 @@ class AccessController(
         failed: (Problem) -> AccessState,
         action: suspend () -> T,
     ): T? {
-        val problem =
+        val failure =
             try {
                 return action()
             } catch (error: VaultException) {
-                Problems.of(error.problem)
+                error
             }
+        val problem = Problems.of(failure.problem)
         if (problem ==
             Problem.APP_FAILURE
         ) {
-            log.error("vault_failed", null)
+            log.error("vault_failed", failure)
         } else {
             log.warn("vault_refused", "problem" to problem)
         }
@@ -187,6 +209,7 @@ class AccessController(
     }
 
     private fun show(state: AccessState) {
+        if (state is AccessState.Setup) setupKind = state.kind
         mutableView.value = state
     }
 

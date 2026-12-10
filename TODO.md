@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/10 14:10:18.203546
++ Revised: 	2026/12/10 16:53:57.180591
 -->
 
 # TODO
@@ -21,7 +21,7 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **2** |
+| **4** | **3** |
 
 Next item number: 5
 
@@ -29,7 +29,7 @@ Next item number: 5
 
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
 - [2. Check the Cardmarket sign-in on a real phone](#2-check-the-cardmarket-sign-in-on-a-real-phone)
-- [3. Publish the first release and update a phone from N to N+1](#3-publish-the-first-release-and-update-a-phone-from-n-to-n1)
+- [3. Update a phone from 0.1.0 to the next release](#3-update-a-phone-from-010-to-the-next-release)
 - [4. Check every push and merge request in CI, with pinned actions](#4-check-every-push-and-merge-request-in-ci-with-pinned-actions)
 
 ## Adding an item
@@ -151,13 +151,13 @@ in a plain file.
 **Why:** every test runs against fake Cardmarket pages on a `.invalid` host
 (no test may reach Cardmarket from the dev PC). Whether the real sign-in form
 matches the fill script's field guesses, whether Cloudflare's bot check lets
-the WebView through, and how long Cardmarket keeps the session are only
-known on a phone.
+the WebView through, and whether Cardmarket really keeps the session about
+30 days (the owner's experience on the desktop) are only known on a phone.
 **Goal:** on the owner's phone the app fills the real sign-in form, the owner
 taps **Log in** and stays signed in across restarts.
 
 ### Behaviour
-- After setup and a fingerprint, Cardmarket opens; **Fill sign-in** puts the
+- After setup and a fingerprint, Cardmarket opens; its sign-in page gets the
   username, password and current code in the right fields and ticks
   "remember me"; nothing is submitted.
 - Closing and reopening the app (fingerprint again) shows Cardmarket still
@@ -181,31 +181,26 @@ taps **Log in** and stays signed in across restarts.
 - [ ] The session survives an app restart.
 - [ ] A new fingerprint asks for the login again.
 
-## 3. Publish the first release and update a phone from N to N+1
+## 3. Update a phone from 0.1.0 to the next release
 
 `[Pending manual review]`
 
-**Why:** the app looks for updates on GitHub and GitLab; until a release
-is published there, no phone can update itself.
-**Goal:** a tag gives a signed APK with `.b3` and `.minisig`, the server
-offers it, and the phone installs it itself.
+**Why:** 0.1.0 is the first published release; the in-app update from one
+real release to the next has only been tested against fake forges
+(`UpdateTest`, `FakeForges`).
+**Goal:** a phone with 0.1.0 finds the next release on GitHub or GitLab,
+checks its signature and checksum, and installs it itself.
 
 ### Implementation
-1. Create the repositories (GitHub, GitLab, Codeberg; ask visibility) and push.
-2. The first release keeps `mkmPocketVersion=0.1.0`: promote the changelog's
-   `[Unreleased]`, commit, tag `v0.1.0` and push the tag (the forges' CI makes
-   a draft release with the unsigned APK and its attestation).
-3. On the dev PC, from the tag's checkout:
-   `packaging/android/sign-release.sh` (signs the APK with the release
-   keystore, writes `dist/mkm-pocket-<version>-android-universal-portable.apk`
-   with its `.b3` and `.minisig`; asks for the GPG passphrase).
-4. Attach the three files to each forge's draft release and publish it.
-5. Install version N on the phone, publish N+1, open **About ›
-   Check now**, update.
+1. On the phone, uninstall any debug or test build (it is signed with another
+   key) and install `mkm-pocket-0.1.0-android-universal-portable.apk` from a
+   release page.
+2. Publish the next release the usual way (`docs/development.md`, "Releases").
+3. On the phone: **About › Check now**, then **Install update**.
 
 ### Done when
-- [ ] The phone updates itself from N to N+1.
-- [ ] The release is on the three forges with its `.b3` and `.minisig`.
+- [ ] The phone updates itself from 0.1.0 to the next release.
+- [ ] After the update, the saved sign-in still opens with the fingerprint.
 
 ## 4. Check every push and merge request in CI, with pinned actions
 
@@ -245,7 +240,9 @@ SHA with its version in a comment.
 3. `.gitlab-ci.yml`: a `check` job on the same image with
    `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and
    `- if: $CI_COMMIT_BRANCH`, running `./gradlew --no-daemon build`; pin the
-   image by digest (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`) in both jobs.
+   image by digest (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`) in both jobs,
+   and make both jobs fail unless `java -version` reports 21 (GitHub pins
+   temurin 21; GitLab uses whatever JDK the image brings).
 4. Push a throwaway branch to see both checks go green, then delete it.
 
 ### Tests
@@ -258,4 +255,4 @@ SHA with its version in a comment.
 ### Done when
 - [ ] A push to a branch runs `build` on GitHub and GitLab, and it passes.
 - [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs.
-- [ ] The GitLab image is pinned by digest.
+- [ ] The GitLab image is pinned by digest, and both jobs check for JDK 21.

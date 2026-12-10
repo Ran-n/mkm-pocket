@@ -1,18 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.599920
-+ Revised: 	2026/12/10 13:59:09.599920
++ Revised: 	2026/12/10 16:53:58.301728
 */
 
 /*
  * Types the saved login into Cardmarket's sign-in forms, never pressing the
  * button: the person taps Log in themselves (docs/design-decisions.md,
  * "Fill, never submit"). Finds fields the way a password manager does, so a
- * Cardmarket redesign rarely breaks it: every password field gets the
- * password, the text or e-mail field before it in its form the username, a
+ * Cardmarket redesign rarely breaks it: the password field of a sign-in form
+ * gets the password, the text or e-mail field before it the username, a
  * "stay signed in" box in that form is ticked, and a one-time-code field
  * (autocomplete="one-time-code", or a name like otp/2fa/totp) the current
- * authenticator code. The selectors live only in FILL_SCRIPT below.
+ * authenticator code. A form with two password fields or a "new-password"
+ * field (changing the password, signing up) is left alone, and so is a form
+ * that would send its fields anywhere but Cardmarket over https. The
+ * selectors live only in FILL_SCRIPT below.
  *
  * Only ever run on Cardmarket over https: the caller checks the page's URL
  * (CardmarketSite) and the script checks location itself before touching
@@ -46,6 +49,9 @@ class LoginFiller(
     private val handler = Handler(Looper.getMainLooper())
     private var refreshes = 0
 
+    // Bumped by stop(): a script answer that arrives later belongs to a page or view that is gone.
+    private var generation = 0
+
     /** Fills what the page at [url] shows, when it is Cardmarket and the app is unlocked. */
     fun fill(
         view: WebView,
@@ -61,6 +67,7 @@ class LoginFiller(
     fun stop() {
         handler.removeCallbacksAndMessages(null)
         refreshes = 0
+        generation++
     }
 
     private fun keepCodeFresh(
@@ -86,6 +93,7 @@ class LoginFiller(
         previousCode: String? = null,
         done: (FillResult) -> Unit,
     ) {
+        val started = generation
         val payload =
             JSONObject()
                 .put("u", values.username)
@@ -93,6 +101,7 @@ class LoginFiller(
                 .put("c", values.code?.digits ?: JSONObject.NULL)
                 .put("prev", previousCode ?: JSONObject.NULL)
         view.evaluateJavascript("$FILL_SCRIPT($payload)") { answer ->
+            if (started != generation) return@evaluateJavascript
             val result = resultOf(answer)
             if (result != FillResult.NOTHING) log.info("form_filled", "what" to result)
             done(result)
@@ -114,7 +123,15 @@ class LoginFiller(
         val FILL_SCRIPT =
             """
             (function (v) {
-              if (location.protocol !== 'https:' || !/(^|\.)cardmarket\.com$/i.test(location.hostname)) return 'none';
+              var site = /(^|\.)cardmarket\.com$/i;
+              if (location.protocol !== 'https:' || !site.test(location.hostname)) return 'none';
+              function sendsToCardmarket(form) {
+                if (!form) return true;
+                // The attribute, not form.action: an input named "action" would stand in for that property.
+                var target = document.createElement('a');
+                target.href = form.getAttribute('action') || location.href;
+                return target.protocol === 'https:' && site.test(target.hostname);
+              }
               var setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
               function put(input, value) {
                 if (!input || input.value === value) return false;
@@ -126,8 +143,10 @@ class LoginFiller(
               function inputsOf(scope) { return Array.prototype.slice.call(scope.querySelectorAll('input')); }
               var filled = 'none';
               inputsOf(document).forEach(function (field) {
-                if (field.type !== 'password') return;
+                if (field.type !== 'password' || String(field.autocomplete).toLowerCase() === 'new-password') return;
+                if (!sendsToCardmarket(field.form)) return;
                 var inputs = inputsOf(field.form || document);
+                if (inputs.filter(function (i) { return i.type === 'password'; }).length > 1) return;
                 var before = inputs.slice(0, inputs.indexOf(field)).filter(function (i) {
                   return i.type === 'text' || i.type === 'email';
                 });

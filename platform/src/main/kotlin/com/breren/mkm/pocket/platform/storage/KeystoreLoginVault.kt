@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:10.644595
-+ Revised: 	2026/12/10 13:59:10.644595
++ Revised: 	2026/12/10 16:53:58.460620
 */
 
 /*
@@ -31,6 +31,7 @@ import java.io.IOException
 import java.security.GeneralSecurityException
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
+import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** [LoginVault] in one encrypted file. */
@@ -65,13 +66,19 @@ class KeystoreLoginVault(
 
     override suspend fun forget() =
         withContext(Dispatchers.IO) {
-            if (file.exists() && !file.delete()) {
-                log.error("vault_not_deleted", null)
-                throw VaultException(VaultProblem.FAILED, IOException("the vault file couldn't be deleted"))
-            }
+            discardFiles()
             key.delete()
             log.info("vault_forgotten")
         }
+
+    // The vault and any temporary copy a write cut short left beside it (ReplacingFile).
+    private fun discardFiles() {
+        val leftovers = file.parentFile?.listFiles { other -> other.name.startsWith(file.name) }.orEmpty()
+        if (leftovers.any { it.exists() && !it.delete() }) {
+            log.error("vault_not_deleted", null)
+            throw VaultException(VaultProblem.FAILED, IOException("the vault file couldn't be deleted"))
+        }
+    }
 
     private fun readSealed(): ByteArray {
         val bytes =
@@ -85,19 +92,28 @@ class KeystoreLoginVault(
         return bytes
     }
 
-    /** A cipher sealing with the key; a key Android invalidated is replaced, as nothing it sealed can be opened. */
+    /**
+     * A cipher sealing with the key. A key Android invalidated is replaced, and a missing one made; a vault file
+     * left from the old key goes too, as nothing can open it (else a cancelled save would leave it looking saved).
+     */
     private suspend fun encryptingCipher(): Cipher =
-        withContext(Dispatchers.Default) {
+        withContext(Dispatchers.IO) {
             val cipher = Cipher.getInstance(TRANSFORMATION)
+            val existing = key.existing()
             try {
-                cipher.init(Cipher.ENCRYPT_MODE, key.existing() ?: key.create())
+                cipher.init(Cipher.ENCRYPT_MODE, existing ?: freshKey())
             } catch (error: KeyPermanentlyInvalidatedException) {
                 log.warn("vault_key_replaced", "error" to error::class.simpleName)
                 key.delete()
-                cipher.init(Cipher.ENCRYPT_MODE, key.create())
+                cipher.init(Cipher.ENCRYPT_MODE, freshKey())
             }
             cipher
         }
+
+    private fun freshKey(): SecretKey {
+        discardFiles()
+        return key.create()
+    }
 
     /** A cipher opening [sealed]; a missing or invalidated key means the login must be entered again. */
     private fun decryptingCipher(sealed: ByteArray): Cipher {

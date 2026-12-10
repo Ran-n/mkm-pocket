@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.420606
-+ Revised: 	2026/12/10 13:59:09.420606
++ Revised: 	2026/12/10 16:53:58.270722
 */
 
 /*
@@ -35,6 +35,9 @@ import com.breren.mkm.pocket.platform.network.NetworkStatus
 interface BrowserEvents {
     /** A page finished loading. */
     fun pageShown(url: String)
+
+    /** How far the page has loaded, 0 to 100 (100: done). */
+    fun pageProgress(percent: Int)
 
     /** A mail or phone link: hand it to the phone. */
     fun openOutside(url: String)

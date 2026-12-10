@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:04.362213
-+ Revised: 	2026/12/10 13:59:04.362213
++ Revised: 	2026/12/10 16:53:57.628273
 */
 
 /*
@@ -17,7 +17,7 @@ import java.time.Instant
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** A code and how long it stays valid. */
+/** A code and how long it stays valid. [toString] never shows the code (codes are never logged). */
 data class TotpCode(
     val digits: String,
     val secondsLeft: Long,
@@ -25,6 +25,8 @@ data class TotpCode(
     /** "123 456": the form authenticator apps show, easier to compare by eye. */
     val grouped: String
         get() = digits.chunked(digits.length / 2 + digits.length % 2).joinToString(" ")
+
+    override fun toString(): String = "TotpCode(<hidden>, secondsLeft=$secondsLeft)"
 }
 
 /** Makes codes from a [TotpSecret]. */

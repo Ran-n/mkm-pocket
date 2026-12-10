@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.685240
-+ Revised: 	2026/12/10 13:59:06.685240
++ Revised: 	2026/12/10 16:53:58.026219
 */
 
 /*
@@ -97,6 +97,10 @@ class TotpSecretReaderTest {
             "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&period=5",
             "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&algorithm=MD5",
             "otpauth://totp/x?secret=not base32!",
+            "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&digits=abc",
+            "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&digits=",
+            "otpauth://totp/x?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&period=x",
+            "otpauth://totp/x?secret=%ZZ",
         ],
     )
     fun `an otpauth address that isn't a usable TOTP one is refused`(text: String) {
@@ -104,8 +108,20 @@ class TotpSecretReaderTest {
     }
 
     @Test
+    fun `a label with raw spaces and an encoded key is still read`() {
+        val secret =
+            valid("otpauth://totp/Cardmarket: my shop?secret=GEZDGNBV%47Y3TQOJQGEZDGNBVGY3TQOJQ&issuer=Card market")
+
+        assertArrayEquals(valid(Samples.RFC_SECRET).key, secret.key)
+    }
+
+    @Test
     fun `a secret never shows its key`() {
-        assertFalse(valid(Samples.RFC_SECRET).toString().contains("1234"))
+        val shown = valid(Samples.RFC_SECRET).toString()
+
+        listOf(Samples.RFC_SECRET, "1234", "31323334", "MTIzNDU2").forEach { form ->
+            assertFalse(shown.contains(form, ignoreCase = true), form)
+        }
     }
 
     private fun valid(text: String): TotpSecret = (TotpSecretReader.read(text) as SecretReading.Valid).secret

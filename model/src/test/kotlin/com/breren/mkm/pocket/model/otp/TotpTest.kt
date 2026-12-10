@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.773928
-+ Revised: 	2026/12/10 14:13:58.594505
++ Revised: 	2026/12/10 16:53:58.055812
 */
 
 /*
@@ -12,6 +12,7 @@
 package com.breren.mkm.pocket.model.otp
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -64,5 +65,12 @@ class TotpTest {
     @Test
     fun `codes keep their leading zeros`() {
         assertEquals("081804", Totp.code(TotpSecret(sha1Key), Instant.ofEpochSecond(1111111109)).digits)
+    }
+
+    @Test
+    fun `a code never shows its digits`() {
+        val code = TotpCode("287082", 12)
+
+        assertFalse(code.toString().contains("287"))
     }
 }

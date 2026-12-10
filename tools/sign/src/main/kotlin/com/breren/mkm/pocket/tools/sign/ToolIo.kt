@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.084832
-+ Revised: 	2026/12/10 13:59:12.882924
++ Revised: 	2026/12/10 16:53:58.686389
 */
 
 /*
@@ -11,9 +11,12 @@
  */
 package com.breren.mkm.pocket.tools.sign
 
+import com.breren.mkm.pocket.model.update.Version
 import com.breren.mkm.pocket.model.update.signature.ReleaseKey
+import com.breren.mkm.pocket.model.update.signature.hexBytes
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.PrintStream
 import java.util.Properties
@@ -53,13 +56,9 @@ object Secrets {
     }
 
     /** The key in [text], whitespace around it ignored. */
-    fun parse(text: String): ByteArray {
-        val hex = text.trim()
-        if (hex.length != ReleaseKey.KEY_BYTES * 2 || !hex.all { it in "0123456789abcdefABCDEF" }) {
-            throw ToolException("the secret key must be ${ReleaseKey.KEY_BYTES} bytes as one line of hex")
-        }
-        return hex.chunked(2).map { it.toInt(radix = 16).toByte() }.toByteArray()
-    }
+    fun parse(text: String): ByteArray =
+        hexBytes(text.trim(), ReleaseKey.KEY_BYTES)
+            ?: throw ToolException("the secret key must be ${ReleaseKey.KEY_BYTES} bytes as one line of hex")
 
     private fun fromInput(io: ToolIo): String {
         io.readHidden?.let { prompt -> return prompt() ?: throw ToolException("no key was entered") }
@@ -74,15 +73,27 @@ object Secrets {
     }
 }
 
-/** The version of the checkout the tool runs in, from gradle.properties. */
+/**
+ * The version of the checkout the tool runs in, from gradle.properties: plain SemVer as the app writes it
+ * (no `v`, no build metadata), or the signed statement would name a version the app never matches.
+ */
 object Checkout {
     const val VERSION_PROPERTY = "mkmPocketVersion"
 
     fun version(root: File): String {
+        val text = propertiesOf(root).getProperty(VERSION_PROPERTY)?.trim()
+        val version = text?.let(Version::parse) ?: throw ToolException("gradle.properties has no $VERSION_PROPERTY")
+        if (version.toString() != text) throw ToolException("$VERSION_PROPERTY must be plain, like $version")
+        return text
+    }
+
+    private fun propertiesOf(root: File): Properties {
         val file = File(root, "gradle.properties")
         if (!file.isFile) throw ToolException("no gradle.properties in ${root.path}; run from the repository root")
-        val properties = Properties().apply { file.reader(Charsets.UTF_8).use(::load) }
-        return properties.getProperty(VERSION_PROPERTY)
-            ?: throw ToolException("gradle.properties has no $VERSION_PROPERTY")
+        return try {
+            Properties().apply { file.reader(Charsets.UTF_8).use(::load) }
+        } catch (error: IOException) {
+            throw ToolException("couldn't read ${file.path}: ${error.message}", error)
+        }
     }
 }

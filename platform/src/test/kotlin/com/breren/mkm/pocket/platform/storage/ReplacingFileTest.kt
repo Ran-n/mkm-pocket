@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 21:43:42.105711
-+ Revised: 	2026/12/10 13:59:11.897642
++ Revised: 	2026/12/10 16:53:58.585101
 */
 
 /*
- * The saved-servers file is replaced whole, one write at a time: no
+ * The saved-login file is replaced whole, one write at a time: no
  * temporary file is left (one that can't be deleted is logged), a failed
  * write keeps the previous content, and concurrent writes never overlap.
  */
@@ -32,7 +32,7 @@ class ReplacingFileTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val target by lazy { folder.root.resolve("servers.bin") }
+    private val target by lazy { folder.root.resolve("vault.bin") }
     private val records = mutableListOf<LogRecord>()
     private val log = Logger("test", LogSink { records += it })
 
@@ -76,7 +76,9 @@ class ReplacingFileTest {
             target.mkdirs()
             target.resolve("inside").writeText("x")
             val file = ReplacingFile(target, log, deleteFile = { false })
-            runCatching { file.write { "data".toByteArray() } }
+            val failed = runCatching { file.write { "data".toByteArray() } }
+
+            assertTrue("the write should have failed", failed.isFailure)
 
             val warning = records.single { it.event == "temporary_not_deleted" }
             assertTrue(warning.fields["file"].toString().endsWith(ReplacingFile.TEMPORARY_SUFFIX))

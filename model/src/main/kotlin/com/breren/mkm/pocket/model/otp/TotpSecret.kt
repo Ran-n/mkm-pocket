@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:04.452512
-+ Revised: 	2026/12/10 13:59:04.452512
++ Revised: 	2026/12/10 16:53:57.659020
 */
 
 /*
@@ -78,8 +78,9 @@ object TotpSecretReader {
     private const val OTPAUTH = "otpauth://"
     private const val MIGRATION = "otpauth-migration://"
     private const val MIN_KEY_BYTES = 10
-    private val ALLOWED_DIGITS = 6..8
+    private val ALLOWED_DIGITS = 6L..8L
     private val ALLOWED_PERIODS = 15L..120L
+    private const val UNREADABLE = -1L
 
     /** Reads [text]: a base32 key or an `otpauth://totp/` address. */
     fun read(text: String): SecretReading {
@@ -96,35 +97,51 @@ object TotpSecretReader {
         val uri = parse(text)?.takeIf { it.host.equals("totp", ignoreCase = true) } ?: return badAddress()
         val query = queryOf(uri)
         val key = query["secret"]?.let(::keyOf)
-        val digits = query["digits"]?.toIntOrNull() ?: TotpSecret.DEFAULT_DIGITS
-        val period = query["period"]?.toLongOrNull() ?: TotpSecret.DEFAULT_PERIOD_SECONDS
+        val digits = setting(query["digits"], TotpSecret.DEFAULT_DIGITS.toLong())
+        val period = setting(query["period"], TotpSecret.DEFAULT_PERIOD_SECONDS)
         val algorithm = algorithmOf(query["algorithm"])
         val settingsUsable = digits in ALLOWED_DIGITS && period in ALLOWED_PERIODS
         return if (key == null || algorithm == null || !settingsUsable) {
             badAddress()
         } else {
-            SecretReading.Valid(TotpSecret(key, digits, period, algorithm))
+            SecretReading.Valid(TotpSecret(key, digits.toInt(), period, algorithm))
         }
     }
+
+    // A value given but unreadable (digits=abc, period=) is refused, never replaced by the default.
+    private fun setting(
+        text: String?,
+        default: Long,
+    ): Long = if (text == null) default else text.toLongOrNull() ?: UNREADABLE
 
     private fun keyOf(text: String): ByteArray? = Base32.decode(text)?.takeIf { it.size >= MIN_KEY_BYTES }
 
     private fun algorithmOf(name: String?): TotpAlgorithm? =
         if (name == null) TotpAlgorithm.SHA1 else TotpAlgorithm.entries.firstOrNull { it.name.equals(name, true) }
 
+    // An undecodable value (a stray %) reads as absent: the secret then makes the address bad.
     private fun queryOf(uri: URI): Map<String, String> =
         uri.rawQuery
             .orEmpty()
             .split('&')
             .filter { '=' in it }
-            .associate { pair ->
+            .mapNotNull { pair ->
                 val (name, value) = pair.split('=', limit = 2)
-                name.lowercase() to URLDecoder.decode(value, Charsets.UTF_8)
-            }
+                decoded(value)?.let { name.lowercase() to it }
+            }.toMap()
 
+    // The String overload: the Charset one exists on Android only from 13 (API 33), and minSdk is 28.
+    private fun decoded(value: String): String? =
+        try {
+            URLDecoder.decode(value, "UTF-8")
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+
+    // Some apps put the label's spaces in raw; java.net.URI refuses them, so they are encoded first.
     private fun parse(text: String): URI? =
         try {
-            URI(text)
+            URI(text.replace(" ", "%20"))
         } catch (_: URISyntaxException) {
             null
         }

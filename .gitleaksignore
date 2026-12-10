@@ -1,10 +1,10 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/10 13:58:57.455143
-#+ Revised: 	2026/12/10 14:13:58.478486
+#+ Revised: 	2026/12/10 16:53:57.023624
 # ------------------------------------------------------------------------------
 
-# The release public keys are meant to be public (README, "Release keys").
+# The release public keys are meant to be public (docs/development.md, "Release keys").
 model/src/main/kotlin/com/breren/mkm/pocket/model/update/signature/ReleaseKeys.kt:generic-api-key:26
 model/src/main/kotlin/com/breren/mkm/pocket/model/update/signature/ReleaseKeys.kt:generic-api-key:27
 

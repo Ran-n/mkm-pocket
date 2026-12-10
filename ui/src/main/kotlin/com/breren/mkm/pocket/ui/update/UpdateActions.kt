@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.483461
-+ Revised: 	2026/12/10 13:59:13.968807
++ Revised: 	2026/12/10 16:53:58.854340
 */
 
 /*
- * What the update controls do (dispatched by app/UpdateDispatch.kt to UpdateController).
+ * What the update controls do (dispatched by UpdateDispatch in app/AppActions.kt to UpdateController).
  */
 package com.breren.mkm.pocket.ui.update
 

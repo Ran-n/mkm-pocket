@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.921177
-+ Revised: 	2026/12/10 13:59:10.808052
++ Revised: 	2026/12/10 16:53:58.491265
 -->
 
 <!-- Textos del aviso de desbloqueo del sistema (BiometricUnlock) y de las descargas rechazadas (WebDownloads). -->
@@ -13,5 +13,6 @@
     <string name="unlock_cancel">Cancelar</string>
     <string name="download_not_https">No se ha descargado el archivo: la página lo ofrecía por una conexión que no es segura (sin HTTPS).</string>
     <string name="download_no_downloader">No se ha descargado el archivo: el Administrador de descargas de Android está desactivado. Actívalo en los ajustes del móvil (Aplicaciones, Administrador de descargas).</string>
+    <string name="download_unreachable">No se ha descargado el archivo: no se pudo llegar a él. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="download_unsupported">Este archivo no se puede descargar desde la app: lo creó la propia página (blob: o data:), no el sitio.</string>
 </resources>

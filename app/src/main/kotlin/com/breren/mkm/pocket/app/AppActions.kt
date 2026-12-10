@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.694788
-+ Revised: 	2026/12/10 13:58:59.694788
++ Revised: 	2026/12/10 16:53:57.346331
 */
 
 /*
@@ -18,6 +18,8 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.core.net.toUri
@@ -49,14 +51,28 @@ class AppActions(
         browser.filler.fill(browser.view, browser.view.url.orEmpty())
     }
 
-    // Marked sensitive so Android 13 and up hide it in the clipboard preview.
+    // Marked sensitive so Android 13 and up hide it in the clipboard preview; cleared once it expired, if the
+    // clipboard still holds it (Android 10 and up let only the app in front read it, so it's left alone otherwise).
     override fun copyCode() {
         val code = access.login?.let(container.loginFill::code) ?: return
         val clip = ClipData.newPlainText(activity.getString(R.string.menu_copy_code), code.digits)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
         }
-        activity.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(clip)
+        val clipboard = activity.applicationContext.getSystemService(ClipboardManager::class.java) ?: return
+        clipboard.setPrimaryClip(clip)
+        Handler(Looper.getMainLooper()).postDelayed(
+            {
+                if (clipboard.primaryClip
+                        ?.getItemAt(0)
+                        ?.text
+                        ?.toString() == code.digits
+                ) {
+                    clipboard.clearPrimaryClip()
+                }
+            },
+            (code.secondsLeft + 1) * MILLIS,
+        )
         Toast.makeText(activity, R.string.code_copied, Toast.LENGTH_SHORT).show()
         log.info("code_copied")
     }
@@ -135,3 +151,5 @@ class UpdateDispatch(
 
     override fun checkOnlyByHand() = update.checkOnlyByHand()
 }
+
+private const val MILLIS = 1_000L

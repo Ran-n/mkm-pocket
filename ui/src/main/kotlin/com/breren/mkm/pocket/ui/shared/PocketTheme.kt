@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.352206
-+ Revised: 	2026/12/10 13:59:13.744040
++ Revised: 	2026/12/10 16:53:58.822734
 */
 
 /*
@@ -29,7 +29,8 @@ data class PocketPalette(
     val scheme: ColorScheme,
 )
 
-/** Both looks. */
+/** Both looks: every Material role set from the one teal family, so no menu, dialog or outline falls back to
+ * Material's default purple. */
 object PocketPalettes {
     val light =
         PocketPalette(
@@ -50,6 +51,27 @@ object PocketPalettes {
                     onError = Color(0xFFFFFFFF),
                     errorContainer = Color(0xFFFFDAD6),
                     onErrorContainer = Color(0xFF410002),
+                    secondary = Color(0xFF4A6365),
+                    onSecondary = Color(0xFFFFFFFF),
+                    secondaryContainer = Color(0xFFCCE8E9),
+                    onSecondaryContainer = Color(0xFF051F21),
+                    tertiary = Color(0xFF4B607C),
+                    onTertiary = Color(0xFFFFFFFF),
+                    tertiaryContainer = Color(0xFFD3E4FF),
+                    onTertiaryContainer = Color(0xFF041C35),
+                    outline = Color(0xFF6F7979),
+                    outlineVariant = Color(0xFFBEC8C9),
+                    inverseSurface = Color(0xFF2B3132),
+                    inverseOnSurface = Color(0xFFECF2F2),
+                    inversePrimary = Color(0xFF80D4DA),
+                    surfaceTint = Color(0xFF00696E),
+                    surfaceDim = Color(0xFFD5DBDB),
+                    surfaceBright = Color(0xFFF5FAFB),
+                    surfaceContainerLowest = Color(0xFFFFFFFF),
+                    surfaceContainerLow = Color(0xFFEFF5F5),
+                    surfaceContainer = Color(0xFFE9EFEF),
+                    surfaceContainerHigh = Color(0xFFE3E9E9),
+                    surfaceContainerHighest = Color(0xFFDDE4E4),
                 ),
         )
 
@@ -72,6 +94,27 @@ object PocketPalettes {
                     onError = Color(0xFF690005),
                     errorContainer = Color(0xFF93000A),
                     onErrorContainer = Color(0xFFFFDAD6),
+                    secondary = Color(0xFFB0CCCD),
+                    onSecondary = Color(0xFF1B3436),
+                    secondaryContainer = Color(0xFF324B4D),
+                    onSecondaryContainer = Color(0xFFCCE8E9),
+                    tertiary = Color(0xFFB3C8E8),
+                    onTertiary = Color(0xFF1C314B),
+                    tertiaryContainer = Color(0xFF334863),
+                    onTertiaryContainer = Color(0xFFD3E4FF),
+                    outline = Color(0xFF899393),
+                    outlineVariant = Color(0xFF3F4949),
+                    inverseSurface = Color(0xFFDDE4E4),
+                    inverseOnSurface = Color(0xFF2B3132),
+                    inversePrimary = Color(0xFF00696E),
+                    surfaceTint = Color(0xFF4FD8E0),
+                    surfaceDim = Color(0xFF0E1415),
+                    surfaceBright = Color(0xFF343A3B),
+                    surfaceContainerLowest = Color(0xFF090F10),
+                    surfaceContainerLow = Color(0xFF171D1D),
+                    surfaceContainer = Color(0xFF1B2121),
+                    surfaceContainerHigh = Color(0xFF252B2C),
+                    surfaceContainerHighest = Color(0xFF303636),
                 ),
         )
 }

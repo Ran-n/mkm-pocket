@@ -1,16 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.537996
-+ Revised: 	2026/12/10 13:59:10.415924
++ Revised: 	2026/12/10 16:53:58.396430
 */
 
 /*
  * Where the app's updates come from: the public forges (GitHub and GitLab,
  * model/update/ReleaseOffer.kt). Requests carry only the URL, Accept and
- * `User-Agent: mkm-pocket/<version>`: no cookie, no Cloudflare header, no
- * identifier. Answers are capped: 1 MiB for the release JSON, 1 KiB for
- * `.b3` and `.minisig`. The files are trusted for their signature, not for
- * the host they come from.
+ * `User-Agent: mkm-pocket/<version>`: no cookie and no identifier. Answers
+ * are capped: 1 MiB for the release JSON, 1 KiB for `.b3` and `.minisig`.
+ * The files are trusted for their signature, not for the host they come
+ * from.
  */
 package com.breren.mkm.pocket.platform.network
 

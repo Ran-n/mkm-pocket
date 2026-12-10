@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/08 19:54:30.046508
-+ Revised: 	2026/12/10 13:59:58.293347
++ Revised: 	2026/12/10 16:53:58.554898
 */
 
 /*
@@ -24,7 +24,10 @@ class DownloadRulesTest {
     @Test
     fun `https is accepted in every build`() {
         listOf(release, debug).forEach {
-            assertEquals(DownloadVerdict.ALLOWED, DownloadRules.verdictFor("https://www.example.org/admin/f.csv", it))
+            assertEquals(
+                DownloadVerdict.ALLOWED,
+                DownloadRules.verdictFor("https://www.example.org/invoices/f.pdf", it),
+            )
             assertEquals(DownloadVerdict.ALLOWED, DownloadRules.verdictFor("HTTPS://www.example.org/f", it))
         }
     }
@@ -32,7 +35,7 @@ class DownloadRulesTest {
     @Test
     fun `plain http is refused where only https is allowed`() {
         assertEquals(DownloadVerdict.NOT_HTTPS, DownloadRules.verdictFor("http://www.example.org/f.csv", release))
-        assertEquals(DownloadVerdict.ALLOWED, DownloadRules.verdictFor("http://10.0.2.2:8000/admin/f.csv", debug))
+        assertEquals(DownloadVerdict.ALLOWED, DownloadRules.verdictFor("http://10.0.2.2:8000/invoices/f.pdf", debug))
     }
 
     @Test

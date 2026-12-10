@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.236750
-+ Revised: 	2026/12/10 13:59:09.100947
++ Revised: 	2026/12/10 16:53:58.209639
 */
 
 // :platform — Android access behind :model's interfaces: the Keystore key and
@@ -27,5 +27,4 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.okhttp.mockwebserver)
-    testImplementation(libs.kotlinx.coroutines.test)
 }

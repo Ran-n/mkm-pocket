@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.478164
-+ Revised: 	2026/12/10 13:59:05.302556
++ Revised: 	2026/12/10 16:53:57.813744
 */
 
 /*
@@ -97,18 +97,19 @@ class VerifiedDownload(
             val declared = it.declaredLength
             if (declared != null && declared > limits.maxBytes) fail(NetworkReason.TooLarge)
             val file = newFile()
+            // Deleted on every failure, unexpected ones (a cancellation, a runtime error) included.
+            var verified = false
             try {
                 val hashes = stream(it, file, cancel, progress)
                 verify(hashes, proof)
                 stopIfCancelled(cancel)
                 log.info("download_verified", "bytes" to file.length())
+                verified = true
                 return file
-            } catch (error: UpdateException) {
-                deleteQuietly(file)
-                throw error
             } catch (error: IOException) {
-                deleteQuietly(file)
                 throw notSaved(error)
+            } finally {
+                if (!verified) deleteQuietly(file)
             }
         }
     }

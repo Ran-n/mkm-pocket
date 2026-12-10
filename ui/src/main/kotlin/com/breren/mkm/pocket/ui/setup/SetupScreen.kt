@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:13.589425
-+ Revised: 	2026/12/10 14:16:18.459398
++ Revised: 	2026/12/10 16:53:58.789336
 */
 
 /*
@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -52,6 +54,7 @@ import com.breren.mkm.pocket.ui.shared.TestTags
 import com.breren.mkm.pocket.ui.shared.fieldText
 import kotlinx.coroutines.delay
 import java.time.Instant
+import java.util.Locale
 
 /** The form for [state]; it starts from the state's draft. */
 @Composable
@@ -183,7 +186,10 @@ private fun HiddenField(
         visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         trailingIcon = {
-            TextButton(onClick = { shown = !shown }) {
+            // Read out with its field ("Show password"): the form has two of these buttons.
+            val label = stringResource(spec.label).lowercase(Locale.getDefault())
+            val spoken = stringResource(if (shown) R.string.setup_hide_field else R.string.setup_show_field, label)
+            TextButton(onClick = { shown = !shown }, modifier = Modifier.semantics { contentDescription = spoken }) {
                 Text(stringResource(if (shown) R.string.setup_hide else R.string.setup_show))
             }
         },

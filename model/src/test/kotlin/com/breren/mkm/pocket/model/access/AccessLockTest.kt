@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.328577
-+ Revised: 	2026/12/10 13:59:06.328577
++ Revised: 	2026/12/10 16:53:57.995265
 */
 
 /*
@@ -111,9 +111,14 @@ class AccessLockTest {
     fun `coming back after the timeout asks to unlock again`() {
         harness.open(Samples.login)
 
+        controller.pageShown("https://www.cardmarket.com/en/OnePiece/Orders")
+        val before = harness.state() as AccessState.Open
+
         controller.relock()
 
-        assertTrue(harness.state() is AccessState.Open)
+        val after = harness.state() as AccessState.Open
+        assertEquals("https://www.cardmarket.com/en/OnePiece/Orders", after.url)
+        assertTrue(after.visit > before.visit)
         assertEquals(2, harness.vault.opens)
     }
 

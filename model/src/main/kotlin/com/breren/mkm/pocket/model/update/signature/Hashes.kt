@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.276847
-+ Revised: 	2026/12/10 13:59:05.577377
++ Revised: 	2026/12/10 16:53:57.875345
 */
 
 /*
@@ -68,6 +68,17 @@ class Digests(
 
 /** `bytes` as lowercase hex. */
 fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
+
+/** The bytes [hex] spells (either case), or null when it isn't [size] bytes of hex. */
+fun hexBytes(
+    hex: String,
+    size: Int,
+): ByteArray? =
+    hex
+        .takeIf { it.length == size * 2 && it.all { char -> char in "0123456789abcdefABCDEF" } }
+        ?.chunked(2)
+        ?.map { it.toInt(radix = 16).toByte() }
+        ?.toByteArray()
 
 /** Reads `.b3` files: one `b3sum` line, the hash in its first 64 characters. */
 object B3Line {

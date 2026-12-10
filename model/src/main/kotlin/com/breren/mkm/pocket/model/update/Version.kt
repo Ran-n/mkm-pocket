@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.506938
-+ Revised: 	2026/12/10 13:59:05.444352
++ Revised: 	2026/12/10 16:53:57.844536
 */
 
 /*
@@ -10,6 +10,8 @@
  * version. Build metadata is read and ignored, as the spec says.
  */
 package com.breren.mkm.pocket.model.update
+
+import java.math.BigInteger
 
 /** A semantic version. Ordered by semver precedence. */
 data class Version(
@@ -72,12 +74,16 @@ data class Version(
             return left.size.compareTo(right.size)
         }
 
+        // SemVer's numeric identifiers are ASCII digits only: "-1" or "+1" are alphanumeric, compared as text.
+        private fun numberOf(identifier: String): BigInteger? =
+            identifier.takeIf { it.isNotEmpty() && it.all { char -> char in '0'..'9' } }?.toBigInteger()
+
         private fun compareIdentifier(
             a: String,
             b: String,
         ): Int {
-            val numberA = a.toBigIntegerOrNull()
-            val numberB = b.toBigIntegerOrNull()
+            val numberA = numberOf(a)
+            val numberB = numberOf(b)
             return when {
                 numberA != null && numberB != null -> numberA.compareTo(numberB)
                 numberA != null -> -1

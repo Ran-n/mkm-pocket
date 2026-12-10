@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.880898
-+ Revised: 	2026/12/10 13:59:10.879898
++ Revised: 	2026/12/10 16:53:58.521779
 -->
 
 <!-- The system unlock prompt's texts (BiometricUnlock) and refused downloads (WebDownloads). Every key is also in values-es. -->
@@ -13,5 +13,6 @@
     <string name="unlock_cancel">Cancel</string>
     <string name="download_not_https">The file wasn\'t downloaded: the page offered it over a connection that isn\'t secure (not HTTPS).</string>
     <string name="download_no_downloader">The file wasn\'t downloaded: Android\'s Download Manager is turned off. Turn it on in the phone\'s settings (Apps, Download Manager).</string>
+    <string name="download_unreachable">The file wasn\'t downloaded: it couldn\'t be reached. Check the connection and try again.</string>
     <string name="download_unsupported">This file can\'t be downloaded from the app: the page made it itself (blob: or data:), not the site.</string>
 </resources>

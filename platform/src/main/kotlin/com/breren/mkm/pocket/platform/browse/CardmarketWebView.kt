@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.339857
-+ Revised: 	2026/12/10 13:59:09.339857
++ Revised: 	2026/12/10 16:53:58.240914
 */
 
 /*
@@ -69,7 +69,7 @@ class CardmarketWebViewFactory(
                 CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webViewClient = CardmarketWebViewClient(host.events, filler, host.network, log)
-                webChromeClient = UploadChromeClient(host.fileChooser)
+                webChromeClient = BrowserChromeClient(host.fileChooser, host.events)
                 setDownloadListener { url, userAgent, disposition, mimeType, _ ->
                     downloads.start(WebDownload(url, userAgent, disposition, mimeType))
                 }
@@ -90,10 +90,16 @@ class CardmarketWebViewFactory(
     }
 }
 
-/** Hands `<input type=file>` to the app's picker. */
-private class UploadChromeClient(
+/** Hands `<input type=file>` to the app's picker, and the loading progress to the bar. */
+private class BrowserChromeClient(
     private val chooser: FileChooser,
+    private val events: BrowserEvents,
 ) : WebChromeClient() {
+    override fun onProgressChanged(
+        view: WebView,
+        newProgress: Int,
+    ) = events.pageProgress(newProgress)
+
     override fun onShowFileChooser(
         webView: WebView,
         filePathCallback: ValueCallback<Array<Uri>>,

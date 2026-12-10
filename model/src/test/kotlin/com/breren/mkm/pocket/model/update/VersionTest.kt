@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.148852
-+ Revised: 	2026/12/10 13:59:07.481956
++ Revised: 	2026/12/10 16:53:58.146332
 */
 
 /*
@@ -54,6 +54,12 @@ class VersionTest {
             ).map { Version.parse(it)!! }
 
         assertEquals(ordered, ordered.shuffled().sorted())
+    }
+
+    @Test
+    fun `an identifier with a hyphen is text, not a negative number`() {
+        assertTrue(Version.parse("1.0.0-alpha.-1")!! > Version.parse("1.0.0-alpha.1")!!)
+        assertTrue(Version.parse("1.0.0-alpha.-1")!! > Version.parse("1.0.0-alpha.99")!!)
     }
 
     @Test

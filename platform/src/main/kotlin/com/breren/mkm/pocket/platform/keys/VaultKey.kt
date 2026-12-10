@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:10.236598
-+ Revised: 	2026/12/10 13:59:10.236598
++ Revised: 	2026/12/10 16:53:58.363945
 */
 
 /*
@@ -55,12 +55,13 @@ class VaultKey(
         return key
     }
 
-    /** Deletes the key; nothing happens when there is none. */
+    /** Deletes the key; nothing happens when there is none. A key that stays throws [VaultException] (FAILED). */
     fun delete() {
         try {
             keyStore().deleteEntry(alias)
         } catch (error: GeneralSecurityException) {
             log.error("vault_key_not_deleted", error)
+            throw VaultException(VaultProblem.FAILED, error)
         }
     }
 

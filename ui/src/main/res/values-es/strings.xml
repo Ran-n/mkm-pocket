@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/10 13:59:14.597435
++ Revised: 	2026/12/10 16:53:58.918890
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -21,6 +21,8 @@
     <string name="setup_secret_check">Código actual: %1$s. Debe coincidir con el de tu app de autenticación.</string>
     <string name="setup_show">Mostrar</string>
     <string name="setup_hide">Ocultar</string>
+    <string name="setup_show_field">Mostrar %1$s</string>
+    <string name="setup_hide_field">Ocultar %1$s</string>
     <string name="setup_save">Guardar y abrir Cardmarket</string>
     <string name="setup_cancel">Cancelar</string>
     <string name="action_cancel">Cancelar</string>
@@ -46,7 +48,7 @@
     <string name="problem_certificate">El certificado de Cardmarket no es de confianza, así que no se ha abierto la página. No se puede saltar. Revisa la fecha del móvil y la red y vuelve a intentarlo.</string>
     <string name="problem_key_invalidated">Se ha añadido una huella nueva a este móvil, así que el inicio de sesión guardado ya no se puede abrir. Vuelve a escribirlo.</string>
     <string name="problem_vault_unreadable">No se puede leer el inicio de sesión guardado. Vuelve a escribirlo.</string>
-    <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla o una huella en este móvil y vuelve a intentarlo.</string>
+    <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla en este móvil (en Android 9 y 10, también una huella o la cara) y vuelve a intentarlo.</string>
     <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
     <string name="problem_sensor_unavailable">El sensor de huella o de cara no está disponible ahora. Vuelve a intentarlo en un momento.</string>
     <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
@@ -102,14 +104,15 @@
     <string name="install_not_confirmed">no se confirmó en 15 minutos; vuelve a intentarlo en Acerca de</string>
     <string name="install_failed">ha fallado el instalador de Android</string>
     <string name="update_cancelled">Se ha cancelado la descarga de mkm pocket %1$s.</string>
-    <string name="check_failed">No se han podido buscar actualizaciones: %1$s.</string>
+    <string name="check_failed">No se ha podido buscar actualizaciones: %1$s.</string>
 
     <string name="status_source">Esta copia se ha compilado desde el código fuente. Actualízala con git pull y una compilación nueva.</string>
     <string name="status_not_checked">Aún no se ha comprobado.</string>
-    <string name="status_up_to_date">mkm pocket está al día (comprobado a las %1$s).</string>
-    <string name="status_available">Hay disponible mkm pocket %1$s (comprobado a las %2$s).</string>
-    <string name="status_no_build">Ya ha salido mkm pocket %1$s, pero aún no tiene versión para este móvil (comprobado a las %2$s).</string>
-    <string name="status_skipped">Hay disponible mkm pocket %1$s; has elegido saltarla (comprobado a las %2$s).</string>
+    <string name="status_checking">Buscando actualizaciones…</string>
+    <string name="status_up_to_date">mkm pocket está al día (comprobado: %1$s).</string>
+    <string name="status_available">Hay disponible mkm pocket %1$s (comprobado: %2$s).</string>
+    <string name="status_no_build">Ya ha salido mkm pocket %1$s, pero aún no tiene versión para este móvil (comprobado: %2$s).</string>
+    <string name="status_skipped">Hay disponible mkm pocket %1$s; has elegido saltarla (comprobado: %2$s).</string>
     <string name="updates_title">Actualizaciones</string>
     <string name="updates_automatic">Buscar actualizaciones automáticamente</string>
     <string name="updates_check_now">Comprobar ahora</string>

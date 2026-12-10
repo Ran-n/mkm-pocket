@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.569776
-+ Revised: 	2026/12/10 13:59:58.084962
++ Revised: 	2026/12/10 16:53:58.429132
 */
 
 /*
@@ -12,7 +12,8 @@
  * refused unless the build allows it (debug builds, for the tests' fake
  * forges). The forges redirect (GitLab's permalink answers 303, release
  * files redirect to storage), so the clients follow redirects, but never
- * from https to http.
+ * from https to http. The download probe follows none (DownloadAddress does,
+ * hop by hop) and keeps the web view's User-Agent.
  */
 package com.breren.mkm.pocket.platform.network
 
@@ -41,6 +42,18 @@ object HttpClients {
         transport: TransportPolicy,
     ): OkHttpClient = base(userAgent, transport).readTimeout(READ_SECONDS, TimeUnit.SECONDS).build()
 
+    /** For finding where a web page's download really comes from: follows no redirect. */
+    fun downloadProbes(transport: TransportPolicy): OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
+            .callTimeout(CALL_SECONDS, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .retryOnConnectionFailure(false)
+            .addInterceptor(HttpsOnly(transport))
+            .build()
+
     private fun base(
         userAgent: String,
         transport: TransportPolicy,
@@ -55,6 +68,15 @@ object HttpClients {
 
 /** A request to a plain http URL when only https is allowed. */
 class CleartextRefused : IOException("the server didn't use HTTPS")
+
+private class HttpsOnly(
+    private val transport: TransportPolicy,
+) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        if (!chain.request().isHttps && transport == TransportPolicy.HTTPS_ONLY) throw CleartextRefused()
+        return chain.proceed(chain.request())
+    }
+}
 
 private class Identify(
     private val userAgent: String,

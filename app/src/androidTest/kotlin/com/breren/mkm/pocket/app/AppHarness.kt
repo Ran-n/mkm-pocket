@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.239139
-+ Revised: 	2026/12/10 13:58:58.239139
++ Revised: 	2026/12/10 17:21:45.898457
 */
 
 /*
@@ -52,6 +52,11 @@ class AppHarness(
     fun setUpAndOpen() {
         waitFor("the form") { state is AccessState.Setup }
         onMain { container.access.save(TEST_LOGIN) }
+        waitUntilHomeFailed()
+    }
+
+    /** Waits for Cardmarket open on the test home, and for that home's load to fail. */
+    fun waitUntilHomeFailed() {
         waitFor("Cardmarket open") { state is AccessState.Open }
         waitForWebView()
         // The test home never resolves: once it has failed the web view is idle, and a page a test shows next
@@ -64,19 +69,31 @@ class AppHarness(
         url: String,
         html: String,
     ) {
-        scenario.onActivity {
-            it.webViews.current!!
-                .view
-                .loadDataWithBaseURL(url, html, "text/html", "utf-8", url)
-        }
-        // Polled from the test thread: a page script answers on the main thread, which waitFor would be holding.
-        val end = SystemClock.uptimeMillis() + TIMEOUT
-        while (SystemClock.uptimeMillis() < end) {
-            settle()
-            if (webViewUrl() == url && runScript("document.readyState") == "\"complete\"") return
-            SystemClock.sleep(POLL)
+        // The web view's own error page for the unreachable test home can still land after this load and replace
+        // it (seen now and then in full runs): the load is issued again until the page is there.
+        repeat(LOAD_ATTEMPTS) {
+            scenario.onActivity {
+                it.webViews.current!!
+                    .view
+                    .loadDataWithBaseURL(url, html, "text/html", "utf-8", url)
+            }
+            if (pageShows(url, TIMEOUT / LOAD_ATTEMPTS)) return
         }
         throw AssertionError("timed out waiting for the page at $url")
+    }
+
+    // Polled from the test thread: a page script answers on the main thread, which waitFor would be holding.
+    private fun pageShows(
+        url: String,
+        timeout: Long,
+    ): Boolean {
+        val end = SystemClock.uptimeMillis() + timeout
+        while (SystemClock.uptimeMillis() < end) {
+            settle()
+            if (webViewUrl() == url && runScript("document.readyState") == "\"complete\"") return true
+            SystemClock.sleep(POLL)
+        }
+        return false
     }
 
     /** Runs [script] in the page and returns its answer as JSON text (`"null"` for none). */
@@ -144,6 +161,7 @@ class AppHarness(
     companion object {
         private const val TIMEOUT = 15_000L
         private const val POLL = 100L
+        private const val LOAD_ATTEMPTS = 3
 
         fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
     }

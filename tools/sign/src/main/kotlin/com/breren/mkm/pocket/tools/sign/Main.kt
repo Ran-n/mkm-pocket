@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.051679
-+ Revised: 	2026/12/10 13:59:12.811569
++ Revised: 	2026/12/10 16:53:58.645536
 */
 
 /*
@@ -22,6 +22,7 @@
  */
 package com.breren.mkm.pocket.tools.sign
 
+import java.io.IOException
 import java.io.PrintStream
 import kotlin.system.exitProcess
 
@@ -55,6 +56,9 @@ fun run(
     return try {
         spec.action(rest, io)
     } catch (error: ToolException) {
+        io.err.println("mkm-pocket-sign: ${error.message}")
+        EXIT_FAILED
+    } catch (error: IOException) {
         io.err.println("mkm-pocket-sign: ${error.message}")
         EXIT_FAILED
     }

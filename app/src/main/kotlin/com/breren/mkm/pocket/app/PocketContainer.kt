@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/10 13:59:00.089611
++ Revised: 	2026/12/10 16:53:57.439288
 */
 
 /*
@@ -14,6 +14,7 @@
 package com.breren.mkm.pocket.app
 
 import android.content.Context
+import android.webkit.CookieManager
 import com.breren.mkm.pocket.model.about.AboutInfo
 import com.breren.mkm.pocket.model.access.AccessController
 import com.breren.mkm.pocket.model.browse.CardmarketSite
@@ -38,6 +39,7 @@ import com.breren.mkm.pocket.model.update.signature.ReleaseKey
 import com.breren.mkm.pocket.model.update.signature.ReleaseKeys
 import com.breren.mkm.pocket.model.vault.LoginVault
 import com.breren.mkm.pocket.platform.browse.CardmarketWebViewFactory
+import com.breren.mkm.pocket.platform.browse.DownloadAddress
 import com.breren.mkm.pocket.platform.browse.WebDownloads
 import com.breren.mkm.pocket.platform.browse.WebViewBrowserData
 import com.breren.mkm.pocket.platform.device.MonotonicClock
@@ -89,7 +91,6 @@ class PocketContainer(
     val log: Logger = Logger.root(AndroidLogSink(if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.INFO))
     val activities = ActivityHolder()
     val network: NetworkStatus = NetworkStatus.of(app)
-    val browsers = CardmarketWebViewFactory(WebDownloads(app, transport, log.child("downloads")), log.child("browser"))
     val lockPolicy = LockPolicy(MonotonicClock)
 
     private val vault: LoginVault =
@@ -116,6 +117,20 @@ class PocketContainer(
 
     val update: UpdateController = buildUpdate(config)
     val updateSchedule = UpdateSchedule(update, scope)
+
+    private val downloads =
+        WebDownloads(
+            app,
+            transport,
+            DownloadAddress(
+                HttpClients.downloadProbes(transport),
+                { url -> CookieManager.getInstance().getCookie(url) },
+                { url -> CardmarketSite.isCardmarket(url.toString()) },
+            ),
+            scope,
+            log.child("downloads"),
+        )
+    val browsers = CardmarketWebViewFactory(downloads, log.child("browser"))
 
     val about = AboutInfo(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(), copy.build)
 

@@ -1,12 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.903270
-+ Revised: 	2026/12/10 13:58:59.903270
++ Revised: 	2026/12/10 16:53:57.407731
 */
 
 /*
- * The one screen. Keeps the window out of the recent-apps preview (and out
- * of screenshots while the login form shows the secrets), hands itself to
+ * The one screen. Keeps the window out of the recent-apps preview on
+ * Android 13 and up (older ones have no switch for that short of blocking
+ * screenshots everywhere), and out of screenshots and the preview on every
+ * version while the login form shows the secrets. Hands itself to
  * the vault's unlock prompt and the installer, asks for files to upload, and
  * draws :ui's PocketScreen from the model's views. Back goes to the previous
  * page, then asks before closing. The page shown last is saved, so after
@@ -48,6 +50,7 @@ class MainActivity : FragmentActivity() {
     internal val overlay = mutableStateOf(Overlay.NONE)
     internal val question = mutableStateOf(Question.NONE)
     internal lateinit var webViews: WebViewHolder
+    private lateinit var bridge: BrowserBridge
     private var pendingFiles: ((Array<Uri>?) -> Unit)? = null
     private val licenseText: String by lazy(::readLicense)
 
@@ -70,7 +73,7 @@ class MainActivity : FragmentActivity() {
             container.access.start(savedInstanceState?.getString(SAVED_PAGE))
         }
         val actions = AppActions(this, container)
-        val bridge = BrowserBridge(this, container.access, container.log.child("browser")) { webViews.renew() }
+        bridge = BrowserBridge(this, container.access, container.log.child("browser")) { webViews.renew() }
         val host = BrowserHost(bridge, ::chooseFiles, container::fillValues, container.network)
         webViews = WebViewHolder(this, container.browsers, host)
         setContent { PocketTheme { Screen(actions) } }
@@ -117,7 +120,7 @@ class MainActivity : FragmentActivity() {
         val shell = ShellView(overlay.value, licenseText, question.value)
         val state = PocketScreenState(access, secret, update, container.about, shell)
         PocketScreen(state, actions) { modifier ->
-            (access as? AccessState.Open)?.let { BrowserView(modifier, it, webViews) }
+            (access as? AccessState.Open)?.let { BrowserView(modifier, it, webViews) { bridge.progress } }
         }
     }
 

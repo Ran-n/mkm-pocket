@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/10 14:10:24.335935
++ Revised: 	2026/12/10 16:53:57.472344
 -->
 
 # Design decisions
@@ -35,7 +35,8 @@ The approved Kotlin + Android layout: Gradle modules `app`, `model`,
 ## Why an app, not a saved web page
 
 Cardmarket has no API for a person's own account, and its "remember me"
-lasts about 30 days, after which it asks for the password and an
+lasts about 30 days (the owner's experience; checked on a phone in TODO item
+2), after which it asks for the password and an
 authenticator code again. A home-screen web page can't hold those safely or
 type them. The app keeps them encrypted under a key only a fingerprint (or
 the screen lock) opens, and fills the form when Cardmarket asks.
@@ -45,7 +46,8 @@ the screen lock) opens, and fills the form when Cardmarket asks.
 The person taps **Log in** themselves. Submitting automatically would look
 like a bot to Cardmarket's protection, could loop on a wrong password and
 lock the account, and would hide a changed sign-in page. The fill script
-(`LoginFiller.kt`):
+(`LoginFiller.kt`) runs when a page finishes loading and from the menu's
+**Fill in my sign-in**:
 
 - runs only on `https` pages of `cardmarket.com` and its subdomains, checked
   in Kotlin before running it and again inside the script against
@@ -53,8 +55,13 @@ lock the account, and would hide a changed sign-in page. The fill script
 - finds the username, password and code fields by their names, types and
   autocomplete hints, sets their values the way typing does (input and change
   events), and ticks the "remember me" box;
-- takes the code fresh each time (it refreshes up to 10 times while a page
-  is still drawing its form), and never stores it in the page.
+- leaves alone a form with two password fields or a `new-password` field
+  (changing the password, signing up), so the saved password never lands in
+  a "new password" box, and a form whose action isn't Cardmarket over
+  `https`, so tapping its button can't send the password anywhere else;
+- puts in a new code each time the last one expires (up to 10 times, while
+  the page stays the same), and stops as soon as the page changes or the web
+  view goes away (a late answer from the page is ignored).
 
 ## The saved sign-in
 
@@ -94,9 +101,20 @@ deletes the key, the file and every cookie and web storage.
   authorities; a certificate error is never skipped.
 - No network, site down and certificate errors each have their own message.
   A 5xx answer is only logged, so Cloudflare's own check page stays visible.
-- Downloads go through Android's download manager, with Cardmarket's cookies
-  only for Cardmarket addresses; `blob:` and `data:` links are refused with a
-  message (`BACKLOG.md` B1).
+- Downloads go through Android's download manager. It follows redirects to
+  any host (even plain `http`) and sends the request's headers again on each
+  hop, so the app follows a Cardmarket download's redirects first
+  (`DownloadAddress.kt`: headers only, at most 5 hops, the cookie only to
+  Cardmarket over `https`) and hands over the final address, with
+  Cardmarket's cookies only when that address is still Cardmarket's. The
+  download manager still follows a redirect of its own, so a Cardmarket
+  address that answered the app with the file but the download manager with
+  a redirect elsewhere would pass the cookie on: Cardmarket itself would have
+  to do that, and it already holds the session. `blob:`
+  and `data:` links are refused with a message (`BACKLOG.md` B1).
+- The copied code is marked sensitive (hidden from the clipboard preview on
+  Android 13 and up) and cleared once it expires, if the clipboard still
+  holds it.
 - The web view keeps its own user agent: a changed one is a known bot sign.
 
 ## Logging

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.512682
-+ Revised: 	2026/12/10 13:59:58.178536
++ Revised: 	2026/12/10 16:53:58.887267
 */
 
 /*
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.breren.mkm.pocket.model.update.UpdateBanner
 import com.breren.mkm.pocket.model.update.UpdateStatus
@@ -39,6 +41,7 @@ import com.breren.mkm.pocket.ui.shared.TestTags
 import com.breren.mkm.pocket.ui.shared.checkFailureSentence
 import com.breren.mkm.pocket.ui.shared.updateFailureSentence
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -76,7 +79,10 @@ fun UpdateBannerBar(
                     Text(stringResource(R.string.update_installing, banner.version.toString()))
                 is UpdateBanner.Failed -> {
                     Text(updateFailureSentence(banner.version.toString(), banner.failure))
-                    TextButton(onClick = actions::hideBanner) { Text(stringResource(R.string.update_hide)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = actions::update) { Text(stringResource(R.string.action_retry)) }
+                        TextButton(onClick = actions::hideBanner) { Text(stringResource(R.string.update_hide)) }
+                    }
                 }
             }
         }
@@ -110,17 +116,26 @@ fun UpdateSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.updates_title), style = MaterialTheme.typography.titleMedium)
-        Text(statusLine(view.status), style = MaterialTheme.typography.bodyMedium)
+        val line = if (view.checking) stringResource(R.string.status_checking) else statusLine(view.status)
+        Text(line, style = MaterialTheme.typography.bodyMedium)
         if (view.status == UpdateStatus.SourceBuild) return@Column
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        // One control for TalkBack: the label is read with the switch, and tapping the row toggles it.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier =
+                Modifier.fillMaxWidth().toggleable(
+                    value = view.settings.checkAutomatically,
+                    role = Role.Switch,
+                    onValueChange = { on -> if (on) actions.checkAutomatically() else actions.checkOnlyByHand() },
+                ),
+        ) {
             Text(stringResource(R.string.updates_automatic), modifier = Modifier.weight(1f))
-            Switch(
-                checked = view.settings.checkAutomatically,
-                onCheckedChange = { on -> if (on) actions.checkAutomatically() else actions.checkOnlyByHand() },
-            )
+            Switch(checked = view.settings.checkAutomatically, onCheckedChange = null)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = actions::checkNow) { Text(stringResource(R.string.updates_check_now)) }
+            OutlinedButton(onClick = actions::checkNow, enabled = !view.checking) {
+                Text(stringResource(R.string.updates_check_now))
+            }
             // The known offer, not the status: a failed Check now keeps the offer, as the banner does.
             if (view.offer != null) {
                 Button(onClick = actions::update) {
@@ -164,5 +179,15 @@ fun statusLine(status: UpdateStatus): String =
         is UpdateStatus.Failed -> checkFailureSentence(status.failure)
     }
 
-private fun time(instant: Instant): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withZone(ZoneId.systemDefault()).format(instant)
+// The time alone for today, else the date too: "checked 14:02" must never mean yesterday.
+private fun time(instant: Instant): String {
+    val zone = ZoneId.systemDefault()
+    val today = instant.atZone(zone).toLocalDate() == LocalDate.now(zone)
+    val format =
+        if (today) {
+            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        } else {
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+        }
+    return format.withZone(zone).format(instant)
+}

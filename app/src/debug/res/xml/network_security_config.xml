@@ -2,13 +2,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.362317
-+ Revised: 	2026/12/10 13:58:59.416105
++ Revised: 	2026/12/10 16:53:57.315687
 -->
 
 <!--
-  Debug builds only: plain http to the computer running the dev backend
-  (10.0.2.2 from the emulator, localhost for the instrumented tests' local
-  server). Everything else stays HTTPS with the system's authorities.
+  Debug builds only: plain http to the computer (10.0.2.2 from the emulator)
+  and to localhost, where the instrumented tests run their fake forges. Everything else stays HTTPS with the system's authorities.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

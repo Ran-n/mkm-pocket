@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/10 14:10:23.735365
++ Revised: 	2026/12/10 16:53:57.504024
 -->
 
 # Development guide
@@ -88,15 +88,15 @@ network.
 
 | Group | Where | What |
 |---|---|---|
-| Unit (model) | `model/src/test` | Base32, authenticator keys and `otpauth://` addresses, codes against RFC 6238's vectors, login form checks, saved-login format, links, the access states (setup, unlock, lock, forget, problems), lock timing, versions, signatures, checksums, updates |
-| Unit (platform) | `platform/src/test` | Update source against a MockWebServer (statuses, no redirects, size caps, HTTPS only), failure sorting, web view errors, download rules, install statuses, upload accept types, fingerprint prompt errors, file replacement, saved update settings |
+| Unit (model) | `model/src/test` | Base32, authenticator keys and `otpauth://` addresses, codes against RFC 6238's vectors, login form checks, saved-login format, links, the access states (setup, unlock, lock, forget, problems) and actions arriving while the unlock prompt is up (`AccessRaceTest`), lock timing, versions, signatures, checksums, updates |
+| Unit (platform) | `platform/src/test` | Update source against a MockWebServer (statuses, no redirects, size caps, HTTPS only), download redirects followed with the cookie only on trusted hops (`DownloadAddressTest`), failure sorting, web view errors, download rules, install statuses, upload accept types, fingerprint prompt errors, file replacement, saved update settings |
 | Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
 | Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
-| Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `NetworkProblemTest`, `UpdateTest` | Setup, unlock, lock, forget, edit, Back, links, renderer crash, the sign-in fill on fake pages (never submits, other sites untouched), no-network and site-down cards, updates from fake forges |
+| Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `NetworkProblemTest`, `UpdateTest` | Setup, unlock, lock, forget, edit, Back, links, renderer crash, the sign-in fill on fake pages (never submits; other sites, change-password and sign-up forms and forms posting elsewhere stay empty), no-network and site-down cards, updates from fake forges |
 | Security | `SecurityTest` | FLAG_SECURE on the setup form, exported components, backups, cleartext, logcat, Keystore key |
 | Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (setup, setup with problems, enter again, locked, unlock cancelled, browser bar, About from its top and scrolled to its last links) |
 
@@ -129,12 +129,15 @@ certificate's SHA-256 is in the README too. Never delete the `.gpg` files.
 1. Bump `mkmPocketVersion` in `gradle.properties` and promote the
    changelog's `[Unreleased]` section; commit; tag `vX.Y.Z`; push the tag.
 2. The release workflow builds and tests, attests the unsigned APK and opens
-   a draft release (GitHub). Download its unsigned APK and check it:
+   a draft release (GitHub). Download its unsigned APK outside the checkout
+   (the script wants a clean tree) and check it:
    `gh attestation verify <apk> --repo Ran-n/mkm-pocket`.
 3. From the tag's clean checkout:
    `packaging/android/sign-release.sh <unsigned-apk>` (without an argument it
    builds the APK itself). It writes the signed
    `dist/mkm-pocket-<version>-android-universal-portable.apk` with its `.b3`
    and `.minisig`.
-4. Attach the three files to the GitHub draft, the GitLab and the Codeberg
-   releases, then publish. Phones find the release on GitHub and GitLab.
+4. Delete the draft's `-unsigned` APK and its `.b3` (no unsigned build is
+   ever published), attach the three signed files to the GitHub draft and
+   to new GitLab and Codeberg releases, then publish. Phones find the
+   release on GitHub and GitLab.

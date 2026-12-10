@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.213232
-+ Revised: 	2026/12/10 13:59:04.726590
++ Revised: 	2026/12/10 16:53:57.719985
 */
 
 /*
@@ -125,12 +125,6 @@ object ReleaseOfferReader {
         val page: String,
         val files: Map<String, String>,
     )
-
-    /** The offer in [forge]'s answer [body], or null when the release has no complete build (see [release]). */
-    fun read(
-        forge: Forge,
-        body: String,
-    ): ReleaseOffer? = release(forge, body).offer
 
     /**
      * The release in [forge]'s answer [body]: its version, and its offer, null when the release

@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/10 13:59:14.687360
++ Revised: 	2026/12/10 16:53:58.951420
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -21,6 +21,8 @@
     <string name="setup_secret_check">Current code: %1$s. It should match your authenticator app.</string>
     <string name="setup_show">Show</string>
     <string name="setup_hide">Hide</string>
+    <string name="setup_show_field">Show %1$s</string>
+    <string name="setup_hide_field">Hide %1$s</string>
     <string name="setup_save">Save and open Cardmarket</string>
     <string name="setup_cancel">Cancel</string>
     <string name="action_cancel">Cancel</string>
@@ -46,7 +48,7 @@
     <string name="problem_certificate">Cardmarket\'s certificate isn\'t trusted, so the page wasn\'t opened. This can\'t be skipped. Check the phone\'s date and network, then try again.</string>
     <string name="problem_key_invalidated">A new fingerprint was added to this phone, so the saved sign-in can\'t be opened any more. Enter it again.</string>
     <string name="problem_vault_unreadable">The saved sign-in can\'t be read. Enter it again.</string>
-    <string name="problem_no_screen_lock">Set up a screen lock or a fingerprint on this phone first, then try again.</string>
+    <string name="problem_no_screen_lock">Set up a screen lock on this phone first (on Android 9 and 10, also a fingerprint or face), then try again.</string>
     <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
     <string name="problem_sensor_unavailable">The fingerprint or face sensor isn\'t available right now. Try again in a moment.</string>
     <string name="problem_cancelled">Unlocking was cancelled.</string>
@@ -106,6 +108,7 @@
 
     <string name="status_source">This copy was built from source. Update it with git pull and a new build.</string>
     <string name="status_not_checked">Not checked yet.</string>
+    <string name="status_checking">Checking for updates…</string>
     <string name="status_up_to_date">mkm pocket is up to date (checked %1$s).</string>
     <string name="status_available">mkm pocket %1$s is available (checked %2$s).</string>
     <string name="status_no_build">mkm pocket %1$s is out, but has no build for this phone yet (checked %2$s).</string>
