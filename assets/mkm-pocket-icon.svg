@@ -1,0 +1,16 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:05.920295
++ Revised: 	2026/12/10 14:01:13.252310
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="mkm pocket icon: two white trading cards on teal">
+  <rect width="108" height="108" rx="24" fill="#00696E"/>
+  <g transform="rotate(-14 54 54)">
+    <path d="M 38 30 L 62 30 Q 66 30 66 34 L 66 70 Q 66 74 62 74 L 38 74 Q 34 74 34 70 L 34 34 Q 34 30 38 30 Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+  <g transform="rotate(8 54 54)">
+    <path d="M 46 34 L 70 34 Q 74 34 74 38 L 74 74 Q 74 78 70 78 L 46 78 Q 42 78 42 74 L 42 38 Q 42 34 46 34 Z" fill="#FFFFFF"/>
+    <path d="M 58 45 L 66 56 L 58 67 L 50 56 Z" fill="#00696E"/>
+  </g>
+</svg>

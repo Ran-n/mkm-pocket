@@ -1,0 +1,140 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.693855
++ Revised: 	2026/12/10 14:10:23.735365
+-->
+
+# Development guide
+
+[README](../README.md) · [User guide](user-guide.md) · **Development guide** · [Design decisions](design-decisions.md)
+
+How to build, test and release mkm pocket. New here? Read
+[Repository layout](#repository-layout), then run [the checks](#checks-and-tests).
+
+[Clone](#clone) · [Layout](#repository-layout) · [Build](#build) · [Checks and tests](#checks-and-tests) · [Screenshots](#screenshots) · [Release keys](#release-keys) · [Releases](#releases)
+
+## Clone
+
+| Forge | HTTPS | SSH |
+|---|---|---|
+| GitHub | `https://github.com/Ran-n/mkm-pocket.git` | `git@github.com:Ran-n/mkm-pocket.git` |
+| GitLab | `https://gitlab.com/Ran-n/mkm-pocket.git` | `git@gitlab.com:Ran-n/mkm-pocket.git` |
+| Codeberg | `https://codeberg.org/Ran-n/mkm-pocket.git` | `git@codeberg.org:Ran-n/mkm-pocket.git` |
+
+You need JDK 21 and the Android SDK (platform 36, build-tools 36); put the
+SDK folder in `local.properties` as `sdk.dir=...` (forward slashes on
+Windows).
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `model/` | Pure Kotlin: domain, rules, ports; JUnit 5 tests |
+| `platform/` | Android implementations: Keystore key and fingerprint prompt, encrypted login file, Cardmarket web view and sign-in fill, update network, installer |
+| `ui/` | Compose screens, strings (`values/`, `values-es/`), Breren logo drawables |
+| `app/` | Activity, composition root, manifest; instrumented tests in `src/androidTest` |
+| `tools/sign/` | `mkm-pocket-sign`, the release signing tool |
+| `build-logic/` | Gradle convention plugins (Kotlin, Android, Compose, quality checks) |
+| `config/` | detekt and Android lint settings |
+| `gradle/libs.versions.toml` | Every dependency and tool version |
+| `packaging/android/sign-release.sh` | Signs a release on the dev PC |
+| `packaging/ci/release-build.sh` | The release workflow's build step |
+| `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
+| `assets/mkm-pocket-icon.svg` | The app icon for the README |
+
+## Build
+
+```sh
+./gradlew installDebug        # debug build on a connected phone or emulator
+./gradlew assembleRelease     # unsigned release APK in app/build/outputs/apk/release/
+```
+
+The web view opens every `https` page inside, so a payment page and its
+return to Cardmarket stay in the app (`model/.../browse/LinkPolicy.kt`);
+mail and phone links go to the phone's apps, anything else opens nowhere. The
+sign-in fill (`platform/.../browse/LoginFiller.kt`) runs only on
+`https` pages of `cardmarket.com` and its subdomains, checks the page's address again inside the script, and never
+submits the form.
+
+Never open Cardmarket from the dev PC while working on the app (no scripted
+requests, no test against the real site): every test uses fake pages.
+
+Release builds are shrunk by R8 in full mode. A debug build never shows a
+class R8 stripped, so before every release install the release APK on an
+emulator or phone, signed with the debug key
+(`apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android`),
+set up a login and check that the browser opens.
+
+## Checks and tests
+
+```sh
+./gradlew build                        # ktlint, detekt, size checks, lint, unit tests, release build
+./gradlew ktlintFormat                 # fix formatting
+./gradlew connectedDebugAndroidTest    # instrumented tests, with an emulator running
+```
+
+The instrumented tests need an emulator with a screen lock for the Keystore
+check: `adb shell locksettings set-pin 1111`. Unlock it and keep it awake
+before a run: a locked or sleeping emulator fails nearly every test with "No
+compose hierarchies found" or "timed out waiting for the home page"
+(`adb shell svc power stayon true`, `adb shell input keyevent KEYCODE_WAKEUP`,
+`adb shell input keyevent 82`, `adb shell input text 1111`, `adb shell input keyevent 66`). Each test runs in a fresh
+process with no saved login (Test Orchestrator). `TestPocketApplication`
+keeps the login in memory and sets the home page to
+`https://cardmarket.invalid/` (a name that never resolves, RFC 6761), so no
+test reaches Cardmarket. `FakeCardmarket` loads fake sign-in pages into the
+web view with `loadDataWithBaseURL` under a `cardmarket.com` address, with no
+network.
+
+| Group | Where | What |
+|---|---|---|
+| Unit (model) | `model/src/test` | Base32, authenticator keys and `otpauth://` addresses, codes against RFC 6238's vectors, login form checks, saved-login format, links, the access states (setup, unlock, lock, forget, problems), lock timing, versions, signatures, checksums, updates |
+| Unit (platform) | `platform/src/test` | Update source against a MockWebServer (statuses, no redirects, size caps, HTTPS only), failure sorting, web view errors, download rules, install statuses, upload accept types, fingerprint prompt errors, file replacement, saved update settings |
+| Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
+| Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
+| Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
+| Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
+| Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
+| Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
+| Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `NetworkProblemTest`, `UpdateTest` | Setup, unlock, lock, forget, edit, Back, links, renderer crash, the sign-in fill on fake pages (never submits, other sites untouched), no-network and site-down cards, updates from fake forges |
+| Security | `SecurityTest` | FLAG_SECURE on the setup form, exported components, backups, cleartext, logcat, Keystore key |
+| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (setup, setup with problems, enter again, locked, unlock cancelled, browser bar, About from its top and scrolled to its last links) |
+
+## Screenshots
+
+Baselines live in `app/src/androidTest/assets/screenshots/`, made on the
+`generic_phone_api34` emulator (1080x2400, 420 dpi, API 34 Google APIs).
+Each run writes its captures to
+`app/build/outputs/connected_android_test_additional_output/`. After a
+visible change: run the tests, look at every new capture, then copy the
+reviewed ones over the baselines.
+
+## Release keys
+
+All in `~/.release-keys` on the dev PC, backed up in the owner's KeePass:
+
+| File | What |
+|---|---|
+| `mkm-pocket-release-signing.key.gpg` | minisign signing key (key id `3d8f30d673d498ba`), GPG-encrypted |
+| `mkm-pocket-android-release.p12` | Android signing keystore, alias `mkm-pocket` |
+| `mkm-pocket-android-release.pass.gpg` | its password (store and key), GPG-encrypted |
+
+The backup minisign key (key id `9e7b75b4bc3e580b`) is only in KeePass. The
+public keys are built into the app (`model/.../ReleaseKeys.kt`) and printed
+in the README; `SignToolTest` keeps the two equal. The Android
+certificate's SHA-256 is in the README too. Never delete the `.gpg` files.
+
+## Releases
+
+1. Bump `mkmPocketVersion` in `gradle.properties` and promote the
+   changelog's `[Unreleased]` section; commit; tag `vX.Y.Z`; push the tag.
+2. The release workflow builds and tests, attests the unsigned APK and opens
+   a draft release (GitHub). Download its unsigned APK and check it:
+   `gh attestation verify <apk> --repo Ran-n/mkm-pocket`.
+3. From the tag's clean checkout:
+   `packaging/android/sign-release.sh <unsigned-apk>` (without an argument it
+   builds the APK itself). It writes the signed
+   `dist/mkm-pocket-<version>-android-universal-portable.apk` with its `.b3`
+   and `.minisig`.
+4. Attach the three files to the GitHub draft, the GitLab and the Codeberg
+   releases, then publish. Phones find the release on GitHub and GitLab.

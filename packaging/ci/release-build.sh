@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/01 11:18:08.206453
+#+ Revised: 	2026/12/10 13:59:09.027080
+# ------------------------------------------------------------------------------
+
+# The release workflow's build step (GitHub Actions and GitLab CI run the
+# same script): checks the tag against gradle.properties, runs every check
+# and test, builds the release APK unsigned (Android's signature and the
+# update signature are added on the maintainer's machine, so no key ever
+# reaches CI: packaging/android/sign-release.sh), then writes
+#
+#   dist/mkm-pocket-<version>-android-universal-portable-unsigned.apk  (+ .b3)
+#   dist/notes.md   (the version's CHANGELOG section)
+#
+#   packaging/ci/release-build.sh <tag>
+set -euo pipefail
+
+tag="${1:?usage: release-build.sh <tag>}"
+version="$(sed -n 's/^mkmPocketVersion=//p' gradle.properties)"
+[ "$tag" = "v$version" ] || { echo "tag $tag doesn't match mkmPocketVersion=$version" >&2; exit 1; }
+
+./gradlew --no-daemon build :tools:sign:installDist
+MKM_POCKET_RELEASE_TARGET="android-universal" ./gradlew --no-daemon :app:assembleRelease
+
+sign_tool="tools/sign/build/install/mkm-pocket-sign/bin/mkm-pocket-sign"
+asset="$("$sign_tool" asset-name)"
+unsigned="${asset%.apk}-unsigned.apk"
+mkdir -p dist
+cp app/build/outputs/apk/release/app-release-unsigned.apk "dist/$unsigned"
+"$sign_tool" b3 "dist/$unsigned"
+
+awk -v version="$version" '
+    index($0, "## [" version "]") == 1 { found = 1; next }
+    found && index($0, "## [") == 1 { exit }
+    found { print }
+' CHANGELOG.md > dist/notes.md
+[ -s dist/notes.md ] || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
+ls -l dist

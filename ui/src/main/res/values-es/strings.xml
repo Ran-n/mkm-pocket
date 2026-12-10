@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:09.709480
++ Revised: 	2026/12/10 13:59:14.597435
+-->
+
+<!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
+<resources>
+    <string name="app_name">mkm pocket</string>
+    <string name="app_description">Cardmarket en tu móvil, con la sesión iniciada, abierto con tu huella.</string>
+
+    <string name="setup_title_first">Tu inicio de sesión en Cardmarket</string>
+    <string name="setup_title_edit">Cambiar tu inicio de sesión</string>
+    <string name="setup_title_reenter">Vuelve a escribir tu inicio de sesión</string>
+    <string name="setup_body">mkm pocket los guarda solo en este móvil, protegidos con tu huella. Cuando Cardmarket te pida iniciar sesión, los rellena y tú pulsas Iniciar sesión.</string>
+    <string name="setup_username">Usuario o correo</string>
+    <string name="setup_password">Contraseña</string>
+    <string name="setup_secret">Clave del autenticador</string>
+    <string name="setup_secret_help">La clave de la que salen los códigos de tu app de autenticación: su exportación, o la clave que mostró Cardmarket al activar la verificación en dos pasos. También vale una dirección otpauth://. Déjala vacía si tu cuenta no usa códigos.</string>
+    <string name="setup_secret_check">Código actual: %1$s. Debe coincidir con el de tu app de autenticación.</string>
+    <string name="setup_show">Mostrar</string>
+    <string name="setup_hide">Ocultar</string>
+    <string name="setup_save">Guardar y abrir Cardmarket</string>
+    <string name="setup_cancel">Cancelar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="field_username_empty">Escribe tu usuario o correo.</string>
+    <string name="field_password_empty">Escribe tu contraseña.</string>
+    <string name="field_secret_not_base32">Eso no es una clave de autenticador: solo usa las letras de la A a la Z y los dígitos del 2 al 7.</string>
+    <string name="field_secret_bad_address">Esa dirección otpauth:// no es de códigos por tiempo o no lleva clave.</string>
+    <string name="field_secret_migration">Eso es una exportación de Google Authenticator con varias cuentas. Exporta solo la de Cardmarket o pega su clave.</string>
+
+    <string name="busy_loading">Abriendo…</string>
+    <string name="busy_saving">Confirma que eres tú para guardar tu inicio de sesión…</string>
+    <string name="busy_unlocking">Confirma que eres tú para abrir Cardmarket…</string>
+
+    <string name="locked_title">mkm pocket está bloqueado</string>
+    <string name="locked_body">Desbloquéalo para abrir Cardmarket.</string>
+    <string name="locked_unlock">Desbloquear</string>
+
+    <string name="action_retry">Reintentar</string>
+    <string name="action_enter_again">Escribirlo de nuevo</string>
+
+    <string name="problem_no_network">El móvil no tiene conexión. Revisa el wifi o los datos y vuelve a intentarlo.</string>
+    <string name="problem_site_down">No se puede llegar a Cardmarket ahora mismo. Vuelve a intentarlo en un momento.</string>
+    <string name="problem_certificate">El certificado de Cardmarket no es de confianza, así que no se ha abierto la página. No se puede saltar. Revisa la fecha del móvil y la red y vuelve a intentarlo.</string>
+    <string name="problem_key_invalidated">Se ha añadido una huella nueva a este móvil, así que el inicio de sesión guardado ya no se puede abrir. Vuelve a escribirlo.</string>
+    <string name="problem_vault_unreadable">No se puede leer el inicio de sesión guardado. Vuelve a escribirlo.</string>
+    <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla o una huella en este móvil y vuelve a intentarlo.</string>
+    <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
+    <string name="problem_sensor_unavailable">El sensor de huella o de cara no está disponible ahora. Vuelve a intentarlo en un momento.</string>
+    <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
+    <string name="problem_app_failure">Algo ha fallado en mkm pocket. Vuelve a intentarlo; si sigue pasando, avísanos.</string>
+
+    <string name="bar_code">Código %1$s</string>
+    <string name="bar_code_seconds">%1$d s</string>
+    <string name="bar_menu">Menú</string>
+    <string name="menu_fill">Rellenar mi inicio de sesión</string>
+    <string name="menu_copy_code">Copiar el código</string>
+    <string name="menu_reload">Recargar la página</string>
+    <string name="menu_edit">Cambiar mi inicio de sesión</string>
+    <string name="menu_lock">Bloquear ahora</string>
+    <string name="menu_forget">Olvidar mi inicio de sesión</string>
+    <string name="menu_about">Acerca de mkm pocket</string>
+    <string name="code_copied">Código copiado</string>
+    <string name="forget_title">¿Olvidar tu inicio de sesión?</string>
+    <string name="forget_body">Se borran de este móvil tu usuario, tu contraseña y la clave del autenticador, y se cierra tu sesión de Cardmarket aquí. Tu cuenta de Cardmarket no cambia.</string>
+    <string name="forget_confirm">Olvidar</string>
+    <string name="forget_keep">Conservar</string>
+
+    <string name="reason_timed_out">la petición ha tardado demasiado</string>
+    <string name="reason_not_found">no se ha encontrado el servidor</string>
+    <string name="reason_connection_failed">la conexión ha fallado</string>
+    <string name="reason_too_large">la respuesta era demasiado grande</string>
+    <string name="reason_not_https">el servidor no usaba HTTPS</string>
+    <string name="reason_secure_connection_failed">la conexión segura ha fallado</string>
+    <string name="reason_cut_short">la descarga se ha cortado</string>
+    <string name="reason_server_answered">el servidor ha respondido %1$d</string>
+    <string name="reason_bad_answer">no se ha podido leer la respuesta del servidor</string>
+
+    <string name="link_no_app">Ninguna app de este móvil puede abrir ese enlace.</string>
+
+    <string name="update_available">Hay disponible mkm pocket %1$s.</string>
+    <string name="update_downloading_percent">Descargando mkm pocket %1$s… %2$d %%</string>
+    <string name="update_downloading_bytes">Descargando mkm pocket %1$s… %2$s MiB</string>
+    <string name="update_install">Instalar actualización</string>
+    <string name="update_skip">Saltar esta versión</string>
+    <string name="update_hide">Ocultar</string>
+    <string name="update_checksum_mismatch">La descarga de mkm pocket %1$s no coincidía con su suma de comprobación, así que no se ha instalado.</string>
+    <string name="update_not_signed">La descarga de mkm pocket %1$s no está firmada con la clave de publicación de mkm pocket, así que no se ha instalado.</string>
+    <string name="update_download_failed">No se ha podido descargar mkm pocket %1$s: %2$s. Vuelve a intentarlo.</string>
+    <string name="update_bad_answer">No se ha podido leer la respuesta sobre actualizaciones.</string>
+    <string name="update_storage_failed">No se ha podido guardar mkm pocket %1$s en el móvil, así que no se ha instalado. Libera espacio y vuelve a intentarlo.</string>
+    <string name="update_install_failed">No se ha podido instalar mkm pocket %1$s: %2$s.</string>
+    <string name="update_installing">Instalando mkm pocket %1$s… confírmalo en la ventana de Android.</string>
+    <string name="install_refused">se ha cancelado la instalación</string>
+    <string name="install_no_space">el móvil no tiene espacio</string>
+    <string name="install_conflict">choca con la app instalada</string>
+    <string name="install_incompatible">no funciona en este móvil</string>
+    <string name="install_invalid">el archivo no es una app válida</string>
+    <string name="install_blocked">la instalación de apps está bloqueada en este móvil</string>
+    <string name="install_not_confirmed">no se confirmó en 15 minutos; vuelve a intentarlo en Acerca de</string>
+    <string name="install_failed">ha fallado el instalador de Android</string>
+    <string name="update_cancelled">Se ha cancelado la descarga de mkm pocket %1$s.</string>
+    <string name="check_failed">No se han podido buscar actualizaciones: %1$s.</string>
+
+    <string name="status_source">Esta copia se ha compilado desde el código fuente. Actualízala con git pull y una compilación nueva.</string>
+    <string name="status_not_checked">Aún no se ha comprobado.</string>
+    <string name="status_up_to_date">mkm pocket está al día (comprobado a las %1$s).</string>
+    <string name="status_available">Hay disponible mkm pocket %1$s (comprobado a las %2$s).</string>
+    <string name="status_no_build">Ya ha salido mkm pocket %1$s, pero aún no tiene versión para este móvil (comprobado a las %2$s).</string>
+    <string name="status_skipped">Hay disponible mkm pocket %1$s; has elegido saltarla (comprobado a las %2$s).</string>
+    <string name="updates_title">Actualizaciones</string>
+    <string name="updates_automatic">Buscar actualizaciones automáticamente</string>
+    <string name="updates_check_now">Comprobar ahora</string>
+    <string name="updates_stop_skipping">Dejar de saltar %1$s</string>
+
+    <string name="about_title">Acerca de mkm pocket</string>
+    <string name="about_version">Versión %1$s (compilación %2$d)</string>
+    <string name="about_build_release">Versión publicada para %1$s</string>
+    <string name="about_build_source">Compilada desde el código fuente</string>
+    <string name="about_author">Autor</string>
+    <string name="about_made_by">Hecho por Breren</string>
+    <string name="about_breren_logo">Logotipo de Breren</string>
+    <string name="about_license">Licencia</string>
+    <string name="about_read_license">Leer la licencia</string>
+    <string name="about_third_party">Código de terceros</string>
+    <string name="about_links">Enlaces</string>
+    <string name="about_source">Código fuente</string>
+    <string name="about_releases">Versiones en GitHub</string>
+    <string name="about_releases_gitlab">Versiones en GitLab</string>
+    <string name="about_releases_codeberg">Versiones en Codeberg</string>
+    <string name="about_changelog">Registro de cambios</string>
+    <string name="about_issues">Informar de un problema</string>
+    <string name="action_back">Volver</string>
+    <string name="close_title">¿Cerrar mkm pocket?</string>
+    <string name="close_confirm">Cerrar</string>
+    <string name="close_stay">Quedarse</string>
+</resources>

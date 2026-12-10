@@ -1,0 +1,143 @@
+/*
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/10 13:59:00.089611
++ Revised: 	2026/12/10 13:59:00.089611
+*/
+
+/*
+ * The composition root: the only place that knows every concrete type. It
+ * builds the model's controllers with :platform's implementations, once per
+ * process (PocketApplication holds it). Instrumented tests replace the parts
+ * that need a person or the internet (the vault's fingerprint prompt, the
+ * updater's forges, keys and installer) through ContainerConfig.
+ */
+package com.breren.mkm.pocket.app
+
+import android.content.Context
+import com.breren.mkm.pocket.model.about.AboutInfo
+import com.breren.mkm.pocket.model.access.AccessController
+import com.breren.mkm.pocket.model.browse.CardmarketSite
+import com.breren.mkm.pocket.model.browse.FillValues
+import com.breren.mkm.pocket.model.browse.LoginFill
+import com.breren.mkm.pocket.model.lock.LockPolicy
+import com.breren.mkm.pocket.model.logging.LogLevel
+import com.breren.mkm.pocket.model.logging.Logger
+import com.breren.mkm.pocket.model.network.TransportPolicy
+import com.breren.mkm.pocket.model.update.AppInstaller
+import com.breren.mkm.pocket.model.update.BuildKind
+import com.breren.mkm.pocket.model.update.Forge
+import com.breren.mkm.pocket.model.update.Forges
+import com.breren.mkm.pocket.model.update.RunningCopy
+import com.breren.mkm.pocket.model.update.UpdateController
+import com.breren.mkm.pocket.model.update.UpdateFolder
+import com.breren.mkm.pocket.model.update.UpdateSchedule
+import com.breren.mkm.pocket.model.update.Updater
+import com.breren.mkm.pocket.model.update.VerifiedDownload
+import com.breren.mkm.pocket.model.update.Version
+import com.breren.mkm.pocket.model.update.signature.ReleaseKey
+import com.breren.mkm.pocket.model.update.signature.ReleaseKeys
+import com.breren.mkm.pocket.model.vault.LoginVault
+import com.breren.mkm.pocket.platform.browse.CardmarketWebViewFactory
+import com.breren.mkm.pocket.platform.browse.WebDownloads
+import com.breren.mkm.pocket.platform.browse.WebViewBrowserData
+import com.breren.mkm.pocket.platform.device.MonotonicClock
+import com.breren.mkm.pocket.platform.device.PreferencesUpdateSettingsStore
+import com.breren.mkm.pocket.platform.device.WallClock
+import com.breren.mkm.pocket.platform.install.PackageInstallerAppInstaller
+import com.breren.mkm.pocket.platform.keys.ActivityHolder
+import com.breren.mkm.pocket.platform.keys.BiometricUnlock
+import com.breren.mkm.pocket.platform.keys.VaultKey
+import com.breren.mkm.pocket.platform.logging.AndroidLogSink
+import com.breren.mkm.pocket.platform.network.ForgeUpdateSource
+import com.breren.mkm.pocket.platform.network.HttpClients
+import com.breren.mkm.pocket.platform.network.NetworkStatus
+import com.breren.mkm.pocket.platform.network.UpdateHttp
+import com.breren.mkm.pocket.platform.storage.KeystoreLoginVault
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.io.File
+
+/** What a test may replace; release builds use the defaults. [home] lets tests open a page that isn't Cardmarket. */
+class ContainerConfig(
+    val vault: ((Context, ActivityHolder, Logger) -> LoginVault)? = null,
+    val home: String = CardmarketSite.HOME,
+    val releaseTarget: String = BuildConfig.RELEASE_TARGET,
+    val releaseKeys: List<ReleaseKey> = ReleaseKeys.BUILT_IN,
+    val forges: List<Forge> = Forges.DEFAULT,
+    val installer: ((Context, ActivityHolder, Logger) -> AppInstaller)? = null,
+)
+
+/** Every long-lived object of the app, wired once. */
+class PocketContainer(
+    context: Context,
+    config: ContainerConfig,
+) {
+    private val app = context.applicationContext
+
+    // the handler logs a failure no flow caught (they catch their own) instead of letting it close the app
+    private val scope =
+        CoroutineScope(
+            SupervisorJob() + Dispatchers.Main.immediate +
+                CoroutineExceptionHandler { _, error -> log.error("coroutine_failed", error) },
+        )
+    private val transport = if (BuildConfig.DEBUG) TransportPolicy.HTTP_ALLOWED else TransportPolicy.HTTPS_ONLY
+    private val userAgent = "mkm-pocket/${BuildConfig.VERSION_NAME}"
+    val loginFill = LoginFill(WallClock)
+
+    val log: Logger = Logger.root(AndroidLogSink(if (BuildConfig.DEBUG) LogLevel.DEBUG else LogLevel.INFO))
+    val activities = ActivityHolder()
+    val network: NetworkStatus = NetworkStatus.of(app)
+    val browsers = CardmarketWebViewFactory(WebDownloads(app, transport, log.child("downloads")), log.child("browser"))
+    val lockPolicy = LockPolicy(MonotonicClock)
+
+    private val vault: LoginVault =
+        config.vault?.invoke(app, activities, log.child("vault"))
+            ?: KeystoreLoginVault(
+                File(app.noBackupFilesDir, VAULT_FILE),
+                VaultKey(app.packageManager, log.child("vault")),
+                BiometricUnlock(activities, log.child("vault")),
+                log.child("vault"),
+            )
+
+    val access =
+        AccessController(vault, WebViewBrowserData(app, log.child("browser")), scope, log.child("access"), config.home)
+
+    private val copy =
+        RunningCopy(
+            build = BuildKind.of(config.releaseTarget, log.child("update")),
+            version =
+                Version.parse(BuildConfig.VERSION_NAME)
+                    ?: error("the build's version isn't semver: ${BuildConfig.VERSION_NAME}"),
+            keys = config.releaseKeys,
+        )
+    private val updateFolder = File(app.cacheDir, "updates")
+
+    val update: UpdateController = buildUpdate(config)
+    val updateSchedule = UpdateSchedule(update, scope)
+
+    val about = AboutInfo(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(), copy.build)
+
+    /** The values to fill into a sign-in form now; null while locked. */
+    fun fillValues(): FillValues? = access.login?.let(loginFill::values)
+
+    private fun buildUpdate(config: ContainerConfig): UpdateController {
+        val updateLog = log.child("update")
+        val http =
+            UpdateHttp(HttpClients.updateChecks(userAgent, transport), HttpClients.downloads(userAgent, transport))
+        val source = ForgeUpdateSource(http, updateLog)
+        val installer =
+            config.installer?.invoke(app, activities, updateLog)
+                ?: PackageInstallerAppInstaller(app, activities, updateLog)
+        val download = VerifiedDownload(updateFolder, MonotonicClock, updateLog)
+        val updater = Updater(copy, config.forges, source, download, installer, updateLog)
+        val store = PreferencesUpdateSettingsStore(app.getSharedPreferences("updates", Context.MODE_PRIVATE))
+        UpdateFolder.sweep(updateFolder, WallClock, updateLog)
+        return UpdateController(updater, copy, store, scope, WallClock, updateLog)
+    }
+
+    private companion object {
+        const val VAULT_FILE = "vault.bin"
+    }
+}

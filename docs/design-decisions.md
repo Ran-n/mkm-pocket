@@ -1,0 +1,185 @@
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 10:18:08.663183
++ Revised: 	2026/12/10 14:10:24.335935
+-->
+
+# Design decisions
+
+[README](../README.md) · [User guide](user-guide.md) · [Development guide](development.md) · **Design decisions**
+
+Why mkm pocket is built the way it is. Each entry: the decision, then why.
+
+## Modules
+
+The approved Kotlin + Android layout: Gradle modules `app`, `model`,
+`platform`, `ui`, plus `tools/sign`, with the build conventions in
+`build-logic`.
+
+- `model` is pure Kotlin/JVM: the domain types, the rules (authenticator
+  codes, the login form checks, link policy, lock timing, the access states,
+  version comparison, update checks) and the interfaces (`LoginVault`,
+  `BrowserData`, `UpdateSource`, `AppInstaller`…) that `platform`
+  implements. Every rule is tested on the JVM, without an emulator.
+- `platform` is Android: Keystore, biometric prompt, the encrypted login
+  file, the web view and its sign-in fill, OkHttp for updates,
+  PackageInstaller.
+- `ui` is Compose screens that take state and actions; it never touches
+  `platform`.
+- `app` is the composition root (`PocketContainer`) and the activity. Only it
+  knows every concrete type; tests swap parts through `ContainerConfig`.
+- `tools/sign` is the release signing tool, the skeleton's `tools` layer. It
+  shares `model`'s signature and naming code, so a release and the app's
+  check can't drift.
+
+## Why an app, not a saved web page
+
+Cardmarket has no API for a person's own account, and its "remember me"
+lasts about 30 days, after which it asks for the password and an
+authenticator code again. A home-screen web page can't hold those safely or
+type them. The app keeps them encrypted under a key only a fingerprint (or
+the screen lock) opens, and fills the form when Cardmarket asks.
+
+## Filling, never submitting
+
+The person taps **Log in** themselves. Submitting automatically would look
+like a bot to Cardmarket's protection, could loop on a wrong password and
+lock the account, and would hide a changed sign-in page. The fill script
+(`LoginFiller.kt`):
+
+- runs only on `https` pages of `cardmarket.com` and its subdomains, checked
+  in Kotlin before running it and again inside the script against
+  `location`;
+- finds the username, password and code fields by their names, types and
+  autocomplete hints, sets their values the way typing does (input and change
+  events), and ticks the "remember me" box;
+- takes the code fresh each time (it refreshes up to 10 times while a page
+  is still drawing its form), and never stores it in the page.
+
+## The saved sign-in
+
+Username, password and authenticator key are one JSON record, encrypted with
+AES-256-GCM under an Android Keystore key (`mkm-pocket-vault`; StrongBox when
+the phone has it) and written to `noBackupFilesDir/vault.bin` (12-byte IV,
+then the ciphertext), replaced atomically. The key:
+
+- needs an unlock for every use: Android 11 and up accept a fingerprint, face
+  or the screen lock (`AUTH_BIOMETRIC_STRONG | AUTH_DEVICE_CREDENTIAL`);
+  Android 9 and 10 can't tie a per-use key to the screen lock, so only
+  biometrics unlock there (`BACKLOG.md` B2);
+- is opened through `BiometricPrompt` with a `CryptoObject`, so the
+  fingerprint really unlocks the key, not only a yes/no;
+- is invalidated by Android when a new fingerprint is enrolled. The app then
+  asks for the sign-in again (and makes a new key on save).
+
+The setup form never goes into saved instance state (`remember`, not
+`rememberSaveable`), and the screen is `FLAG_SECURE` while it shows. Backups
+are off (`allowBackup="false"`, data extraction rules exclude everything).
+
+## Locking
+
+More than 5 minutes in the background locks the app (measured on the
+monotonic clock, so changing the phone's time can't skip it). **Close**
+locks at once, and the next open always asks to unlock, however soon:
+Android usually keeps the process after the window closes, so a closed
+window is counted as a lock (`LockPolicy.closed`).
+
+Locking drops the decrypted sign-in from memory but keeps Cardmarket's
+cookies: staying signed in is the point of the app. **Forget my sign-in**
+deletes the key, the file and every cookie and web storage.
+
+## Network
+
+- The web view loads `https` only, with the system's certificate
+  authorities; a certificate error is never skipped.
+- No network, site down and certificate errors each have their own message.
+  A 5xx answer is only logged, so Cloudflare's own check page stays visible.
+- Downloads go through Android's download manager, with Cardmarket's cookies
+  only for Cardmarket addresses; `blob:` and `data:` links are refused with a
+  message (`BACKLOG.md` B1).
+- The web view keeps its own user agent: a changed one is a known bot sign.
+
+## Logging
+
+Records are structured (an event name and key=value fields) and go to
+logcat through `AndroidLogSink`: DEBUG and up in debug builds, INFO and up
+in release builds. Since logcat can be read over USB debugging, no field
+ever holds the username, password, authenticator key, a code or a cookie.
+`CardmarketLogin` and `TotpSecret` hide their values in `toString()`.
+
+## Links
+
+Every `https` page opens inside, so a checkout's payment page and its return
+to Cardmarket stay in the app; the sign-in is only filled on Cardmarket's own
+pages. `mailto:` and `tel:` open in the phone's apps; plain `http`,
+`javascript:`, `file:`, `intent:` and the like open nowhere.
+
+## A public repository
+
+The code is public so anyone can check what the app does. Nothing personal
+is in it: the sign-in is typed on the phone and stays there.
+`PublicSourceTest` reads the repository and the release APK and fails on a
+host name that isn't a forge, documentation, Cardmarket or a reserved
+example, a subdomain of breren.com, a public IP address, a token or key
+shape, or the building account's name.
+
+## Updates from GitHub and GitLab
+
+The app asks both forges at the same time, on every screen: a minute after
+it opens, then whenever a check is due while it stays open (24 hours after
+the last successful check, an hour after a failure; looked at every hour,
+stopped when the app is closed), and from **About › Check now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
+for `Ran-n/mkm-pocket`. The newest version either offers wins; a tie goes
+to GitHub; a forge that fails is ignored while the other answers, and only
+when both fail does the check fail, naming each reason. Requests carry only
+the URL, `Accept` and `User-Agent: mkm-pocket/<version>`: no cookie, no
+identifier. A release counts only with its APK, `.b3`
+and `.minisig`; a newer release missing one of them (still being uploaded)
+shows "mkm pocket X is out, but has no build for this phone yet", never
+"up to date", and offers nothing.
+
+- An offer is shown only when its version is newer than the running one;
+  older or equal is never offered.
+- The `.minisig` is checked against the two built-in keys (minisign's
+  prehashed format, a trusted comment naming the version, the file name and
+  its BLAKE3), and the BLAKE3 of the download is checked against the `.b3`
+  and the signature, before Android's installer is shown.
+- A build from source never updates itself.
+- Android installs through a PackageInstaller session; it checks the APK is
+  signed with the same certificate. After the update, Android's own "Open"
+  button starts the new version.
+
+## Release keys
+
+Two minisign keys: the signing key (also GPG-encrypted in `~/.release-keys`
+for unattended signing) and a backup key kept only in the owner's KeePass,
+for replacing the first. The Android signing keystore is a PKCS12 file in
+`~/.release-keys`, its password GPG-encrypted. No key goes to CI or a forge.
+
+## Releases
+
+A tag `vX.Y.Z` runs the release workflow: checks, tests, the unsigned
+release APK, its build provenance and a draft release (GitHub). GitLab has
+no drafts, so its job keeps the APK as an artifact. The maintainer signs on
+the dev PC (`packaging/android/sign-release.sh`, with the APK from the
+draft) and attaches the signed APK, `.b3` and `.minisig` everywhere. The APK
+is its own installer, so there is one asset:
+`mkm-pocket-<version>-android-universal-portable.apk`.
+
+## Tests against fake pages
+
+No test reaches Cardmarket. The emulator tests open a home page on
+`cardmarket.invalid` (a name that never resolves) and load fake sign-in pages
+with `loadDataWithBaseURL` under a `cardmarket.com` address (`FakeCardmarket`).
+The fill is tested on those pages; the real form is checked by hand on a
+phone (TODO item 2). Authenticator codes are checked against RFC 6238's
+vectors. Updates are tested against fake GitHub and GitLab answers on the
+emulator (`FakeForges`).
+
+## Quality numbers
+
+ktlint (`ktlint_official`, 120 columns) and detekt with the clean-code
+numbers: functions 40 lines, parameters 4, nesting 3, complexity 10, files
+500 lines (`sourceSizeCheck`), and 20 functions per file or class (detekt's
+own default is 11; Android's framework classes and the ports here need
+more). Every compiler and lint warning is an error.

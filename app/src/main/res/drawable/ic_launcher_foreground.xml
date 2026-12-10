@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:03.606408
++ Revised: 	2026/12/10 13:59:00.196624
+-->
+
+<!-- Two trading cards in the middle of the 108 dp adaptive-icon canvas (safe zone 66 dp): one behind, tilted, and one in front with a diamond. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:rotation="-14" android:pivotX="54" android:pivotY="54">
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:fillColor="#00000000"
+            android:pathData="M 38 30 L 62 30 Q 66 30 66 34 L 66 70 Q 66 74 62 74 L 38 74 Q 34 74 34 70 L 34 34 Q 34 30 38 30 Z" />
+    </group>
+    <group android:rotation="8" android:pivotX="54" android:pivotY="54">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M 46 34 L 70 34 Q 74 34 74 38 L 74 74 Q 74 78 70 78 L 46 78 Q 42 78 42 74 L 42 38 Q 42 34 46 34 Z" />
+        <path
+            android:fillColor="#FF00696E"
+            android:pathData="M 58 45 L 66 56 L 58 67 L 50 56 Z" />
+    </group>
+</vector>

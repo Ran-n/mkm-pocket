@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
++ Authors: 	Ran# <ran.hash@proton.me>
++ Created: 	2026/12/01 11:18:09.709480
++ Revised: 	2026/12/10 13:59:14.687360
+-->
+
+<!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
+<resources>
+    <string name="app_name">mkm pocket</string>
+    <string name="app_description">Cardmarket on your phone, signed in, opened with your fingerprint.</string>
+
+    <string name="setup_title_first">Your Cardmarket sign-in</string>
+    <string name="setup_title_edit">Change your sign-in</string>
+    <string name="setup_title_reenter">Enter your sign-in again</string>
+    <string name="setup_body">mkm pocket keeps these on this phone only, locked with your fingerprint. When Cardmarket asks you to sign in, it fills them in and you tap Log in.</string>
+    <string name="setup_username">Username or e-mail</string>
+    <string name="setup_password">Password</string>
+    <string name="setup_secret">Authenticator key</string>
+    <string name="setup_secret_help">The key behind your authenticator app\'s codes: its export, or the key Cardmarket showed when you turned on two-step sign-in. An otpauth:// address works too. Leave it empty if your account doesn\'t use codes.</string>
+    <string name="setup_secret_check">Current code: %1$s. It should match your authenticator app.</string>
+    <string name="setup_show">Show</string>
+    <string name="setup_hide">Hide</string>
+    <string name="setup_save">Save and open Cardmarket</string>
+    <string name="setup_cancel">Cancel</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="field_username_empty">Enter your username or e-mail.</string>
+    <string name="field_password_empty">Enter your password.</string>
+    <string name="field_secret_not_base32">That isn\'t an authenticator key: it uses only the letters A to Z and the digits 2 to 7.</string>
+    <string name="field_secret_bad_address">That otpauth:// address isn\'t a time-based code, or has no key in it.</string>
+    <string name="field_secret_migration">That\'s a Google Authenticator export of several accounts. Export only the Cardmarket account, or paste its key.</string>
+
+    <string name="busy_loading">Opening…</string>
+    <string name="busy_saving">Confirm it\'s you to save your sign-in…</string>
+    <string name="busy_unlocking">Confirm it\'s you to open Cardmarket…</string>
+
+    <string name="locked_title">mkm pocket is locked</string>
+    <string name="locked_body">Unlock to open Cardmarket.</string>
+    <string name="locked_unlock">Unlock</string>
+
+    <string name="action_retry">Try again</string>
+    <string name="action_enter_again">Enter it again</string>
+
+    <string name="problem_no_network">The phone has no connection. Check Wi-Fi or mobile data and try again.</string>
+    <string name="problem_site_down">Cardmarket can\'t be reached right now. Try again in a moment.</string>
+    <string name="problem_certificate">Cardmarket\'s certificate isn\'t trusted, so the page wasn\'t opened. This can\'t be skipped. Check the phone\'s date and network, then try again.</string>
+    <string name="problem_key_invalidated">A new fingerprint was added to this phone, so the saved sign-in can\'t be opened any more. Enter it again.</string>
+    <string name="problem_vault_unreadable">The saved sign-in can\'t be read. Enter it again.</string>
+    <string name="problem_no_screen_lock">Set up a screen lock or a fingerprint on this phone first, then try again.</string>
+    <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
+    <string name="problem_sensor_unavailable">The fingerprint or face sensor isn\'t available right now. Try again in a moment.</string>
+    <string name="problem_cancelled">Unlocking was cancelled.</string>
+    <string name="problem_app_failure">Something went wrong in mkm pocket. Try again; if it keeps happening, report it.</string>
+
+    <string name="bar_code">Code %1$s</string>
+    <string name="bar_code_seconds">%1$d s</string>
+    <string name="bar_menu">Menu</string>
+    <string name="menu_fill">Fill in my sign-in</string>
+    <string name="menu_copy_code">Copy the code</string>
+    <string name="menu_reload">Reload the page</string>
+    <string name="menu_edit">Change my sign-in</string>
+    <string name="menu_lock">Lock now</string>
+    <string name="menu_forget">Forget my sign-in</string>
+    <string name="menu_about">About mkm pocket</string>
+    <string name="code_copied">Code copied</string>
+    <string name="forget_title">Forget your sign-in?</string>
+    <string name="forget_body">This deletes your username, password and authenticator key from this phone and signs you out of Cardmarket here. Your Cardmarket account isn\'t touched.</string>
+    <string name="forget_confirm">Forget</string>
+    <string name="forget_keep">Keep</string>
+
+    <string name="reason_timed_out">the request timed out</string>
+    <string name="reason_not_found">the server couldn\'t be found</string>
+    <string name="reason_connection_failed">the connection failed</string>
+    <string name="reason_too_large">the answer was too large</string>
+    <string name="reason_not_https">the server didn\'t use HTTPS</string>
+    <string name="reason_secure_connection_failed">the secure connection failed</string>
+    <string name="reason_cut_short">the download was cut short</string>
+    <string name="reason_server_answered">the server answered %1$d</string>
+    <string name="reason_bad_answer">the server\'s answer couldn\'t be read</string>
+
+    <string name="link_no_app">No app on this phone can open that link.</string>
+
+    <string name="update_available">mkm pocket %1$s is available.</string>
+    <string name="update_downloading_percent">Downloading mkm pocket %1$s… %2$d %%</string>
+    <string name="update_downloading_bytes">Downloading mkm pocket %1$s… %2$s MiB</string>
+    <string name="update_install">Install update</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_hide">Hide</string>
+    <string name="update_checksum_mismatch">The download of mkm pocket %1$s didn\'t match its checksum, so it wasn\'t installed.</string>
+    <string name="update_not_signed">The download of mkm pocket %1$s isn\'t signed with mkm pocket\'s release key, so it wasn\'t installed.</string>
+    <string name="update_download_failed">mkm pocket %1$s couldn\'t be downloaded: %2$s. Try again.</string>
+    <string name="update_bad_answer">The answer about updates couldn\'t be read.</string>
+    <string name="update_storage_failed">mkm pocket %1$s couldn\'t be saved on the phone, so it wasn\'t installed. Free some space and try again.</string>
+    <string name="update_install_failed">mkm pocket %1$s couldn\'t be installed: %2$s.</string>
+    <string name="update_installing">Installing mkm pocket %1$s… confirm in Android\'s window.</string>
+    <string name="install_refused">the installation was cancelled</string>
+    <string name="install_no_space">the phone is out of space</string>
+    <string name="install_conflict">it clashes with the installed app</string>
+    <string name="install_incompatible">it doesn\'t run on this phone</string>
+    <string name="install_invalid">the file isn\'t a valid app</string>
+    <string name="install_blocked">installing apps is blocked on this phone</string>
+    <string name="install_not_confirmed">it wasn\'t confirmed within 15 minutes; try again from About</string>
+    <string name="install_failed">Android\'s installer failed</string>
+    <string name="update_cancelled">The download of mkm pocket %1$s was cancelled.</string>
+    <string name="check_failed">Couldn\'t check for updates: %1$s.</string>
+
+    <string name="status_source">This copy was built from source. Update it with git pull and a new build.</string>
+    <string name="status_not_checked">Not checked yet.</string>
+    <string name="status_up_to_date">mkm pocket is up to date (checked %1$s).</string>
+    <string name="status_available">mkm pocket %1$s is available (checked %2$s).</string>
+    <string name="status_no_build">mkm pocket %1$s is out, but has no build for this phone yet (checked %2$s).</string>
+    <string name="status_skipped">mkm pocket %1$s is available; you chose to skip it (checked %2$s).</string>
+    <string name="updates_title">Updates</string>
+    <string name="updates_automatic">Check for updates automatically</string>
+    <string name="updates_check_now">Check now</string>
+    <string name="updates_stop_skipping">Stop skipping %1$s</string>
+
+    <string name="about_title">About mkm pocket</string>
+    <string name="about_version">Version %1$s (build %2$d)</string>
+    <string name="about_build_release">Release build for %1$s</string>
+    <string name="about_build_source">Built from source</string>
+    <string name="about_author">Author</string>
+    <string name="about_made_by">Made by Breren</string>
+    <string name="about_breren_logo">Breren logo</string>
+    <string name="about_license">License</string>
+    <string name="about_read_license">Read the license</string>
+    <string name="about_third_party">Third-party code</string>
+    <string name="about_links">Links</string>
+    <string name="about_source">Source code</string>
+    <string name="about_releases">Releases on GitHub</string>
+    <string name="about_releases_gitlab">Releases on GitLab</string>
+    <string name="about_releases_codeberg">Releases on Codeberg</string>
+    <string name="about_changelog">Changelog</string>
+    <string name="about_issues">Report a problem</string>
+    <string name="action_back">Back</string>
+    <string name="close_title">Close mkm pocket?</string>
+    <string name="close_confirm">Close</string>
+    <string name="close_stay">Stay</string>
+</resources>
