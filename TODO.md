@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/10 16:53:57.180591
++ Revised: 	2026/12/10 17:51:01.462011
 -->
 
 # TODO
@@ -130,14 +130,10 @@ in a plain file.
 ### Implementation
 1. Attach the four files and the password to KeePass entries, save and
    close KeePass, reopen it and check each attachment opens.
-2. Check the signing key matches the app:
-   `./gradlew -q :tools:sign:installDist`, then
-   `tools/sign/build/install/mkm-pocket-sign/bin/mkm-pocket-sign public ~/.release-keys/mkm-pocket-release-signing.key`
-   prints the first key in `README.md`.
-3. Encrypt the signing key for unattended signing:
-   `gpg -e -r AA4C66BE276AA0D8D95F003D11705FC643951387 -o ~/.release-keys/mkm-pocket-release-signing.key.gpg ~/.release-keys/mkm-pocket-release-signing.key`,
-   then check `gpg -d … | b3sum` equals `b3sum` of the plain file.
-4. Delete the plain minisign keys:
+2. Already done (2026-12-10): the signing key is GPG-encrypted in
+   `~/.release-keys/mkm-pocket-release-signing.key.gpg`, and 0.1.0 was signed
+   from it; its signature checks against the first key in `README.md`.
+3. Delete the plain minisign keys:
    `shred -u -z -n 3 ~/.release-keys/mkm-pocket-release-signing.key ~/.release-keys/mkm-pocket-release-backup.key`.
 
 ### Done when
@@ -233,7 +229,11 @@ SHA with its version in a comment.
    `pull_request`; `permissions: contents: read`; one job on
    `ubuntu-24.04`: checkout, setup-java (temurin 21, gradle cache),
    `./gradlew --no-daemon build`.
-2. `.github/workflows/release.yml` and `check.yml`: replace every `uses: x@vN`
+2. `.github/workflows/release.yml` and `check.yml`: move every action to its
+   current major first (`actions/setup-java@v5`, and the newest majors of
+   checkout, upload-artifact, download-artifact and attest-build-provenance:
+   the 0.1.0 run warned that `setup-java@v4` is deprecated and that the others
+   still target Node.js 20), then replace every `uses: x@vN`
    by `uses: x@<40-char SHA> # vN.M.K`, the SHA of the release the tag points
    to today (`gh api repos/actions/checkout/git/ref/tags/v4.2.2` and so on;
    follow an annotated tag to its commit).
@@ -254,5 +254,5 @@ SHA with its version in a comment.
 
 ### Done when
 - [ ] A push to a branch runs `build` on GitHub and GitLab, and it passes.
-- [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs.
+- [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs, and a run shows no deprecation warning.
 - [ ] The GitLab image is pinned by digest, and both jobs check for JDK 21.
