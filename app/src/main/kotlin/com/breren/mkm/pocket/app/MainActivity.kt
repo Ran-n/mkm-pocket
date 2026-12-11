@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.903270
-+ Revised: 	2026/12/11 12:34:23.690359
++ Revised: 	2026/12/11 19:12:08.873343
 */
 
 /*
@@ -12,8 +12,11 @@
  * the vault's unlock prompt and the installer, asks for files to upload, and
  * draws :ui's PocketScreen from the model's views. Back leaves the license
  * and the picker for Settings, Settings for Cardmarket, goes to the previous
- * page, then asks before closing (at once on the first game picker). The page shown last is saved, so after
- * process death the app returns to it once unlocked.
+ * page, then asks before closing (the first game picker asks at once).
+ * Leaving Cardmarket (locking) closes Settings, so the lock screen is what
+ * shows. The page shown
+ * last is saved, so after process death the app returns to it once
+ * unlocked.
  */
 package com.breren.mkm.pocket.app
 
@@ -21,6 +24,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -32,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breren.mkm.pocket.model.access.AccessState
+import com.breren.mkm.pocket.model.access.SetupKind
 import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.platform.browse.BrowserHost
 import com.breren.mkm.pocket.platform.browse.FileCount
@@ -121,13 +126,48 @@ class MainActivity : FragmentActivity() {
         LaunchedEffect(showsSecrets) {
             if (showsSecrets) window.addFlags(SECURE) else window.clearFlags(SECURE)
         }
+        AccessEffects(access)
         val shell = ShellView(overlay.value, licenseText, question.value)
         val bar = BarView(container.access.login?.totp != null, bridge.codeAsked, settings.view)
         val state = PocketScreenState(access, update, shell, SettingsView(settings, container.about, update), bar)
         PocketScreen(state, actions) { modifier ->
             (access as? AccessState.Open)?.let {
-                BrowserView(modifier, PageView(it, settings.view), webViews) { bridge.progress }
+                BrowserView(
+                    modifier,
+                    PageView(it, settings.view, container.access.lastPageUrl),
+                    webViews,
+                ) { bridge.progress }
             }
+        }
+    }
+
+    // What leaving Cardmarket, Forget and an unlock do to the window: its overlays, web view and fill.
+    @Composable
+    private fun AccessEffects(access: AccessState) {
+        // Leaving Cardmarket (a lock, the 5-minute relock's prompt, the form) closes Settings and an open
+        // question, or they would cover the lock screen until Back.
+        val away = access !is AccessState.Open
+        LaunchedEffect(away) {
+            if (away) {
+                overlay.value = Overlay.NONE
+                question.value = Question.NONE
+            }
+        }
+        // Once Forget has signed out (the empty form), the old web view goes: a new sign-in starts on a fresh one.
+        // Its cookies are cleared once more after it went, as an answer it was still loading could set them again.
+        val forgotten = (access as? AccessState.Setup)?.kind == SetupKind.FIRST
+        LaunchedEffect(forgotten) {
+            if (forgotten && webViews.current != null) {
+                webViews.renew()
+                container.browserData.clear()
+            }
+        }
+        // Back from a lock the page shown is filled again: a code put in before has expired since.
+        val open = access is AccessState.Open
+        LaunchedEffect(open) {
+            val browser = webViews.current
+            val url = browser?.view?.url
+            if (open && url != null) browser.filler.fill(browser.view, url)
         }
     }
 
@@ -167,8 +207,23 @@ class MainActivity : FragmentActivity() {
                 container.browserSettings.settings.value.game == GameChoice.Unset -> question.value = Question.CLOSE
                 overlay.value != Overlay.NONE -> overlay.value = overlay.value.back()
                 access is AccessState.Setup && container.access.login != null -> container.access.cancelEdit()
-                access is AccessState.Open && webView != null && webView.canGoBack() -> webView.goBack()
+                access is AccessState.Open && webView != null && webView.canGoBack() -> goBack(webView)
                 else -> question.value = Question.CLOSE
+            }
+        }
+
+        // With a game chosen, Cardmarket's game chooser in the history is passed over (BackHistory.kt).
+        private fun goBack(webView: WebView) {
+            val history = webView.copyBackForwardList()
+            val game = container.browserSettings.settings.value.game
+            val urls = (0 until history.size).map { history.getItemAtIndex(it).url }
+            val target = backTarget(urls, history.currentIndex) { container.pages.replacement(it, game) != null }
+            if (target ==
+                null
+            ) {
+                question.value = Question.CLOSE
+            } else {
+                webView.goBackOrForward(target - history.currentIndex)
             }
         }
     }

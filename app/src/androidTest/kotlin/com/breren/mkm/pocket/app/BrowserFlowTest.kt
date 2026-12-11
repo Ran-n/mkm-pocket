@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.331297
-+ Revised: 	2026/12/11 12:34:23.852661
++ Revised: 	2026/12/11 19:12:09.089065
 */
 
 /*
@@ -27,7 +27,9 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.breren.mkm.pocket.model.access.AccessState
+import com.breren.mkm.pocket.model.access.Problem
 import com.breren.mkm.pocket.model.access.SetupKind
+import com.breren.mkm.pocket.model.vault.VaultProblem
 import com.breren.mkm.pocket.ui.shared.TestTags
 import com.breren.mkm.pocket.ui.workspace.Question
 import org.junit.Assert.assertEquals
@@ -128,6 +130,11 @@ class BrowserFlowTest {
     fun forgettingAsksFirstThenEmptiesTheVaultAndTheCookies() {
         harness.setUpAndOpen()
         AppHarness.onMain { CookieManager.getInstance().setCookie(FakeCardmarket.LOGIN_URL, "session=gone") }
+        AppHarness.onMain { harness.container.access.pageShown(FakeCardmarket.CODE_URL) }
+        lateinit var activity: MainActivity
+        harness.scenario.onActivity { activity = it }
+        var before: Any? = null
+        AppHarness.onMain { before = activity.webViews.current }
 
         compose.onNodeWithTag(TestTags.MENU).performClick()
         compose.onNodeWithText("Forget my sign-in").performClick()
@@ -143,6 +150,28 @@ class BrowserFlowTest {
                 .orEmpty()
                 .contains("session=gone")
         }
+        harness.waitFor("the old web view gone") { activity.webViews.current !== before }
+
+        // The next sign-in: a new web view, on the home page, not the page shown before Forget.
+        AppHarness.onMain { harness.container.access.save(TEST_LOGIN) }
+        harness.waitUntilHomeFailed()
+        AppHarness.onMain { assertTrue(activity.webViews.current.let { it != null && it !== before }) }
+        assertEquals(TestPocketApplication.TEST_HOME + "en/${TEST_GAME.slug}", harness.webViewUrl())
+    }
+
+    @Test
+    fun aForgetThatCantDeleteEverythingSaysSoOnTheEmptyForm() {
+        harness.setUpAndOpen()
+        MemoryLoginVault.nextProblem = VaultProblem.FAILED
+
+        compose.onNodeWithTag(TestTags.MENU).performClick()
+        compose.onNodeWithText("Forget my sign-in").performClick()
+        compose.onNodeWithText("Forget").performClick()
+
+        harness.waitFor("the empty form with the problem") {
+            harness.state == AccessState.Setup(SetupKind.FIRST, problem = Problem.FORGET_INCOMPLETE)
+        }
+        compose.onNodeWithText("couldn't delete all of it", substring = true).assertIsDisplayed()
     }
 
     @Test

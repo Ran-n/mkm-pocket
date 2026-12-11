@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/11 12:23:37.197038
++ Revised: 	2026/12/11 17:59:50.224750
 -->
 
 # Design decisions
@@ -60,20 +60,28 @@ menu's **Fill in my sign-in**:
   events), and ticks the "remember me" box;
 - leaves alone a form with two password fields or a `new-password` field
   (changing the password, signing up), so the saved password never lands in
-  a "new password" box, and a form whose action isn't Cardmarket over
-  `https`, so tapping its button can't send the password anywhere else;
-- puts in a new code each time the last one expires (up to 10 times, while
-  the page stays the same), and stops as soon as the page changes or the web
-  view goes away (a late answer from the page is ignored).
+  a "new password" box, and a form whose action, or any of its buttons'
+  `formaction`, isn't Cardmarket over `https`, so tapping its button can't
+  send the password anywhere else;
+- puts in a new code each time the last one expires (up to 10 times, about
+  five minutes, while the page stays the same; a code it put in is also
+  replaced after the page changes its address, one the person typed
+  never), and stops as soon as the page changes or the web view goes away
+  (a late answer from the page is ignored).
 
 Code fields come in two kinds. A **sure** one (`autocomplete="one-time-code"`,
-or a name or label naming a one-time code: otp, 2fa, authenticator…) is
-filled by itself. A **likely** one (a page with no password field and a
-short text field: labelled "code", 6 to 8 characters long, numeric) isn't
+or a name or label naming a one-time code: otp, 2fa, authenticator, an SMS code, Bestätigungscode, código de verificación…, never a card's number, holder or security code; a
+field whose label names a security code ("Security code", "Sicherheitscode", "Código de seguridad",
+"Codice di sicurezza", "Code de sécurité") and no one-time code or SMS is a card's CVV, so it's neither kind) is
+filled by itself, even while hidden, since a page may show its code box only
+later; only a shown one makes the bar offer Enter code. A **likely** one (a page with no password field and a
+visible text field labelled "code", or 6 to 8 characters long and numeric
+together, so a quantity box isn't one) isn't
 filled by itself, since a wrong guess would type the code into, say, a
 search box; the bar then shows **Enter code**. That button (and the menu's
 **Enter the code**) types the code into the field the person is in, else
-the sure field, else the likely one. The code isn't on screen otherwise:
+the shown sure field, else the likely one, never a hidden one (nothing would
+seem to happen); finding none, it says so. The code isn't on screen otherwise:
 it is needed only on that step (the owner's request), and **Copy the code**
 stays in the menu for a field nothing recognises.
 
@@ -81,7 +89,10 @@ The username is Cardmarket's username only: Cardmarket doesn't sign in with
 the e-mail, so a username with `@` is refused with a message. The e-mail is
 an optional field of its own, saved in the vault with the sign-in (the
 record gained `email`, absent in a 0.1.0 record, which still opens) and
-never filled into any page.
+never filled into any page. A 0.1.0 sign-in whose username holds an `@`
+opens the form after unlocking, with that message (Cancel still opens
+Cardmarket); while that form shows, the hidden Cardmarket page gets nothing
+filled: the fill works only while Cardmarket is shown.
 
 ## The saved sign-in
 
@@ -113,7 +124,10 @@ window is counted as a lock (`LockPolicy.closed`).
 
 Locking drops the decrypted sign-in from memory but keeps Cardmarket's
 cookies: staying signed in is the point of the app. **Forget my sign-in**
-deletes the key, the file and every cookie and web storage. It leaves the
+deletes the key, the file (and any temporary copy a cut-short write left
+beside it) and every cookie and web storage. A file it can't delete still
+leaves the key deleted, and the empty form says so; saving a sign-in there
+deletes what is left. It leaves the
 browser settings (below): they hold nothing about the account.
 
 ## Card game and desktop site
@@ -131,7 +145,15 @@ Sorcery, Grand Archive and others) are left out; **Another game
 (Cardmarket asks)** keeps Cardmarket's own first page, and the game picked
 there is remembered (`CardmarketPages.learnedGame`). Only `/en/` addresses
 could be checked; whether Cardmarket then keeps the account's own language
-is checked on a phone (TODO item 2).
+is checked on a phone (TODO item 2). The chooser is sent on once per load
+(`GameRedirect`): if Cardmarket answered the game's page with the chooser
+again, the chooser shows instead of a loop (a page that sends itself back by
+script after it finished isn't caught: the person sees it flick and can pick
+"Another game"). A game is learned only from a
+page that loaded. Any `/<language>/<Word>` page opened from the chooser
+counts, so a game the app doesn't list yet is learned too, except the footer
+and account pages it knows (Imprint, Terms, Contact…); another page taken
+for a game by mistake is changed in Settings.
 
 **Desktop site** sends the user agent Chrome sends for its own "Desktop
 site" (`DesktopAgent`: `X11; Linux x86_64`, with the web view's real Chrome
@@ -197,7 +219,7 @@ shape, or the building account's name.
 The app asks both forges at the same time, on every screen: a minute after
 it opens, then whenever a check is due while it stays open (24 hours after
 the last successful check, an hour after a failure; looked at every hour,
-stopped when the app is closed), and from **About › Check now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
+stopped when the app is closed), and from **Settings › Check now**: GitHub's `releases/latest` and GitLab's `releases/permalink/latest`
 for `Ran-n/mkm-pocket`. The newest version either offers wins; a tie goes
 to GitHub; a forge that fails is ignored while the other answers, and only
 when both fail does the check fail, naming each reason. Requests carry only

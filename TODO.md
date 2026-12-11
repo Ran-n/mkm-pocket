@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/11 12:23:36.752481
++ Revised: 	2026/12/11 19:12:09.174343
 -->
 
 # TODO
@@ -167,6 +167,11 @@ taps **Log in** and stays signed in across restarts.
   switches to English, the address needs the account's language: note it).
 - **Desktop site** shows Cardmarket's full site, and Cloudflare lets it
   through as it does the phone site.
+- A page that changes its address without loading (a step drawn by script)
+  is filled and is the page unlocking returns to; Back passes over
+  Cardmarket's game chooser once a game is chosen. The emulator can't show
+  either: its fake pages (`loadDataWithBaseURL`) give the web view no
+  address change and `data:` history entries.
 
 ### Implementation
 1. Install the debug APK on the phone, set up the login (username, password,
@@ -176,7 +181,7 @@ taps **Log in** and stays signed in across restarts.
    lasts (if Cardmarket still asks after ~30 days, the fill makes that one tap).
 3. If a field isn't filled, save the form's HTML (Chrome's remote devtools,
    `chrome://inspect`) into `app/src/androidTest/assets/` as a fake page and
-   fix `platform/.../browse/LoginFiller.kt` against it, with a `FillTest` case.
+   fix `platform/.../browse/FillScripts.kt` against it, with a `FillTest` case.
 4. Add a fingerprint, open the app, check the re-enter screen, remove it.
 5. Sign out on Cardmarket and sign in again to reach the code step: check the
    code is typed in by itself, else that **Enter code** shows and works; if
@@ -206,7 +211,7 @@ checks its signature and checksum, and installs it itself.
    key) and install `mkm-pocket-0.1.0-android-universal-portable.apk` from a
    release page.
 2. Publish the next release the usual way (`docs/development.md`, "Releases").
-3. On the phone: **About › Check now**, then **Install update**.
+3. On the phone: **About › Check now** (0.1.0's menu), then **Install update**.
 4. After the update the card game picker shows once; pick a game, then
    unlock as usual.
 

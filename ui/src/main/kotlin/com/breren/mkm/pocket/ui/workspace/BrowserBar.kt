@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:14.248385
-+ Revised: 	2026/12/11 12:34:23.588952
++ Revised: 	2026/12/11 15:23:53.744280
 */
 
 /*
@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.ui.R
@@ -83,7 +84,8 @@ private fun DesktopChip(
         selected = desktop,
         onClick = { if (desktop) actions.mobileSite() else actions.desktopSite() },
         label = { Text(stringResource(R.string.bar_desktop)) },
-        leadingIcon = if (desktop) ({ Text(TICK) }) else null,
+        // The tick is drawn only: TalkBack already reads the chip as selected.
+        leadingIcon = if (desktop) ({ Text(TICK, modifier = Modifier.clearAndSetSemantics {}) }) else null,
         border =
             FilterChipDefaults.filterChipBorder(
                 enabled = true,

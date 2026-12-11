@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/10 16:53:57.752083
++ Revised: 	2026/12/11 19:06:44.915563
 */
 
 /*
  * The updater as the screens see it: the status line of About › Updates and
  * the banner at the top of every screen (offer, download progress, failure). Actions
- * come from :ui (UpdateBanner, AboutScreen); checks and installs are
+ * come from :ui (UpdateBannerBar, UpdateSection, AboutSection); checks and installs are
  * Updater's. Automatic checks run on UpdateSchedule's timer: 24 hours after
  * the last successful check, 1 hour after a failed one; a failed automatic
  * check only changes the status line.
@@ -80,6 +80,7 @@ class UpdateController(
         )
 
     // Apart, so a check never cancels a download that is running (and can't stop it: it watches the CancelFlag).
+    private var checkRuns = 0
     private var checkJob: Job? = null
     private var installJob: Job? = null
     private var cancelFlag = CancelFlag()
@@ -158,9 +159,9 @@ class UpdateController(
     /**
      * The person quit the app: a download stops and deletes its file (the cancel flag, checked between
      * chunks and once more before installing), and an install whose confirmation hasn't shown yet is
-     * abandoned, so Android's window never opens after quit; those end as a Cancel does, and the quit
-     * waits up to [QUIT_WAIT] for them, off the main thread. An install whose window the person sees,
-     * or approved, is left to Android: its job goes on until Android answers, and nothing waits for it.
+     * abandoned at once, so Android's window never opens after quit; those end as a Cancel does. A
+     * running job gets [QUIT_WAIT] to stop (a warning is logged if it doesn't), but quit returns at once
+     * and nothing waits for it. An install whose window the person sees, or approved, is left to Android.
      */
     fun quit() {
         val job = installJob?.takeIf { it.isActive } ?: return
@@ -203,7 +204,13 @@ class UpdateController(
 
     /** The banner's ×: hidden until the next start or a different version. */
     fun hideBanner() {
-        hiddenVersion = (mutableView.value.banner as? UpdateBanner.Offer)?.offer?.version
+        hiddenVersion =
+            when (val banner = mutableView.value.banner) {
+                is UpdateBanner.Offer -> banner.offer.version
+                // A failed install's version stays hidden too: the next check mustn't offer it again at once.
+                is UpdateBanner.Failed -> banner.version
+                else -> hiddenVersion
+            }
         showBanner(null)
     }
 
@@ -215,6 +222,8 @@ class UpdateController(
         if (copy.build == BuildKind.Source) return
         checkJob?.cancel()
         mutableView.update { it.copy(checking = true) }
+        // A cancelled check ends after its replacement started: only the latest one clears "checking".
+        val run = ++checkRuns
         checkJob =
             scope.launch {
                 try {
@@ -226,7 +235,7 @@ class UpdateController(
                         else -> succeeded(status, now)
                     }
                 } finally {
-                    mutableView.update { it.copy(checking = false) }
+                    if (run == checkRuns) mutableView.update { it.copy(checking = false) }
                 }
             }
     }

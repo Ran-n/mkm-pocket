@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.239139
-+ Revised: 	2026/12/11 12:34:23.821677
++ Revised: 	2026/12/11 19:06:45.297661
 */
 
 /*
@@ -73,6 +73,8 @@ class AppHarness(
         // The test home never resolves: once it has failed the web view is idle, and a page a test shows next
         // can't be replaced by that failure arriving late.
         waitFor("the test home's failure") { (state as? AccessState.Open)?.problem != null }
+        // Its error page finishes after the problem shows: a page a test reports before that would be overwritten.
+        waitFor("the error page finished") { container.access.lastPageUrl != null }
     }
 
     /** Shows [html] in the web view as if it had been loaded from [url]; nothing is fetched. */

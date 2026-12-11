@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.666441
-+ Revised: 	2026/12/10 13:59:03.666441
++ Revised: 	2026/12/11 17:25:33.260450
 */
 
 /*
@@ -41,6 +41,9 @@ enum class Problem(
 
     /** The person closed the fingerprint prompt. */
     CANCELLED(Remedy.RETRY),
+
+    /** Forget couldn't delete all of the saved sign-in (Cardmarket is signed out); saving a new one tries again. */
+    FORGET_INCOMPLETE(Remedy.ENTER_AGAIN),
 
     /** Something in the app went wrong (logged as an error). */
     APP_FAILURE(Remedy.RETRY),

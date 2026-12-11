@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.431357
-+ Revised: 	2026/12/10 16:53:57.113408
++ Revised: 	2026/12/11 15:23:51.442826
 -->
 
 # Contributing
@@ -33,7 +33,7 @@ Open an issue with:
 - A clear, descriptive title
 - Steps to reproduce
 - Expected vs. actual behavior
-- Environment details: phone model, Android version, app version and build (shown in **About**), and the Cardmarket page it happened on (its address, without anything personal)
+- Environment details: phone model, Android version, app version and build (shown in **Menu › Settings and About**), and the Cardmarket page it happened on (its address, without anything personal)
 
 Never paste your password, authenticator key, a code, a session cookie or a screenshot of one into an issue.
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.694788
-+ Revised: 	2026/12/11 12:34:23.623764
++ Revised: 	2026/12/11 15:23:52.133471
 */
 
 /*
@@ -106,7 +106,6 @@ class AppActions(
 
     override fun confirmForget() {
         activity.question.value = Question.NONE
-        activity.webViews.renew()
         access.forget()
     }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.420606
-+ Revised: 	2026/12/11 12:34:23.766418
++ Revised: 	2026/12/11 15:23:53.444663
 */
 
 /*
@@ -85,7 +85,8 @@ class CardmarketWebViewClient(
         favicon: Bitmap?,
     ) {
         filler.stop()
-        // Loads shouldOverrideUrlLoading never sees (a form POST, a load the app starts) get the same rules.
+        // Loads shouldOverrideUrlLoading never sees (a form POST, a load the app starts) get the same link rules
+        // (not the chooser's replacement: the app only ever starts the game's own page).
         if (LinkPolicy.target(url) != LinkTarget.INSIDE) {
             view.stopLoading()
             log.warn("load_blocked", "scheme" to url.substringBefore(':', "").take(MAX_SCHEME))
@@ -109,7 +110,10 @@ class CardmarketWebViewClient(
         url: String,
         isReload: Boolean, // flag-ok: WebViewClient's own signature
     ) {
-        if (view.progress == DONE && LinkPolicy.target(url) == LinkTarget.INSIDE) filler.fill(view, url)
+        if (view.progress != DONE || LinkPolicy.target(url) != LinkTarget.INSIDE) return
+        // The new address is the page to come back to, as after a load.
+        events.pageShown(url)
+        filler.fill(view, url)
     }
 
     override fun onReceivedSslError(
@@ -117,6 +121,8 @@ class CardmarketWebViewClient(
         handler: SslErrorHandler,
         error: SslError,
     ) {
+        // Any frame's bad certificate covers the page with the problem: the callback doesn't say which frame,
+        // and showing a page with a refused part is worse than asking to try again.
         handler.cancel()
         log.warn("certificate_refused", "primary_error" to error.primaryError)
         events.pageProblem(Problem.CERTIFICATE)

@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/11 12:23:37.915742
++ Revised: 	2026/12/11 17:28:09.553353
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -51,12 +51,13 @@
     <string name="problem_no_network">The phone has no connection. Check Wi-Fi or mobile data and try again.</string>
     <string name="problem_site_down">Cardmarket can\'t be reached right now. Try again in a moment.</string>
     <string name="problem_certificate">Cardmarket\'s certificate isn\'t trusted, so the page wasn\'t opened. This can\'t be skipped. Check the phone\'s date and network, then try again.</string>
-    <string name="problem_key_invalidated">A new fingerprint was added to this phone, so the saved sign-in can\'t be opened any more. Enter it again.</string>
+    <string name="problem_key_invalidated">The saved sign-in can\'t be opened any more: a new fingerprint was added to this phone, or its keystore lost the key. Enter it again.</string>
     <string name="problem_vault_unreadable">The saved sign-in can\'t be read. Enter it again.</string>
     <string name="problem_no_screen_lock">Set up a screen lock on this phone first (on Android 9 and 10, also a fingerprint or face), then try again.</string>
     <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
     <string name="problem_sensor_unavailable">The fingerprint or face sensor isn\'t available right now. Try again in a moment.</string>
     <string name="problem_cancelled">Unlocking was cancelled.</string>
+    <string name="problem_forget_incomplete">Forget my sign-in couldn\'t delete all of it. You\'re signed out of Cardmarket; saving a sign-in here deletes what is left.</string>
     <string name="problem_app_failure">Something went wrong in mkm pocket. Try again; if it keeps happening, report it.</string>
 
     <string name="bar_enter_code">Enter code</string>
@@ -73,7 +74,7 @@
     <string name="code_copied">Code copied</string>
     <string name="code_no_field">No code field found. Tap the field, then choose Enter the code again.</string>
     <string name="forget_title">Forget your sign-in?</string>
-    <string name="forget_body">This deletes your username, password and authenticator key from this phone and signs you out of Cardmarket here. Your Cardmarket account isn\'t touched.</string>
+    <string name="forget_body">This deletes your username, e-mail, password and authenticator key from this phone and signs you out of Cardmarket here. Your Cardmarket account isn\'t touched.</string>
     <string name="forget_confirm">Forget</string>
     <string name="forget_keep">Keep</string>
 
@@ -108,7 +109,7 @@
     <string name="install_incompatible">it doesn\'t run on this phone</string>
     <string name="install_invalid">the file isn\'t a valid app</string>
     <string name="install_blocked">installing apps is blocked on this phone</string>
-    <string name="install_not_confirmed">it wasn\'t confirmed within 15 minutes; try again from About</string>
+    <string name="install_not_confirmed">it wasn\'t confirmed within 15 minutes; try again from Settings</string>
     <string name="install_failed">Android\'s installer failed</string>
     <string name="update_cancelled">The download of mkm pocket %1$s was cancelled.</string>
     <string name="check_failed">Couldn\'t check for updates: %1$s.</string>

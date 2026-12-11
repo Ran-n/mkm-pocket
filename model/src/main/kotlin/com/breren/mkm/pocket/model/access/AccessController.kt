@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.490922
-+ Revised: 	2026/12/11 12:23:37.335292
++ Revised: 	2026/12/11 18:13:19.289601
 */
 
 /*
@@ -22,6 +22,7 @@ import com.breren.mkm.pocket.model.browse.CardmarketSite
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.model.vault.BrowserData
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
+import com.breren.mkm.pocket.model.vault.FieldProblem
 import com.breren.mkm.pocket.model.vault.LoginForm
 import com.breren.mkm.pocket.model.vault.LoginVault
 import com.breren.mkm.pocket.model.vault.VaultException
@@ -50,8 +51,14 @@ class AccessController(
     private var shownUrl: String? = null
     private var visits = 0
 
+    // From Forget until a login opens again: pages that still finish meanwhile aren't remembered.
+    private var forgetting = false
+
     // The kind of the form shown last, so a second Save tap during Saving keeps it (EDIT keeps its Cancel).
     private var setupKind = SetupKind.FIRST
+
+    // The form being saved, while its save runs: an unexpected failure shows it again, not an older login.
+    private var saving: CardmarketLogin? = null
 
     /** What the screen draws. */
     val view: StateFlow<AccessState> = mutableView.asStateFlow()
@@ -84,8 +91,10 @@ class AccessController(
                 return@launchFlow show(AccessState.Setup(kind, draft, problems))
             }
             val cleaned = LoginForm.cleaned(draft)
+            saving = draft
             show(AccessState.Saving)
             val saved = attempt({ AccessState.Setup(kind, draft, problem = it) }) { vault.save(cleaned) }
+            saving = null
             if (saved != null) {
                 log.info("login_saved", "kind" to kind, "has_secret" to (cleaned.totp != null))
                 currentCoroutineContext().ensureActive()
@@ -114,16 +123,24 @@ class AccessController(
     fun forget() {
         login = null
         shownUrl = null
+        forgetting = true
         launchFlow {
-            withContext(NonCancellable) {
-                // Signed out of Cardmarket even when the vault fails to delete something (that failure still shows).
-                try {
-                    vault.forget()
-                } finally {
-                    browserData.clear()
+            // A vault that fails to delete something shows it on the empty form (the old page goes as after any
+            // Forget): saving a sign-in there makes a new key, which deletes what is left first.
+            val forgotten =
+                withContext(NonCancellable) {
+                    // Signed out of Cardmarket even when the vault fails.
+                    try {
+                        attempt(
+                            { AccessState.Setup(SetupKind.FIRST, problem = Problem.FORGET_INCOMPLETE) },
+                        ) { vault.forget() }
+                    } finally {
+                        browserData.clear()
+                    }
                 }
-            }
+            if (forgotten == null) return@launchFlow
             log.info("login_forgotten")
+            // Shown even when a newer action started meanwhile: the vault is empty now, the form is the truth.
             show(AccessState.Setup(SetupKind.FIRST))
         }
     }
@@ -137,7 +154,8 @@ class AccessController(
 
     /** The web view shows [url]. */
     fun pageShown(url: String) {
-        shownUrl = url
+        // Pages still loading while Forget signs out aren't the page to come back to (a lock keeps recording).
+        if (!forgetting) shownUrl = url
     }
 
     /** The page couldn't load: shows [problem] over Cardmarket, with Retry. */
@@ -177,11 +195,19 @@ class AccessController(
         val opened = attempt(::lockedOrReenter) { vault.open() } ?: return
         currentCoroutineContext().ensureActive()
         log.info("unlocked")
+        // 0.1.0 took an e-mail as the username; Cardmarket signs in with the username only: ask for it first
+        // (Cancel still opens Cardmarket).
+        if (usernameIsEmail(opened)) {
+            login = opened
+            log.info("username_is_email")
+            return show(AccessState.Setup(SetupKind.EDIT, opened, listOf(FieldProblem.USERNAME_IS_EMAIL)))
+        }
         openWith(opened)
     }
 
     private fun openWith(opened: CardmarketLogin) {
         login = opened
+        forgetting = false
         show(AccessState.Open(shownUrl ?: home(), ++visits))
     }
 
@@ -226,14 +252,29 @@ class AccessController(
      */
     private fun launchFlow(block: suspend () -> Unit) {
         job?.cancel()
+        saving = null
         job = scope.launch { runCatching { block() }.onFailure(::flowFailed) }
     }
+
+    private fun usernameIsEmail(opened: CardmarketLogin): Boolean =
+        FieldProblem.USERNAME_IS_EMAIL in LoginForm.problems(opened)
 
     private fun flowFailed(error: Throwable) {
         if (error is CancellationException) throw error
         log.error("flow_failed_unexpectedly", error)
+        val draft = saving
+        saving = null
         show(
             when {
+                // A save that failed keeps what was typed in the form it came from.
+                draft != null -> AccessState.Setup(setupKind, draft, problem = Problem.APP_FAILURE)
+                login?.let(::usernameIsEmail) == true ->
+                    AccessState.Setup(
+                        SetupKind.EDIT,
+                        login,
+                        listOf(FieldProblem.USERNAME_IS_EMAIL),
+                        Problem.APP_FAILURE,
+                    )
                 login != null -> AccessState.Open(shownUrl ?: home(), ++visits, Problem.APP_FAILURE)
                 vault.hasLogin() -> AccessState.Locked(Problem.APP_FAILURE)
                 else -> AccessState.Setup(SetupKind.FIRST, problem = Problem.APP_FAILURE)

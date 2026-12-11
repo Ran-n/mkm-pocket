@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:27:52.854708
-+ Revised: 	2026/12/11 09:27:52.854708
++ Revised: 	2026/12/11 15:23:53.227372
 */
 
 /*
@@ -102,6 +102,9 @@ class CardGameTest {
         assertNull(pages.learnedGame(null, "https://www.cardmarket.com/en/Gundam"))
         assertNull(pages.learnedGame("https://www.cardmarket.com/en/Magic", "https://www.cardmarket.com/en/Gundam"))
         assertNull(pages.learnedGame("https://www.cardmarket.com/en", "https://www.cardmarket.com/en/AboutUs"))
+        listOf("Imprint", "Terms", "PrivacyPolicy", "Contact", "Jobs", "Faq").forEach { footer ->
+            assertNull(pages.learnedGame("https://www.cardmarket.com/en", "https://www.cardmarket.com/en/$footer"))
+        }
         assertNull(pages.learnedGame("https://www.cardmarket.com/en", "https://www.example.org/en/Gundam"))
         assertNull(pages.learnedGame("https://www.cardmarket.com/en", "https://www.cardmarket.com/en"))
         assertNull(pages.learnedGame("https://www.cardmarket.com/en", "https://www.cardmarket.com/en/9lives"))

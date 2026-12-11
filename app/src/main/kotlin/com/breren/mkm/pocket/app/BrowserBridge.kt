@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.815874
-+ Revised: 	2026/12/11 12:34:23.655607
++ Revised: 	2026/12/11 17:16:14.545505
 */
 
 /*
@@ -11,9 +11,10 @@
  * a game picked on that chooser is remembered (while the app lets
  * Cardmarket ask), and whether the page asks for a code is kept for the
  * bar's Enter code. Also hosts the web view in Compose (BrowserView), on the
- * phone or desktop site as set. One web view
- * lives as long as the window: a lock only hides it, so unlocking returns to
- * the same page as it was; it is replaced only when its renderer dies.
+ * phone or desktop site as set. One web view lives as long as the window
+ * (WebViewHolder.kt): a lock only hides it, so unlocking returns to the
+ * same page as it was; it is replaced when its renderer dies or once Forget
+ * has signed out.
  */
 package com.breren.mkm.pocket.app
 
@@ -41,12 +42,10 @@ import com.breren.mkm.pocket.model.access.AccessState
 import com.breren.mkm.pocket.model.access.Problem
 import com.breren.mkm.pocket.model.browse.BrowserSettingsController
 import com.breren.mkm.pocket.model.browse.CardmarketPages
+import com.breren.mkm.pocket.model.browse.GameRedirect
 import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.platform.browse.BrowserEvents
-import com.breren.mkm.pocket.platform.browse.BrowserHost
-import com.breren.mkm.pocket.platform.browse.CardmarketBrowser
-import com.breren.mkm.pocket.platform.browse.CardmarketWebViewFactory
 import com.breren.mkm.pocket.platform.browse.CodeField
 import com.breren.mkm.pocket.ui.R
 
@@ -61,6 +60,8 @@ class BrowserBridge(
     private val pages: CardmarketPages = container.pages
     private val log: Logger = container.log.child("browser")
     private var lastShown: String? = null
+    private var loadFailed = false
+    private val redirect = GameRedirect(pages, { settings.settings.value.game }, log)
 
     /** How far the page has loaded (100: done); the browser slot draws a bar below 100. */
     var progress by mutableIntStateOf(DONE)
@@ -70,13 +71,18 @@ class BrowserBridge(
     var codeAsked by mutableStateOf(false)
         private set
 
+    // A load that failed teaches no game: its problem comes before its error page finishes.
     override fun pageShown(url: String) {
-        pages.learnedGame(lastShown, url)?.let(settings::learned)
-        lastShown = url
+        if (!loadFailed) {
+            pages.learnedGame(lastShown, url)?.let(settings::learned)
+            lastShown = url
+        }
+        loadFailed = false
+        redirect.pageShown()
         access.pageShown(url)
     }
 
-    override fun pageInstead(url: String): String? = pages.replacement(url, settings.settings.value.game)
+    override fun pageInstead(url: String): String? = redirect.instead(url)
 
     override fun codeField(field: CodeField) {
         codeAsked = field == CodeField.ASKED
@@ -88,14 +94,18 @@ class BrowserBridge(
 
     // A load that fails may never report 100: the bar goes with the problem card.
     override fun pageProblem(problem: Problem) {
+        loadFailed = true
         progress = DONE
         access.pageProblem(problem)
     }
 
     /** A new web view replaces the dead one, behind the problem screen; Try again loads the page in it. */
     override fun rendererGone() {
-        renewWebView()
+        codeAsked = false
+        progress = DONE
+        // The problem first: the new web view's slot, rebuilt by the renewal, must see it to wait for Try again.
         access.pageProblem(Problem.APP_FAILURE)
+        renewWebView()
     }
 
     override fun openOutside(url: String) {
@@ -108,46 +118,11 @@ class BrowserBridge(
     }
 }
 
-/** The window's web view, made on first use and again when [renew] is called (its renderer died). */
-class WebViewHolder(
-    private val activity: MainActivity,
-    private val factory: CardmarketWebViewFactory,
-    private val host: BrowserHost,
-) {
-    private var browser: CardmarketBrowser? = null
-
-    /** Changes when the web view is replaced, so its slot is rebuilt. */
-    var generation by mutableIntStateOf(0)
-        private set
-
-    /** The web view, if one was made. */
-    val current: CardmarketBrowser?
-        get() = browser
-
-    /** The web view, made now if there is none. */
-    fun obtain(): CardmarketBrowser = browser ?: factory.create(activity, host).also { browser = it }
-
-    /** Drops the dead web view; the next [obtain] makes a new one. */
-    fun renew() {
-        destroy()
-        generation++
-    }
-
-    /** Destroys the web view (the window is going away). */
-    fun destroy() {
-        browser?.let {
-            it.filler.stop()
-            it.view.stopLoading()
-            it.view.destroy()
-        }
-        browser = null
-    }
-}
-
 /** The page to show ([open]'s) and the site to show it as. */
 class PageView(
     val open: AccessState.Open,
     val site: SiteView,
+    val lastPage: String?,
 )
 
 /** Cardmarket's web view, loading [page]'s address when it shows another one, as the site it is set to. */
@@ -159,7 +134,7 @@ fun BrowserView(
     progress: () -> Int,
 ) {
     Box(modifier = modifier) {
-        WebViewSlot(Modifier.fillMaxSize(), page.open, page.site, holder)
+        WebViewSlot(Modifier.fillMaxSize(), page, holder)
         val percent = progress()
         if (percent < DONE) {
             LinearProgressIndicator(
@@ -173,18 +148,22 @@ fun BrowserView(
 @Composable
 private fun WebViewSlot(
     modifier: Modifier,
-    open: AccessState.Open,
-    site: SiteView,
+    page: PageView,
     holder: WebViewHolder,
 ) {
     key(holder.generation) {
         val browser = holder.obtain()
         // Before the load below, so a new web view (first one, or after its renderer died) loads as set.
-        LaunchedEffect(browser, site) {
-            if (browser.show(site) && browser.view.url != null) browser.view.reload()
+        LaunchedEffect(browser, page.site) {
+            if (browser.show(page.site) && browser.view.url != null) browser.view.reload()
         }
-        LaunchedEffect(browser, open.visit) {
-            if (browser.view.url != open.url) browser.view.loadUrl(open.url)
+        LaunchedEffect(browser, page.open.visit) {
+            // A new web view behind a problem (its renderer died) waits for Try again: a page that kills the
+            // renderer would otherwise crash it again and again. Then, or after the window was made again, it goes
+            // back to the page last shown.
+            if (browser.view.url == null && page.open.problem != null) return@LaunchedEffect
+            val target = if (browser.view.url == null) page.lastPage ?: page.open.url else page.open.url
+            if (browser.view.url != target) browser.view.loadUrl(target)
         }
         AndroidView(
             factory = {

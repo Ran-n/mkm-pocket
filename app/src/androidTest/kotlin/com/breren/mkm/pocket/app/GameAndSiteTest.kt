@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 12:23:35.020383
-+ Revised: 	2026/12/11 12:23:35.020383
++ Revised: 	2026/12/11 19:12:08.930974
 */
 
 /*
@@ -11,6 +11,8 @@
  * page; Cardmarket's own game chooser gives way to the chosen game's page;
  * with "Another game" the game picked on that chooser is remembered; the
  * bar's Desktop site switch changes the web view's user agent and is kept;
+ * Back leaves the picker for Settings and Settings for Cardmarket; a lock
+ * closes Settings;
  * Forget leaves both settings.
  */
 package com.breren.mkm.pocket.app
@@ -24,11 +26,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.breren.mkm.pocket.model.access.AccessState
+import com.breren.mkm.pocket.model.access.Problem
 import com.breren.mkm.pocket.model.browse.CardGames
 import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.ui.shared.TestTags
 import com.breren.mkm.pocket.ui.workspace.Overlay
+import com.breren.mkm.pocket.ui.workspace.Question
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -94,6 +98,35 @@ class GameAndSiteTest {
     }
 
     @Test
+    fun backLeavesThePickerForSettingsAndSettingsForCardmarket() {
+        harness.setUpAndOpen()
+        compose.onNodeWithTag(TestTags.MENU).performClick()
+        compose.onNodeWithText("Settings and About").performClick()
+        compose.onNodeWithTag(TestTags.SETTINGS_GAME).performClick()
+
+        harness.pressBack()
+        harness.waitFor("Settings") { overlay() == Overlay.SETTINGS }
+        harness.pressBack()
+
+        harness.waitFor("Cardmarket") { overlay() == Overlay.NONE }
+        compose.onNodeWithTag(TestTags.BROWSER_BAR).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLockClosesSettingsAndQuestionsSoTheLockScreenShows() {
+        harness.setUpAndOpen()
+        compose.onNodeWithTag(TestTags.MENU).performClick()
+        compose.onNodeWithText("Settings and About").performClick()
+
+        harness.scenario.onActivity { it.question.value = Question.FORGET }
+        AppHarness.onMain { harness.container.access.lock() }
+
+        harness.waitFor("Settings closed") { overlay() == Overlay.NONE }
+        compose.onNodeWithTag(TestTags.LOCKED).assertIsDisplayed()
+        compose.onNodeWithTag(TestTags.FORGET_DIALOG).assertDoesNotExist()
+    }
+
+    @Test
     fun cardmarketsGameChooserGivesWayToTheChosenGame() {
         harness.setUpAndOpen()
         harness.showPage(FakeCardmarket.LOGIN_URL.replace("www.cardmarket.com", "cardmarket.invalid"), PAGE)
@@ -116,6 +149,21 @@ class GameAndSiteTest {
         }
 
         assertEquals(GameChoice.Game(CardGames.bySlug("FleshAndBlood")!!), harness.settings().game)
+    }
+
+    @Test
+    fun aGamePageThatFailedToLoadTeachesNoGame() {
+        AppHarness.onMain { harness.container.browserSettings.choose(GameChoice.AskCardmarket) }
+        harness.setUpAndOpen()
+
+        AppHarness.onMain {
+            harness.bridge().pageShown(TestPocketApplication.TEST_HOME + "en")
+            // The error page of a load that failed: its address isn't the game the person chose.
+            harness.bridge().pageProblem(Problem.NO_NETWORK)
+            harness.bridge().pageShown(TestPocketApplication.TEST_HOME + "en/FleshAndBlood/Products")
+        }
+
+        assertEquals(GameChoice.AskCardmarket, harness.settings().game)
     }
 
     @Test

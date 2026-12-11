@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/11 12:34:23.929690
++ Revised: 	2026/12/11 19:06:44.984781
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -51,12 +51,13 @@
     <string name="problem_no_network">El móvil no tiene conexión. Revisa el wifi o los datos y vuelve a intentarlo.</string>
     <string name="problem_site_down">No se puede llegar a Cardmarket ahora mismo. Vuelve a intentarlo en un momento.</string>
     <string name="problem_certificate">El certificado de Cardmarket no es de confianza, así que no se ha abierto la página. No se puede saltar. Revisa la fecha del móvil y la red y vuelve a intentarlo.</string>
-    <string name="problem_key_invalidated">Se ha añadido una huella nueva a este móvil, así que el inicio de sesión guardado ya no se puede abrir. Vuelve a escribirlo.</string>
+    <string name="problem_key_invalidated">El inicio de sesión guardado ya no se puede abrir: se ha añadido una huella nueva a este móvil o su almacén de claves perdió la clave. Vuelve a escribirlo.</string>
     <string name="problem_vault_unreadable">No se puede leer el inicio de sesión guardado. Vuelve a escribirlo.</string>
     <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla en este móvil (en Android 9 y 10, también una huella o la cara) y vuelve a intentarlo.</string>
     <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
     <string name="problem_sensor_unavailable">El sensor de huella o de cara no está disponible ahora. Vuelve a intentarlo en un momento.</string>
     <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
+    <string name="problem_forget_incomplete">Olvidar mi inicio de sesión no pudo borrarlo todo. Has salido de Cardmarket; guardar un inicio de sesión aquí borra lo que queda.</string>
     <string name="problem_app_failure">Algo ha fallado en mkm pocket. Vuelve a intentarlo; si sigue pasando, avísanos.</string>
 
     <string name="bar_enter_code">Poner el código</string>
@@ -73,7 +74,7 @@
     <string name="code_copied">Código copiado</string>
     <string name="code_no_field">No se encontró el campo del código. Toca el campo y vuelve a elegir Poner el código.</string>
     <string name="forget_title">¿Olvidar tu inicio de sesión?</string>
-    <string name="forget_body">Se borran de este móvil tu usuario, tu contraseña y la clave del autenticador, y se cierra tu sesión de Cardmarket aquí. Tu cuenta de Cardmarket no cambia.</string>
+    <string name="forget_body">Se borran de este móvil tu usuario, tu correo, tu contraseña y la clave del autenticador, y se cierra tu sesión de Cardmarket aquí. Tu cuenta de Cardmarket no cambia.</string>
     <string name="forget_confirm">Olvidar</string>
     <string name="forget_keep">Conservar</string>
 
@@ -89,7 +90,7 @@
 
     <string name="link_no_app">Ninguna app de este móvil puede abrir ese enlace.</string>
 
-    <string name="update_available">Hay disponible mkm pocket %1$s.</string>
+    <string name="update_available">Está disponible mkm pocket %1$s.</string>
     <string name="update_downloading_percent">Descargando mkm pocket %1$s… %2$d %%</string>
     <string name="update_downloading_bytes">Descargando mkm pocket %1$s… %2$s MiB</string>
     <string name="update_install">Instalar actualización</string>
@@ -108,7 +109,7 @@
     <string name="install_incompatible">no funciona en este móvil</string>
     <string name="install_invalid">el archivo no es una app válida</string>
     <string name="install_blocked">la instalación de apps está bloqueada en este móvil</string>
-    <string name="install_not_confirmed">no se confirmó en 15 minutos; vuelve a intentarlo en Acerca de</string>
+    <string name="install_not_confirmed">no se confirmó en 15 minutos; vuelve a intentarlo en Ajustes</string>
     <string name="install_failed">ha fallado el instalador de Android</string>
     <string name="update_cancelled">Se ha cancelado la descarga de mkm pocket %1$s.</string>
     <string name="check_failed">No se ha podido buscar actualizaciones: %1$s.</string>
@@ -117,9 +118,9 @@
     <string name="status_not_checked">Aún no se ha comprobado.</string>
     <string name="status_checking">Buscando actualizaciones…</string>
     <string name="status_up_to_date">mkm pocket está al día (comprobado: %1$s).</string>
-    <string name="status_available">Hay disponible mkm pocket %1$s (comprobado: %2$s).</string>
+    <string name="status_available">Está disponible mkm pocket %1$s (comprobado: %2$s).</string>
     <string name="status_no_build">Ya ha salido mkm pocket %1$s, pero aún no tiene versión para este móvil (comprobado: %2$s).</string>
-    <string name="status_skipped">Hay disponible mkm pocket %1$s; has elegido saltarla (comprobado: %2$s).</string>
+    <string name="status_skipped">Está disponible mkm pocket %1$s; has elegido saltarla (comprobado: %2$s).</string>
     <string name="updates_title">Actualizaciones</string>
     <string name="updates_automatic">Buscar actualizaciones automáticamente</string>
     <string name="updates_check_now">Comprobar ahora</string>
@@ -135,9 +136,9 @@
     <string name="settings_game">Juego de cartas</string>
     <string name="settings_game_ask">Lo pregunta Cardmarket</string>
     <string name="settings_game_change">Cambiar el juego de cartas</string>
-    <string name="settings_desktop">Mostrar la versión de ordenador de Cardmarket</string>
-    <string name="settings_desktop_help">La web completa, como en un ordenador, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
-    <string name="settings_kept">Olvidar mis datos de acceso deja estos ajustes como están.</string>
+    <string name="settings_desktop">Mostrar la versión PC de Cardmarket</string>
+    <string name="settings_desktop_help">La web completa, como en un PC, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
+    <string name="settings_kept">Olvidar mi inicio de sesión deja estos ajustes como están.</string>
 
     <string name="about_title">Acerca de mkm pocket</string>
     <string name="about_version">Versión %1$s (compilación %2$d)</string>

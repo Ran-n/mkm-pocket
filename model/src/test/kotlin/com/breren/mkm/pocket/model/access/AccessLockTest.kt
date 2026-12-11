@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.328577
-+ Revised: 	2026/12/11 12:23:37.412072
++ Revised: 	2026/12/11 18:13:19.445975
 */
 
 /*
@@ -180,5 +180,47 @@ class AccessLockTest {
 
         assertTrue(harness.state() is AccessState.Locked)
         assertNull(controller.lastPageUrl)
+    }
+
+    @Test
+    fun `a sign-in saved by 0_1_0 with an e-mail as the username asks for the username first`() {
+        val old = Samples.login.copy(username = "buyer@example.org")
+
+        val state = harness.open(old)
+
+        assertEquals(AccessState.Setup(SetupKind.EDIT, old, listOf(FieldProblem.USERNAME_IS_EMAIL)), state)
+        controller.cancelEdit()
+        assertTrue(harness.state() is AccessState.Open)
+    }
+
+    @Test
+    fun `a save that fails unexpectedly on that form keeps what was typed`() {
+        harness.open(Samples.login.copy(username = "buyer@example.org"))
+        val corrected = Samples.login.copy(username = "card-buyer", password = "new password")
+        harness.vault.saveCrash = IllegalStateException("the prompt couldn't start")
+
+        controller.save(corrected)
+
+        assertEquals(AccessState.Setup(SetupKind.EDIT, corrected, problem = Problem.APP_FAILURE), harness.state())
+    }
+
+    @Test
+    fun `pages still loading while Forget signs out aren't remembered`() {
+        harness.open(Samples.login)
+
+        controller.forget()
+        controller.pageShown("https://www.cardmarket.com/en/Magic/Orders")
+
+        assertNull(controller.lastPageUrl)
+    }
+
+    @Test
+    fun `a page that finishes while locked is the one unlocking returns to`() {
+        harness.open(Samples.login)
+        controller.lock()
+
+        controller.pageShown("https://www.cardmarket.com/en/Magic/Orders")
+
+        assertEquals("https://www.cardmarket.com/en/Magic/Orders", controller.lastPageUrl)
     }
 }

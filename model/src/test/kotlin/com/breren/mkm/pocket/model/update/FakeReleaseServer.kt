@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/10 13:59:06.859795
++ Revised: 	2026/12/11 15:23:53.308974
 */
 
 /*
@@ -24,6 +24,9 @@ class FakeReleaseServer(
     private val signer: TestSigner,
 ) : UpdateSource {
     val requests = mutableListOf<String>()
+
+    /** While set, every check waits for it (a slow forge). */
+    var checkGate: CompletableDeferred<Unit>? = null
     val answers = mutableMapOf<String, String>()
     val failures = mutableMapOf<String, UpdateFailure>()
     val texts = mutableMapOf<String, String>()
@@ -51,6 +54,7 @@ class FakeReleaseServer(
 
     override suspend fun latest(forge: Forge): String {
         requests += forge.name
+        checkGate?.await()
         failures[forge.name]?.let { throw UpdateException(it) }
         return answers[forge.name] ?: throw UpdateException(UpdateFailure.Network(NetworkReason.ServerAnswered(404)))
     }

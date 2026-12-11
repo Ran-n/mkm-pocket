@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/10 16:53:58.115185
++ Revised: 	2026/12/11 18:45:33.503360
 */
 
 /*
@@ -14,6 +14,7 @@ import com.breren.mkm.pocket.model.update.signature.TestSigner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -240,6 +241,22 @@ class UpdateControllerTest : UpdateControllerFixture() {
     }
 
     @Test
+    fun `hiding a failed install's banner keeps that version hidden`() {
+        val apk = ByteArray(5000) { it.toByte() }
+        server.publish("1.1.0", apk, signature = TestSigner().sign(apk, "1.1.0", ReleaseTarget.assetName("1.1.0")))
+        val controller = controller()
+        controller.checkNow()
+        controller.settled()
+        controller.update()
+        assertTrue(controller.settled().banner is UpdateBanner.Failed)
+
+        controller.hideBanner()
+        controller.checkNow()
+
+        assertNull(controller.settled().banner)
+    }
+
+    @Test
     fun `update installs and a wrong signature shows a failure banner`() {
         val apk = ByteArray(5000) { it.toByte() }
         server.publish("1.1.0", apk)
@@ -349,5 +366,21 @@ class UpdateControllerTest : UpdateControllerFixture() {
 
         assertEquals(1, UpdateFolder.sweep(folder, clock, sink.logger()))
         assertEquals(setOf(young.name, other.name), folder.list()!!.toSet())
+    }
+
+    @Test
+    fun `a check replaced by another stays checking until the new one ends`() {
+        server.publish("1.1.0", ByteArray(10))
+        val gate = CompletableDeferred<Unit>()
+        server.checkGate = gate
+        val controller = controller()
+        controller.checkNow()
+        controller.running()
+
+        controller.checkNow()
+        assertTrue(controller.running().checking)
+
+        gate.complete(Unit)
+        assertFalse(controller.settled().checking)
     }
 }

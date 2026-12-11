@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:13.589425
-+ Revised: 	2026/12/11 12:34:23.793924
++ Revised: 	2026/12/11 17:25:33.550444
 */
 
 /*
@@ -78,7 +78,8 @@ fun SetupScreen(
             textAlign = TextAlign.Center,
         )
         state.problem?.let { problem ->
-            // The form itself is how to enter it again; only a failed save (a cancelled prompt) has a button.
+            // The form itself is how to enter it again; only a failed save (a cancelled prompt) has a button: a failed
+            // Forget's problem is answered by saving, so it is a note.
             if (problem.remedy == Remedy.RETRY) {
                 ProblemCard(problem) { actions.save(form()) }
             } else {

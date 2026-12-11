@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/11 12:34:23.881949
++ Revised: 	2026/12/11 17:36:59.728871
 */
 
 /*
@@ -87,6 +87,13 @@ class ScreenshotTest {
     fun setupReenter() =
         everyLook("setup-reenter") {
             SetupScreen(AccessState.Setup(SetupKind.REENTER, problem = Problem.KEY_INVALIDATED), NoActions)
+        }
+
+    /** After a Forget that couldn't delete everything: a note, no button (saving is the remedy). */
+    @Test
+    fun setupForgetIncomplete() =
+        everyLook("setup-forget-incomplete") {
+            SetupScreen(AccessState.Setup(SetupKind.FIRST, problem = Problem.FORGET_INCOMPLETE), NoActions)
         }
 
     @Test

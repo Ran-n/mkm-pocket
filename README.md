@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/11 12:23:36.715160
++ Revised: 	2026/12/11 16:32:34.910405
 -->
 
 <div align="center">
@@ -123,7 +123,7 @@ message means.
 ## Privacy and your data
 
 - **No account, no telemetry.** The app talks to Cardmarket (the pages you open) and, to look for updates, to GitHub and GitLab (the request carries only the app's name and version; **Settings › Check for updates automatically** turns it off).
-- **What is saved:** your username, password and authenticator key, in one file sealed with AES-256 by a key in Android's keystore (StrongBox or the trusted execution environment when the phone has them) that works only right after your fingerprint, face or screen lock. Cardmarket's own cookies are kept by the phone's web view, as a browser keeps them.
+- **What is saved:** your username, password, authenticator key and (if you give it) e-mail, in one file sealed with AES-256 by a key in Android's keystore (StrongBox or the trusted execution environment when the phone has them) that works only right after your fingerprint, face or screen lock. Cardmarket's own cookies are kept by the phone's web view, as a browser keeps them.
 - **Nothing leaves the phone.** No backups include the app's data; the sign-in form is hidden from screenshots and the recent-apps preview, and on Android 13 and up the whole app is kept out of that preview.
 - **Only Cardmarket gets your sign-in.** The form is filled only on `cardmarket.com` pages over HTTPS, and only in a form that sends to Cardmarket; a lookalike site, a change-password form or a form posting elsewhere gets nothing.
 - **Forget it any time.** **Menu › Forget my sign-in** deletes the saved sign-in and its key and signs you out of Cardmarket on this phone.
@@ -180,7 +180,7 @@ No, Android only.
 
 <details><summary><b>How do I update it?</b></summary>
 
-The app offers new versions itself (**Menu › Settings and About › Check now** looks right
+The app offers new versions itself (**Menu › Settings and About › Check now** checks right
 away). Builds made from source never update themselves.
 
 </details>

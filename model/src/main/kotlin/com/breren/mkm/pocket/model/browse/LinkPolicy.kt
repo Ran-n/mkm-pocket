@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.841888
-+ Revised: 	2026/12/10 13:59:03.841888
++ Revised: 	2026/12/11 19:06:44.828465
 */
 
 /*
  * Which URLs the web view opens, and on which pages the app may fill in the
  * saved login. Every https page opens inside, so payment pages a checkout
- * passes through (and their return to Cardmarket) stay in the app; mail,
- * phone and other app links go to the phone; `javascript:`, `file:`,
- * `intent:` and plain http open nowhere. The login is only ever handed to
+ * passes through (and their return to Cardmarket) stay in the app; mail and
+ * phone links (`mailto:`, `tel:`) go to the phone; every other scheme
+ * (`intent:`, `sms:`, `geo:`, `javascript:`, `file:`, plain http) opens
+ * nowhere. The login is only ever handed to
  * pages of Cardmarket itself, over https. Applied by :platform's
  * CardmarketWebViewClient.
  */
@@ -63,10 +64,26 @@ object LinkPolicy {
         }
     }
 
-    internal fun parse(url: String): URI? =
+    // The web view passes some characters on unescaped (`|`, `[` and `]` in a query) that java.net.URI refuses:
+    // those are escaped after the host before a second try, so such a Cardmarket address still opens.
+    internal fun parse(url: String): URI? = strict(url) ?: strict(escapedAfterHost(url))
+
+    private fun strict(url: String): URI? =
         try {
             URI(url)
         } catch (_: URISyntaxException) {
             null
         }
+
+    private fun escapedAfterHost(url: String): String {
+        val authority = url.indexOf("//")
+        val pathStart = if (authority < 0) 0 else url.indexOf('/', authority + 2).takeIf { it >= 0 } ?: url.length
+        val rest =
+            url.substring(pathStart).fold(StringBuilder()) { out, char ->
+                if (char in LOOSE) out.append("%%%02X".format(char.code)) else out.append(char)
+            }
+        return url.substring(0, pathStart) + rest
+    }
+
+    private const val LOOSE = "|[]{}^`\\\" <>"
 }

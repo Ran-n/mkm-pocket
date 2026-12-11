@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:25:48.121105
-+ Revised: 	2026/12/11 09:25:48.121105
++ Revised: 	2026/12/11 15:23:52.855134
 */
 
 /*
@@ -119,8 +119,49 @@ class CardmarketPages(
     companion object {
         private val LANGUAGE = Regex("[a-z]{2}")
 
-        // The first page's links that aren't games (seen in Cardmarket's own URLs).
-        private val NOT_GAMES = setOf("AboutUs", "Insight", "Signup", "Login", "Help")
+        // The first page's links that aren't games: those seen in Cardmarket's own URLs, and the footer and
+        // account pages a site like it links to. A game learned by mistake is changed in Settings.
+        private val NOT_GAMES =
+            setOf(
+                "AboutUs",
+                "Insight",
+                "Signup",
+                "Login",
+                "Logout",
+                "Register",
+                "Help",
+                "Faq",
+                "Contact",
+                "ContactUs",
+                "Imprint",
+                "Impressum",
+                "Terms",
+                "TermsOfUse",
+                "TermsAndConditions",
+                "Privacy",
+                "PrivacyPolicy",
+                "DataProtection",
+                "Cookies",
+                "Legal",
+                "Fees",
+                "Shipping",
+                "Security",
+                "Jobs",
+                "Careers",
+                "Press",
+                "Partners",
+                "Affiliate",
+                "Blog",
+                "News",
+                "Magazine",
+                "Account",
+                "Messages",
+                "Settings",
+                "Cart",
+                "ShoppingCart",
+                "Search",
+                "PostGetAction",
+            )
 
         private const val LANGUAGE_PATH = "en"
     }

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/11 12:23:37.232942
++ Revised: 	2026/12/11 19:12:12.996303
 -->
 
 # Development guide
@@ -76,7 +76,7 @@ set up a login and check that the browser opens.
 The instrumented tests need an emulator with a screen lock for the Keystore
 check: `adb shell locksettings set-pin 1111`. Unlock it and keep it awake
 before a run: a locked or sleeping emulator fails nearly every test with "No
-compose hierarchies found" or "timed out waiting for the home page"
+compose hierarchies found" or "timed out waiting for Cardmarket open"
 (`adb shell svc power stayon true`, `adb shell input keyevent KEYCODE_WAKEUP`,
 `adb shell input keyevent 82`, `adb shell input text 1111`, `adb shell input keyevent 66`). Each test runs in a fresh
 process with no saved login and no settings (Test Orchestrator); `AppHarness`
@@ -89,17 +89,19 @@ network.
 
 | Group | Where | What |
 |---|---|---|
-| Unit (model) | `model/src/test` | Base32, authenticator keys and `otpauth://` addresses, codes against RFC 6238's vectors, login form checks (username without `@`, optional e-mail), saved-login format (a 0.1.0 record without e-mail still opens), card games and Cardmarket's page addresses (`CardGameTest`), browser settings and the desktop user agent (`BrowserSettingsTest`), links, the access states (setup, unlock, lock, forget, problems) and actions arriving while the unlock prompt is up (`AccessRaceTest`), lock timing, versions, signatures, checksums, updates |
+| Unit (model) | `model/src/test` | Base32, authenticator keys and `otpauth://` addresses, codes against RFC 6238's vectors, login form checks (username without `@`, optional e-mail), saved-login format (a 0.1.0 record without e-mail still opens), card games and Cardmarket's page addresses, footer pages never learned as games (`CardGameTest`), the chooser sent on once per load (`GameRedirectTest`), browser settings and the desktop user agent (`BrowserSettingsTest`), links, the access states (setup, unlock, lock, forget, problems) and actions arriving while the unlock prompt is up (`AccessRaceTest`), lock timing, versions, signatures, checksums, updates |
 | Unit (platform) | `platform/src/test` | Update source against a MockWebServer (statuses, no redirects, size caps, HTTPS only), download redirects followed with the cookie only on trusted hops (`DownloadAddressTest`), failure sorting, web view errors, download rules, install statuses, upload accept types, fingerprint prompt errors, file replacement, saved update and browser settings |
 | Unit (tools) | `tools/sign/src/test` | Signing tool, README keys |
 | Unit (ui) | `ui/src/test` | English/Spanish parity, contrast, Breren logo |
 | Unit (app) | `app/src/test` `PublicSourceTest` | No server name, address, token or local account name in the repository or the release APK |
+| Unit (app) | `app/src/test` `OverlayBackTest`, `BackHistoryTest` | Back from the license and the picker to Settings, from Settings to Cardmarket; Back in the page history passing over Cardmarket's game chooser |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
-| Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `CodeStepTest`, `FirstGameTest`, `GameAndSiteTest`, `NetworkProblemTest`, `UpdateTest` | Setup (e-mail as username refused, e-mail kept apart), unlock, lock, forget, edit, Back, links, renderer crash, the sign-in fill on fake pages (never submits; other sites, change-password and sign-up forms and forms posting elsewhere stay empty; a code field known by its label filled by itself), Enter code only on a code step (into a likely field, into the focused one), the game picker first and the home following the game, Settings changing it, Cardmarket's chooser replaced, a game learned from it, Desktop site changing the user agent and kept, Forget keeping both, no-network and site-down cards, updates from fake forges |
+| Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `CodeStepTest`, `GameAndSiteTest` (with `FirstGameTest`), `NetworkProblemTest`, `UpdateTest` | Setup (e-mail as username refused, e-mail kept apart), unlock, lock, forget, the username form after an unlock, Back, renderer crash, the sign-in fill on fake pages (never submits; other sites, change-password and sign-up forms and forms posting elsewhere stay empty; a code field known by its label or a camelCase name filled by itself; a form whose Log in button sends elsewhere stays empty), Enter code only on a code step (into a likely field, into the focused one; never for a quantity box), the game picker first and the home following the game, Settings changing it, Back from the picker and Settings, a lock closing Settings, Cardmarket's chooser replaced, a game learned from it, Desktop site changing the user agent and kept, Forget keeping both, no-network and site-down cards, updates from fake forges (the banner also over the first picker and Settings) |
 | Security | `SecurityTest` | FLAG_SECURE on the setup form, exported components, backups, cleartext, logcat, Keystore key |
-| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (setup, setup with problems, enter again, locked, unlock cancelled, browser bar, About from its top and scrolled to its last links) |
+| Vault | `KeystoreVaultTest` | the real vault on the phone's keystore: Forget (file, leftovers and key gone, an undeletable leftover reported) and Save up to its prompt (leftovers swept, a new key takes the old file, a stuck leftover never stops it) |
+| Screenshots | `ScreenshotTest` | Screens light and dark, English and Spanish (setup, setup with problems, enter again, after a Forget that couldn't delete everything, locked, unlock cancelled, browser bar with and without Enter code, the game picker first and from Settings, Settings with About from its top and scrolled to its end); the bar's are captured alone, so a change in it can't hide under the whole screen's tolerance |
 
 ## Screenshots
 

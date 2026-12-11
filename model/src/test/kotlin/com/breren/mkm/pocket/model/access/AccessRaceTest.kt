@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 16:46:26.919782
-+ Revised: 	2026/12/10 16:53:59.020203
++ Revised: 	2026/12/11 17:25:33.418839
 */
 
 /*
@@ -114,7 +114,7 @@ class AccessRaceTest {
 
         controller.forget()
 
-        assertTrue(harness.state() !is AccessState.Open)
+        assertEquals(AccessState.Setup(SetupKind.FIRST, problem = Problem.FORGET_INCOMPLETE), harness.state())
         assertEquals(1, harness.browserData.clears)
         assertNull(controller.login)
     }

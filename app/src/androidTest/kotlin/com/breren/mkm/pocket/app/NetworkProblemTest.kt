@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.809651
-+ Revised: 	2026/12/10 13:58:58.809651
++ Revised: 	2026/12/11 16:58:22.600299
 */
 
 /*
@@ -28,6 +28,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.tls.HandshakeCertificates
 import okhttp3.tls.HeldCertificate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -99,7 +100,7 @@ class NetworkProblemTest {
                 .loadUrl("chrome://crash")
         }
 
-        // The new web view loads the page at once (here the test home, which fails offline): a problem stays shown.
+        // The new web view waits behind the problem for Try again (a page that kills the renderer can't loop).
         harness.waitFor("a new web view") {
             var current: Any? = null
             harness.scenario.onActivity { current = it.webViews.current }
@@ -107,6 +108,33 @@ class NetworkProblemTest {
         }
         harness.waitFor("a problem over the page") { pageProblem != null }
         compose.onNodeWithTag(TestTags.REMEDY).assertIsDisplayed()
+        Thread.sleep(SETTLE_MILLIS)
+        assertNull("the new web view loaded a page by itself", harness.webViewUrl())
+    }
+
+    @Test
+    fun tryAgainAfterARendererDiedOpensThePageShownLast() {
+        harness.setUpAndOpen()
+        // An address that never resolves, so nothing is fetched.
+        val last = "${TestPocketApplication.TEST_HOME}en/OnePiece/Products"
+        AppHarness.onMain { harness.container.access.pageShown(last) }
+        var before: Any? = null
+        harness.scenario.onActivity { before = it.webViews.current }
+
+        harness.scenario.onActivity {
+            it.webViews.current!!
+                .view
+                .loadUrl("chrome://crash")
+        }
+        harness.waitFor("a new web view") {
+            var current: Any? = null
+            harness.scenario.onActivity { current = it.webViews.current }
+            current != null && current !== before
+        }
+        harness.waitFor("a problem over the page") { pageProblem != null }
+        compose.onNodeWithTag(TestTags.REMEDY).performClick()
+
+        harness.waitFor("the page shown last") { harness.webViewUrl() == last }
     }
 
     @Test
@@ -134,6 +162,10 @@ class NetworkProblemTest {
                 AccessState.Setup(SetupKind.REENTER, problem = Problem.KEY_INVALIDATED)
         }
         compose.onNodeWithText("Enter your sign-in again").assertIsDisplayed()
-        compose.onNodeWithText("A new fingerprint was added", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("a new fingerprint was added", substring = true).assertIsDisplayed()
+    }
+
+    private companion object {
+        const val SETTLE_MILLIS = 1_500L
     }
 }

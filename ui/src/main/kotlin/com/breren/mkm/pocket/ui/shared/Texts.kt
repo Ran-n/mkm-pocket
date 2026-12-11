@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.451632
-+ Revised: 	2026/12/11 12:23:37.758670
++ Revised: 	2026/12/11 17:25:33.483602
 */
 
 /*
@@ -47,6 +47,7 @@ fun problemText(problem: Problem): Int =
         Problem.LOCKED_OUT -> R.string.problem_locked_out
         Problem.SENSOR_UNAVAILABLE -> R.string.problem_sensor_unavailable
         Problem.CANCELLED -> R.string.problem_cancelled
+        Problem.FORGET_INCOMPLETE -> R.string.problem_forget_incomplete
         Problem.APP_FAILURE -> R.string.problem_app_failure
     }
 

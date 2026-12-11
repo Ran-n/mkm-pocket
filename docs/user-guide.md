@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/11 12:23:37.268430
++ Revised: 	2026/12/11 17:46:07.524268
 -->
 
 # User guide
@@ -96,7 +96,7 @@ fingers); the choice is kept.
 | **Enter the code** | Types the current code into the field you are in, or the page's code field |
 | **Copy the code** | Copies the current code (hidden from the clipboard preview) |
 | **Reload the page** | Reloads the page |
-| **Change my sign-in** | Edits the saved username, password or key |
+| **Change my sign-in** | Edits the saved username, password, key or e-mail |
 | **Lock now** | Locks at once |
 | **Forget my sign-in** | Deletes the saved sign-in from this phone and signs you out of Cardmarket here. Your account isn't touched. |
 | **Settings and About** | The card game, the desktop site, then About (version, license, updates) |
@@ -113,13 +113,13 @@ below them.
 
 ## Updates
 
-When GitHub or GitLab has a newer version, a banner says so above every screen
-(in Settings, About's Updates part offers **Install update** instead): **Install
-update**, **Skip this version** or **Hide**. The download is checked against
+When GitHub or GitLab has a newer version, a banner says so above every screen,
+the card game picker and Settings included: **Install update**, **Skip this
+version** or **Hide** (Settings' Updates part also offers **Install update**). The download is checked against
 its signature and checksum; the banner then says it is installing, and Android
 asks to install it (the first time, also to allow installs from mkm pocket).
 Android closes the app to replace it: press **Open** in its window to come back.
-**Settings › Check now** looks right away; **Check for updates automatically**
+**Settings › Check now** checks right away; **Check for updates automatically**
 turns the automatic checks on or off.
 
 ## About
@@ -134,10 +134,12 @@ third-party code and links.
 | The phone has no connection | Turn on Wi-Fi or mobile data, then **Try again**. |
 | Cardmarket can't be reached right now | Cardmarket is down or busy; **Try again** in a moment. |
 | Cardmarket's certificate isn't trusted | Check the phone's date and the network (a public Wi-Fi login page can cause it), then **Try again**. It can't be skipped. |
-| A new fingerprint was added to this phone | Android disabled the key; **Enter it again**. |
+| The saved sign-in can't be opened any more | A new fingerprint was added (Android disabled the key on purpose) or the phone's keystore lost it; **Enter it again**. |
 | The saved sign-in can't be read | **Enter it again**. |
 | Set up a screen lock on this phone first | Add one in Android's settings (on Android 9 and 10, also a fingerprint or face), then **Try again**. |
 | Too many tries | Unlock the phone with its screen lock, then **Try again**. |
+| Forget my sign-in couldn't delete all of it | You're signed out of Cardmarket. Fill in the form and tap **Save and open Cardmarket**: that deletes what was left. |
+| Cardmarket signs in with your username, not your e-mail | Type the Cardmarket username (the name shown on your profile); the e-mail goes in **E-mail (optional)**. |
 | Current code doesn't match the authenticator app | The key is wrong or the phone's clock is off; set the time to automatic. |
 | An update wasn't installed (checksum or signature) | The download was damaged or not genuine; try again later and report it if it repeats. |
 

@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 12:23:34.986945
-+ Revised: 	2026/12/11 12:23:34.986945
++ Revised: 	2026/12/11 16:32:34.764385
 */
 
 /*
  * Cardmarket's code step in the real activity, by real taps: the bar's
  * Enter code shows only while the page asks for a code, types the code of
- * this moment into a field nothing marks as a code field for sure, and
- * into the field the person is in when there are several; a page with no
- * such field shows no button, and nothing is ever submitted.
+ * this moment into a field nothing marks as a code field for sure, into a
+ * shown sure one, and into the field the person is in when there are
+ * several; never into a hidden one; a page with no such field shows no
+ * button, and nothing is ever submitted.
  */
 package com.breren.mkm.pocket.app
 
@@ -27,6 +28,7 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(AndroidJUnit4::class)
 class CodeStepTest {
@@ -74,6 +76,71 @@ class CodeStepTest {
         compose.onNodeWithTag(TestTags.ENTER_CODE).assertDoesNotExist()
     }
 
+    @Test
+    fun aShortNumericFieldIsALikelyCodeField() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE_BY_LENGTH)
+
+        harness.waitFor("Enter code") { harness.bridge().codeAsked }
+        assertEquals("not filled by itself", "\"\"", harness.field("t1"))
+    }
+
+    @Test
+    fun aShortFieldThatIsntNumericIsNoCodeField() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.SIX_LETTERS)
+
+        Thread.sleep(SETTLE_MILLIS)
+        assertTrue("Enter code offered for a six-letter field", !harness.bridge().codeAsked)
+    }
+
+    @Test
+    fun aShownSureCodeFieldOffersEnterCodeAndGetsIt() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE_AUTOCOMPLETE_ONLY)
+        harness.waitFor("Enter code") { harness.bridge().codeAsked }
+        harness.waitForField("c1") { it.trim('"') in codesNow() }
+        // Text a recheck leaves alone, and no field focused: Enter code must find the sure field itself.
+        harness.runScript("var f = document.getElementById('c1'); f.value = 'typed'; f.blur()")
+        assertEquals("\"typed\"", harness.field("c1"))
+        compose.onNodeWithTag(TestTags.ENTER_CODE).assertIsDisplayed().performClick()
+
+        harness.waitForField("c1") { it.trim('"') in codesNow() }
+    }
+
+    @Test
+    fun enterCodeNeverTypesIntoAHiddenField() {
+        harness.setUpAndOpen()
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.HIDDEN_CODE)
+        harness.waitForField("kept") { it.trim('"').isNotEmpty() }
+        // Typed-looking values: a recheck refills an empty field, never one holding other text.
+        harness.runScript("['code', 'kept'].forEach(function (id) { document.getElementById(id).value = 'typed' })")
+
+        val answers = CopyOnWriteArrayList<Boolean>()
+        harness.scenario.onActivity {
+            val browser = it.webViews.current!!
+            browser.filler.enterCode(browser.view) { entered -> answers.add(entered) }
+        }
+
+        harness.waitFor("Enter code answered") { answers.isNotEmpty() }
+        assertEquals(listOf(false), answers.toList())
+        assertEquals("\"typed\"", harness.field("code"))
+        assertEquals("\"typed\"", harness.field("kept"))
+    }
+
+    @Test
+    fun aQuantityBoxIsNoCodeField() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.QUANTITY)
+
+        Thread.sleep(SETTLE_MILLIS)
+        assertTrue("Enter code offered for a quantity box", !harness.bridge().codeAsked)
+    }
+
     private fun codesNow(): Set<String> {
         val secret = TEST_LOGIN.totp!!
         val now = Instant.now()
@@ -84,5 +151,6 @@ class CodeStepTest {
 
     private companion object {
         const val SLACK = 30L
+        const val SETTLE_MILLIS = 1_500L
     }
 }

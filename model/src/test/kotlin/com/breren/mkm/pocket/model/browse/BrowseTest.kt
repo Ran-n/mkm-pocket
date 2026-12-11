@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.512203
-+ Revised: 	2026/12/10 14:13:58.553952
++ Revised: 	2026/12/11 15:23:53.163028
 */
 
 /*
@@ -22,6 +22,20 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.time.Instant
 
 class BrowseTest {
+    @Test
+    fun `a Cardmarket address with characters the web view leaves unescaped still opens inside`() {
+        val url = "https://www.cardmarket.com/en/Magic/Products/Search?filter[rarity]=1|2&q={x}"
+
+        assertEquals(LinkTarget.INSIDE, LinkPolicy.target(url))
+        assertTrue(CardmarketSite.isCardmarket(url))
+    }
+
+    @Test
+    fun `escaping never turns another site into Cardmarket`() {
+        assertFalse(CardmarketSite.isCardmarket("https://evil.example/?x=|www.cardmarket.com"))
+        assertFalse(CardmarketSite.isCardmarket("https://evil.example|.cardmarket.com/"))
+    }
+
     @ParameterizedTest
     @ValueSource(
         strings = [

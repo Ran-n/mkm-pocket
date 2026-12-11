@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.246957
-+ Revised: 	2026/12/10 16:53:57.963440
++ Revised: 	2026/12/11 18:13:19.365412
 */
 
 /*
@@ -23,12 +23,16 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 
-/** A vault in memory; [nextProblem] makes the next save or open fail with it; [gate] holds every call. */
+/**
+ * A vault in memory; [nextProblem] makes the next save or open fail with it, [saveCrash] the next save throw
+ * something no step expects; [gate] holds every call.
+ */
 class MemoryVault : LoginVault {
     var saved: CardmarketLogin? = null
     var nextProblem: VaultProblem? = null
     var gate: CompletableDeferred<Unit>? = null
     var forgetProblem: VaultProblem? = null
+    var saveCrash: RuntimeException? = null
     var forgets = 0
     var opens = 0
 
@@ -37,6 +41,10 @@ class MemoryVault : LoginVault {
     override suspend fun save(login: CardmarketLogin) {
         gate?.await()
         failIfAsked()
+        saveCrash?.let {
+            saveCrash = null
+            throw it
+        }
         saved = login
     }
 

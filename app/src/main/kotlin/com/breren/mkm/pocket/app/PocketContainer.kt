@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/11 12:23:37.158632
++ Revised: 	2026/12/11 16:48:46.993434
 */
 
 /*
@@ -17,6 +17,7 @@ import android.content.Context
 import android.webkit.CookieManager
 import com.breren.mkm.pocket.model.about.AboutInfo
 import com.breren.mkm.pocket.model.access.AccessController
+import com.breren.mkm.pocket.model.access.AccessState
 import com.breren.mkm.pocket.model.browse.BrowserSettingsController
 import com.breren.mkm.pocket.model.browse.CardmarketPages
 import com.breren.mkm.pocket.model.browse.CardmarketSite
@@ -113,8 +114,11 @@ class PocketContainer(
         )
     val pages = CardmarketPages(config.site)
 
+    /** Cookies, storage and cache of the web views: Forget clears them. */
+    val browserData = WebViewBrowserData(app, log.child("browser"))
+
     val access =
-        AccessController(vault, WebViewBrowserData(app, log.child("browser")), scope, log.child("access")) {
+        AccessController(vault, browserData, scope, log.child("access")) {
             pages.home(browserSettings.settings.value.game)
         }
 
@@ -148,7 +152,9 @@ class PocketContainer(
     val about = AboutInfo(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong(), copy.build)
 
     /** The values to fill into a sign-in form now; null while locked. */
-    fun fillValues(): FillValues? = access.login?.let(loginFill::values)
+    // Only while Cardmarket is shown: the form asking for the username (after an unlock) has the login opened too.
+    fun fillValues(): FillValues? =
+        access.login?.takeIf { access.view.value is AccessState.Open }?.let(loginFill::values)
 
     private fun buildUpdate(config: ContainerConfig): UpdateController {
         val updateLog = log.child("update")

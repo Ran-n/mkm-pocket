@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/11 12:23:36.683344
++ Revised: 	2026/12/11 19:06:45.140811
 -->
 
 # Changelog
@@ -17,13 +17,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Settings (Menu › Settings and About): the card game, the desktop site, then About
 - A Desktop site switch in the bar shows Cardmarket's full site as on a computer, with zoom; the choice is kept
 - An optional e-mail field, kept with the sign-in for reference and never filled in
-- Enter code, in the bar on Cardmarket's code step and in the menu: types the current code into the field you are in, or the page's code field
+- Enter code, in the bar on Cardmarket's code step, and in the menu as Enter the code: types the current code into the field you are in, or the page's code field
 
 ### Changed
 - The authenticator code is no longer shown all the time: the bar offers Enter code only while the page asks for a code
 - The sign-in form asks for the Cardmarket username, not "username or e-mail", and refuses an e-mail there, since Cardmarket signs in with the username only
-- The sign-in fill also finds code fields by their placeholder, `aria-label` or `<label>`, runs again when a page changes its address without loading, and checks again shortly after a page loads
+- The sign-in fill also finds code fields by their placeholder, `aria-label` or `<label>` (also in German, Spanish, Italian and French, as an SMS code, and in camelCase names), never a card's number or security code (a field whose label names a security code and no one-time code, such as "Security code", is now taken for a card's and no longer filled), runs again when a page changes its address without loading, and checks again shortly after a page loads
 - About moved into Settings
+- The update banner shows above every screen, the card game picker and Settings included, so a download's progress and Cancel are always in sight
+- Locking closes Settings and any open question, so the lock screen shows at once
+
+### Fixed
+- After Forget my sign-in, the next sign-in starts on a fresh page, never on one loaded while the old session was being signed out, and Cardmarket's cookies are cleared once more after the old page is gone, so nothing it was still loading signs you back in
+- After unlocking, the page shown is filled again, so a code put in before the lock is replaced by the current one
+- A code you typed or are typing yourself is never overwritten by the app
+- A check for updates started while another was running keeps showing "Checking for updates…" until it ends
+- The sign-in is not filled into a form whose Log in button sends to another site (`formaction`)
+- After the page's renderer failed, nothing reloads by itself while Cardmarket is shown (a page that crashes it can't loop; unlocking loads it again), and Try again goes back to the page you were on, not the first page of the visit
+- While the form asks for the username after an unlock (0.1.0 took an e-mail there), the hidden Cardmarket page gets nothing filled
+- A save that fails unexpectedly shows the form again with what you typed, not the sign-in saved before
+- With a card game chosen, Back passes over Cardmarket's game chooser left in the history
+- Hiding a failed update's banner keeps that version hidden, as hiding its offer does
+- A page that changes its address without loading is the one you come back to after unlocking
+- Cardmarket addresses with characters such as `|` or `[ ]` in them (search filters) open instead of being blocked
+- A vault key the phone's keystore can no longer recover asks to enter the sign-in again (saving then makes a new key), instead of failing on every try
+- Forget my sign-in deletes the key even if a leftover file can't be deleted, and tries every such file; such a failure now shows on the empty sign-in form with its own message (not as a locked app), the old page goes as after any Forget, and saving a sign-in there deletes what was left
+- A sign-in saved with an e-mail as the username opens the form after unlocking, to enter the username (Cancel still opens Cardmarket)
 
 ## [0.1.0] - 2026-12-10
 

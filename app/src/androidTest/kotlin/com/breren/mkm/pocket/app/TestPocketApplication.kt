@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.217095
-+ Revised: 	2026/12/11 12:23:37.009070
++ Revised: 	2026/12/11 17:59:50.281944
 */
 
 /*
@@ -9,7 +9,7 @@
  * parts that need a person, the internet or the release key swapped out.
  * The vault keeps the login in memory and opens it without a prompt (the
  * emulator has no finger to scan; the real Keystore vault is checked on its
- * own in SecurityTest), the site is an address that never resolves (so
+ * own in KeystoreVaultTest, its key's protections in SecurityTest), the site is an address that never resolves (so
  * no test reaches Cardmarket; fake Cardmarket pages are loaded locally,
  * FakeCardmarket.kt), and the updater asks the fake forges on this phone
  * (FakeForges.kt), trusts a test release key and installs into a recorder
@@ -64,7 +64,7 @@ object TestRelease {
     val key: ReleaseKey = ReleaseKey.fromSecret(secret)
 }
 
-/** A vault in memory that opens without a prompt; [nextProblem] makes the next save or open fail with it. */
+/** A vault in memory that opens without a prompt; [nextProblem] makes the next save, open or forget fail with it. */
 object MemoryLoginVault : LoginVault {
     @Volatile var saved: CardmarketLogin? = null
 
@@ -82,7 +82,9 @@ object MemoryLoginVault : LoginVault {
         return saved ?: throw VaultException(VaultProblem.KEY_INVALIDATED)
     }
 
+    // A failed Forget keeps the record here, as a vault file that couldn't be deleted stays on the phone.
     override suspend fun forget() {
+        failIfAsked()
         saved = null
     }
 

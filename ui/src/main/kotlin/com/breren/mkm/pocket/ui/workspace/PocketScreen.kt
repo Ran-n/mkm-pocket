@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:14.323786
-+ Revised: 	2026/12/11 12:23:37.854822
++ Revised: 	2026/12/11 15:23:53.820157
 */
 
 /*
@@ -19,11 +19,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -100,15 +97,18 @@ fun PocketScreen(
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             // Cardmarket stays composed under Settings and the licence: leaving it would destroy its web view,
             // and coming back would reload the page and lose what was typed into it.
+            // The update banner stays above every screen, the first game picker and Settings included.
             val covered = state.picksGame || state.shell.overlay != Overlay.NONE
             Column(modifier = Modifier.fillMaxSize()) {
-                if (!covered) UpdateBannerBar(state.update.banner, actions)
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) { Step(state, actions, browser) }
-            }
-            if (covered) {
-                // An opaque Surface: it hides Cardmarket and takes every touch meant for it.
-                Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-                    Cover(state, actions)
+                UpdateBannerBar(state.update.banner, actions)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Step(state, actions, browser)
+                    if (covered) {
+                        // An opaque Surface: it hides Cardmarket and takes every touch meant for it.
+                        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                            Cover(state, actions)
+                        }
+                    }
                 }
             }
         }
@@ -168,43 +168,4 @@ private fun BrowserScreen(
             }
         }
     }
-}
-
-@Composable
-private fun CloseDialog(actions: PocketActions) {
-    AlertDialog(
-        modifier = Modifier.testTag(TestTags.CLOSE_DIALOG),
-        onDismissRequest = actions::dismissQuestion,
-        title = { Text(stringResource(R.string.close_title)) },
-        confirmButton = {
-            TextButton(
-                onClick = actions::confirmClose,
-            ) { Text(stringResource(R.string.close_confirm)) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = actions::dismissQuestion,
-            ) { Text(stringResource(R.string.close_stay)) }
-        },
-    )
-}
-
-@Composable
-private fun ForgetDialog(actions: PocketActions) {
-    AlertDialog(
-        modifier = Modifier.testTag(TestTags.FORGET_DIALOG),
-        onDismissRequest = actions::dismissQuestion,
-        title = { Text(stringResource(R.string.forget_title)) },
-        text = { Text(stringResource(R.string.forget_body)) },
-        confirmButton = {
-            TextButton(
-                onClick = actions::confirmForget,
-            ) { Text(stringResource(R.string.forget_confirm)) }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = actions::dismissQuestion,
-            ) { Text(stringResource(R.string.forget_keep)) }
-        },
-    )
 }
