@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/10 16:53:57.472344
++ Revised: 	2026/12/11 12:23:37.197038
 -->
 
 # Design decisions
@@ -46,14 +46,17 @@ the screen lock) opens, and fills the form when Cardmarket asks.
 The person taps **Log in** themselves. Submitting automatically would look
 like a bot to Cardmarket's protection, could loop on a wrong password and
 lock the account, and would hide a changed sign-in page. The fill script
-(`LoginFiller.kt`) runs when a page finishes loading and from the menu's
-**Fill in my sign-in**:
+(`LoginFiller.kt`, its JavaScript in `FillScripts.kt`) runs when a page
+finishes loading, when a page changes its address without loading
+(`doUpdateVisitedHistory`: a sign-in step drawn by script), checks again
+1 and 3 seconds later (a form drawn after the load), and runs from the
+menu's **Fill in my sign-in**:
 
 - runs only on `https` pages of `cardmarket.com` and its subdomains, checked
   in Kotlin before running it and again inside the script against
   `location`;
-- finds the username, password and code fields by their names, types and
-  autocomplete hints, sets their values the way typing does (input and change
+- finds the username, password and code fields by their names, types,
+  autocomplete hints, placeholders, `aria-label`s and `<label>`s, sets their values the way typing does (input and change
   events), and ticks the "remember me" box;
 - leaves alone a form with two password fields or a `new-password` field
   (changing the password, signing up), so the saved password never lands in
@@ -63,9 +66,26 @@ lock the account, and would hide a changed sign-in page. The fill script
   the page stays the same), and stops as soon as the page changes or the web
   view goes away (a late answer from the page is ignored).
 
+Code fields come in two kinds. A **sure** one (`autocomplete="one-time-code"`,
+or a name or label naming a one-time code: otp, 2fa, authenticator…) is
+filled by itself. A **likely** one (a page with no password field and a
+short text field: labelled "code", 6 to 8 characters long, numeric) isn't
+filled by itself, since a wrong guess would type the code into, say, a
+search box; the bar then shows **Enter code**. That button (and the menu's
+**Enter the code**) types the code into the field the person is in, else
+the sure field, else the likely one. The code isn't on screen otherwise:
+it is needed only on that step (the owner's request), and **Copy the code**
+stays in the menu for a field nothing recognises.
+
+The username is Cardmarket's username only: Cardmarket doesn't sign in with
+the e-mail, so a username with `@` is refused with a message. The e-mail is
+an optional field of its own, saved in the vault with the sign-in (the
+record gained `email`, absent in a 0.1.0 record, which still opens) and
+never filled into any page.
+
 ## The saved sign-in
 
-Username, password and authenticator key are one JSON record, encrypted with
+Username, password, authenticator key and the optional e-mail are one JSON record, encrypted with
 AES-256-GCM under an Android Keystore key (`mkm-pocket-vault`; StrongBox when
 the phone has it) and written to `noBackupFilesDir/vault.bin` (12-byte IV,
 then the ciphertext), replaced atomically. The key:
@@ -93,7 +113,35 @@ window is counted as a lock (`LockPolicy.closed`).
 
 Locking drops the decrypted sign-in from memory but keeps Cardmarket's
 cookies: staying signed in is the point of the app. **Forget my sign-in**
-deletes the key, the file and every cookie and web storage.
+deletes the key, the file and every cookie and web storage. It leaves the
+browser settings (below): they hold nothing about the account.
+
+## Card game and desktop site
+
+Cardmarket's first page (`/` or `/<language>`) asks which card game to
+show. The app asks once instead (the picker comes first while no game was
+ever chosen, so a 0.1.0 install sees it once after updating) and opens
+`/en/<Game>`; a link or redirect to that first page loads the game's page
+instead (`CardmarketPages.replacement`). The games offered
+(`CardGames.KNOWN`) are those whose address was checked on 2026-12-11
+against Cardmarket's own URLs in search results: Cardmarket refuses
+scripted visits and its `robots.txt` bars AI agents, so nothing was fetched
+from it. Games added in 2026 whose address couldn't be checked (Gundam,
+Sorcery, Grand Archive and others) are left out; **Another game
+(Cardmarket asks)** keeps Cardmarket's own first page, and the game picked
+there is remembered (`CardmarketPages.learnedGame`). Only `/en/` addresses
+could be checked; whether Cardmarket then keeps the account's own language
+is checked on a phone (TODO item 2).
+
+**Desktop site** sends the user agent Chrome sends for its own "Desktop
+site" (`DesktopAgent`: `X11; Linux x86_64`, with the web view's real Chrome
+major version), the matching client hints (`setUserAgentMetadata`, not
+mobile), and a wide viewport with zoom. It is applied to each new web view,
+also after its renderer died.
+
+Both settings are kept in shared preferences (`browser`), not the vault:
+they hold nothing secret, and a locked app still needs the game to know its
+home page.
 
 ## Network
 
@@ -115,7 +163,10 @@ deletes the key, the file and every cookie and web storage.
 - The copied code is marked sensitive (hidden from the clipboard preview on
   Android 13 and up) and cleared once it expires, if the clipboard still
   holds it.
-- The web view keeps its own user agent: a changed one is a known bot sign.
+- The web view keeps its own user agent on the phone site. The desktop site
+  (above) sends Chrome's own desktop one, built from the web view's real
+  version, so it reads as Chrome's **Desktop site**, not as a made-up
+  browser.
 
 ## Logging
 

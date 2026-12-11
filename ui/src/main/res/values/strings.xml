@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/10 16:53:58.951420
++ Revised: 	2026/12/11 12:23:37.915742
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -14,7 +14,10 @@
     <string name="setup_title_edit">Change your sign-in</string>
     <string name="setup_title_reenter">Enter your sign-in again</string>
     <string name="setup_body">mkm pocket keeps these on this phone only, locked with your fingerprint. When Cardmarket asks you to sign in, it fills them in and you tap Log in.</string>
-    <string name="setup_username">Username or e-mail</string>
+    <string name="setup_username">Cardmarket username</string>
+    <string name="setup_username_help">The name you sign in with on Cardmarket, not your e-mail.</string>
+    <string name="setup_email">E-mail (optional)</string>
+    <string name="setup_email_help">Kept with your sign-in for your own reference. Cardmarket signs in with the username, so this is never filled in.</string>
     <string name="setup_password">Password</string>
     <string name="setup_secret">Authenticator key</string>
     <string name="setup_secret_help">The key behind your authenticator app\'s codes: its export, or the key Cardmarket showed when you turned on two-step sign-in. An otpauth:// address works too. Leave it empty if your account doesn\'t use codes.</string>
@@ -26,7 +29,9 @@
     <string name="setup_save">Save and open Cardmarket</string>
     <string name="setup_cancel">Cancel</string>
     <string name="action_cancel">Cancel</string>
-    <string name="field_username_empty">Enter your username or e-mail.</string>
+    <string name="field_username_empty">Enter your Cardmarket username.</string>
+    <string name="field_username_is_email">Cardmarket signs in with your username, not your e-mail. Put the e-mail in its own field below.</string>
+    <string name="field_email_invalid">That isn\'t an e-mail address. Leave the field empty if you don\'t want to keep one.</string>
     <string name="field_password_empty">Enter your password.</string>
     <string name="field_secret_not_base32">That isn\'t an authenticator key: it uses only the letters A to Z and the digits 2 to 7.</string>
     <string name="field_secret_bad_address">That otpauth:// address isn\'t a time-based code, or has no key in it.</string>
@@ -54,17 +59,19 @@
     <string name="problem_cancelled">Unlocking was cancelled.</string>
     <string name="problem_app_failure">Something went wrong in mkm pocket. Try again; if it keeps happening, report it.</string>
 
-    <string name="bar_code">Code %1$s</string>
-    <string name="bar_code_seconds">%1$d s</string>
+    <string name="bar_enter_code">Enter code</string>
+    <string name="bar_desktop">Desktop site</string>
     <string name="bar_menu">Menu</string>
     <string name="menu_fill">Fill in my sign-in</string>
+    <string name="menu_enter_code">Enter the code</string>
     <string name="menu_copy_code">Copy the code</string>
     <string name="menu_reload">Reload the page</string>
     <string name="menu_edit">Change my sign-in</string>
     <string name="menu_lock">Lock now</string>
     <string name="menu_forget">Forget my sign-in</string>
-    <string name="menu_about">About mkm pocket</string>
+    <string name="menu_settings">Settings and About</string>
     <string name="code_copied">Code copied</string>
+    <string name="code_no_field">No code field found. Tap the field, then choose Enter the code again.</string>
     <string name="forget_title">Forget your sign-in?</string>
     <string name="forget_body">This deletes your username, password and authenticator key from this phone and signs you out of Cardmarket here. Your Cardmarket account isn\'t touched.</string>
     <string name="forget_confirm">Forget</string>
@@ -117,6 +124,20 @@
     <string name="updates_automatic">Check for updates automatically</string>
     <string name="updates_check_now">Check now</string>
     <string name="updates_stop_skipping">Stop skipping %1$s</string>
+
+    <string name="games_title">Which card game?</string>
+    <string name="games_body">Cardmarket opens on this game\'s pages, so it never asks. You can change it later in Settings.</string>
+    <string name="games_other">Another game (Cardmarket asks)</string>
+    <string name="games_other_help">For a game not in this list: Cardmarket shows its own list, and the game you pick there is remembered.</string>
+    <string name="games_chosen">%1$s, chosen</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_game">Card game</string>
+    <string name="settings_game_ask">Cardmarket asks</string>
+    <string name="settings_game_change">Change the card game</string>
+    <string name="settings_desktop">Show Cardmarket\'s desktop site</string>
+    <string name="settings_desktop_help">The full site as on a computer, instead of the phone version. Also in the bar above Cardmarket.</string>
+    <string name="settings_kept">Forget my sign-in leaves these settings as they are.</string>
 
     <string name="about_title">About mkm pocket</string>
     <string name="about_version">Version %1$s (build %2$d)</string>

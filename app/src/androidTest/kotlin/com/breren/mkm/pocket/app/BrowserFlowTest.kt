@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.331297
-+ Revised: 	2026/12/10 14:16:18.414010
++ Revised: 	2026/12/11 12:34:23.852661
 */
 
 /*
  * The app's flow on the real activity, by real taps on the screens: the
- * form typed in and saved opens Cardmarket with the code bar; an incomplete
- * form says what is missing; locking hides Cardmarket and unlocking returns
- * to the same page without reloading it, its cookies kept; forgetting asks
+ * form typed in and saved opens Cardmarket with the bar, the code hidden
+ * until a page asks for it; an e-mail typed as the username is refused and
+ * kept in its own field instead; an incomplete form says what is missing;
+ * locking hides Cardmarket and unlocking returns to the same page without
+ * reloading it, its cookies kept; forgetting asks
  * first, then empties the vault and the cookies; Back goes to the previous
  * page, then asks before closing.
  */
@@ -20,6 +22,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.breren.mkm.pocket.model.access.AccessState
@@ -54,7 +58,31 @@ class BrowserFlowTest {
 
         harness.waitFor("Cardmarket open") { harness.state is AccessState.Open }
         assertEquals(TEST_LOGIN, MemoryLoginVault.saved)
-        compose.onNodeWithTag(TestTags.CODE).assertIsDisplayed()
+        compose.onNodeWithTag(TestTags.BROWSER_BAR).assertIsDisplayed()
+        // The code shows only where Cardmarket asks for it (CodeStepTest).
+        compose.onNodeWithTag(TestTags.ENTER_CODE).assertDoesNotExist()
+    }
+
+    @Test
+    fun theEmailIsKeptButNeverTakenForTheUsername() {
+        harness.waitFor("the form") { harness.state is AccessState.Setup }
+        compose.onNodeWithTag(TestTags.USERNAME).performTextInput("buyer@example.org")
+        compose.onNodeWithTag(TestTags.PASSWORD_FIELD).performTextInput(TEST_LOGIN.password)
+        compose.onNodeWithTag(TestTags.SAVE).performClick()
+
+        compose
+            .onNodeWithText("Cardmarket signs in with your username, not your e-mail.", substring = true)
+            .assertIsDisplayed()
+        assertNull(MemoryLoginVault.saved)
+
+        compose.onNodeWithTag(TestTags.USERNAME).performTextClearance()
+        compose.onNodeWithTag(TestTags.USERNAME).performTextInput(TEST_LOGIN.username)
+        compose.onNodeWithTag(TestTags.EMAIL).performScrollTo().performTextInput("buyer@example.org")
+        compose.onNodeWithTag(TestTags.SAVE).performScrollTo().performClick()
+
+        harness.waitFor("Cardmarket open") { harness.state is AccessState.Open }
+        assertEquals("buyer@example.org", MemoryLoginVault.saved?.email)
+        assertEquals(TEST_LOGIN.username, MemoryLoginVault.saved?.username)
     }
 
     @Test
@@ -63,7 +91,7 @@ class BrowserFlowTest {
 
         compose.onNodeWithTag(TestTags.SAVE).performClick()
 
-        compose.onNodeWithText("Enter your username or e-mail.").assertIsDisplayed()
+        compose.onNodeWithText("Enter your Cardmarket username.").assertIsDisplayed()
         compose.onNodeWithText("Enter your password.").assertIsDisplayed()
         assertNull(MemoryLoginVault.saved)
     }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.236750
-+ Revised: 	2026/12/10 16:53:58.209639
++ Revised: 	2026/12/11 12:23:37.482379
 */
 
 // :platform — Android access behind :model's interfaces: the Keystore key and
@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.core)
     implementation(libs.fragment)
     implementation(libs.biometric)
+    implementation(libs.webkit)
 
     testImplementation(libs.junit4)
     testImplementation(libs.okhttp.mockwebserver)

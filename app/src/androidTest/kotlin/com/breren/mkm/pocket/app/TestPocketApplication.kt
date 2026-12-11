@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.217095
-+ Revised: 	2026/12/10 13:58:59.217095
++ Revised: 	2026/12/11 12:23:37.009070
 */
 
 /*
@@ -9,7 +9,7 @@
  * parts that need a person, the internet or the release key swapped out.
  * The vault keeps the login in memory and opens it without a prompt (the
  * emulator has no finger to scan; the real Keystore vault is checked on its
- * own in SecurityTest), the home page is an address that never resolves (so
+ * own in SecurityTest), the site is an address that never resolves (so
  * no test reaches Cardmarket; fake Cardmarket pages are loaded locally,
  * FakeCardmarket.kt), and the updater asks the fake forges on this phone
  * (FakeForges.kt), trusts a test release key and installs into a recorder
@@ -45,7 +45,7 @@ class TestPocketApplication : PocketApplication() {
     override fun config(): ContainerConfig =
         ContainerConfig(
             vault = { _, _, _ -> MemoryLoginVault },
-            home = TEST_HOME,
+            site = TEST_HOME,
             releaseTarget = ReleaseTarget.ANDROID_UNIVERSAL,
             releaseKeys = listOf(TestRelease.key),
             forges = FakeForges.FORGES,

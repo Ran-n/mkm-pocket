@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.239139
-+ Revised: 	2026/12/10 17:21:45.898457
++ Revised: 	2026/12/11 12:34:23.821677
 */
 
 /*
  * What the instrumented flows share: the app launched on its real activity,
  * the model's state, a saved login, fake Cardmarket pages in the web view,
- * running page scripts, waiting for a condition, and running on the main
- * thread. Each test runs in a fresh process (Test Orchestrator,
- * clearPackageData); the in-memory vault is emptied before each.
+ * the card game chosen (unless a flow is about the picker), running page
+ * scripts, waiting for a condition, and running on the main thread. Each
+ * test runs in a fresh process (Test Orchestrator, clearPackageData); the
+ * in-memory vault is emptied before each.
  */
 package com.breren.mkm.pocket.app
 
@@ -18,9 +19,16 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.breren.mkm.pocket.model.access.AccessState
+import com.breren.mkm.pocket.model.browse.BrowserSettings
+import com.breren.mkm.pocket.model.browse.CardGame
+import com.breren.mkm.pocket.model.browse.CardGames
+import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
 import org.junit.rules.ExternalResource
 import java.util.concurrent.atomic.AtomicReference
+
+/** The game every flow opens on, unless it is about choosing one. */
+val TEST_GAME: CardGame = CardGames.bySlug("OnePiece")!!
 
 /** The sign-in every flow uses: the RFC 6238 test key, so codes can be checked. */
 val TEST_LOGIN = CardmarketLogin("card-buyer", "correct horse battery staple", "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ")
@@ -30,6 +38,7 @@ val TEST_LOGIN = CardmarketLogin("card-buyer", "correct horse battery staple", "
  * app's frames until the test syncs).
  */
 class AppHarness(
+    private val firstGame: GameChoice = GameChoice.Game(TEST_GAME),
     private val settle: () -> Unit = {},
 ) : ExternalResource() {
     lateinit var scenario: ActivityScenario<MainActivity>
@@ -40,6 +49,8 @@ class AppHarness(
 
     override fun before() {
         MemoryLoginVault.reset()
+        // The settings start empty (clearPackageData); a flow that isn't about the picker starts past it.
+        onMain { container.browserSettings.choose(firstGame) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -111,6 +122,32 @@ class AppHarness(
 
     /** The value of the field with [id], as JSON text. */
     fun field(id: String): String = runScript("document.getElementById('$id').value")
+
+    /** Waits until the field with [id] holds a value [matches] accepts (JSON text, polled from the test thread). */
+    fun waitForField(
+        id: String,
+        matches: (String) -> Boolean,
+    ) {
+        val end = SystemClock.uptimeMillis() + TIMEOUT
+        var last = ""
+        while (SystemClock.uptimeMillis() < end) {
+            settle()
+            last = field(id)
+            if (matches(last)) return
+            SystemClock.sleep(POLL)
+        }
+        throw AssertionError("field $id is $last")
+    }
+
+    /** The browser settings now. */
+    fun settings(): BrowserSettings = container.browserSettings.settings.value
+
+    /** The activity's bridge to the web view. */
+    fun bridge(): BrowserBridge {
+        var bridge: BrowserBridge? = null
+        scenario.onActivity { bridge = it.bridge }
+        return bridge!!
+    }
 
     /** The Back button. */
     fun pressBack() {

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/10 16:53:57.145297
++ Revised: 	2026/12/11 12:23:36.715160
 -->
 
 <div align="center">
@@ -58,11 +58,12 @@ at the same time. mkm pocket removes that step.
 
 ## A day with mkm pocket
 
-1. You open the app and touch the fingerprint sensor. Cardmarket is there, signed in, on the page you left.
+1. You open the app and touch the fingerprint sensor. Cardmarket is there, signed in, on the page you left, in your card game.
 2. You buy a few cards. Payment pages open inside the app and come back to Cardmarket when they're done.
 3. Five minutes after you leave, the app locks. Opening it asks for your fingerprint again; Cardmarket stays signed in.
 4. A month later Cardmarket has signed you out. Its sign-in form is already filled in: you tap **Log in**, the code page has the code in it, you tap **Confirm**.
-5. The code didn't land in a field? The bar at the top shows it: tap it to copy.
+5. The code didn't land in a field? On that page the bar shows **Enter code**: tap the field, then the button.
+6. Want the full site? **Desktop site** in the bar shows Cardmarket as on a computer, and stays on.
 
 ---
 
@@ -111,7 +112,7 @@ The APK itself is signed for Android with the certificate whose SHA-256 is
 
 1. Install the APK on your phone (Android 9 or newer, with a screen lock set).
 2. Get your **authenticator key**: the secret your authenticator app makes Cardmarket's codes from (see [Where do I find my authenticator key?](#where-do-i-find-my-authenticator-key)).
-3. Open mkm pocket and type your Cardmarket username, password and the key. The app shows the code the key makes right now: check it matches your authenticator app.
+3. Open mkm pocket, pick your card game, and type your Cardmarket username (not the e-mail), password and the key. The app shows the code the key makes right now: check it matches your authenticator app.
 4. Press **Save and open Cardmarket** and confirm with your fingerprint.
 
 The [user guide](docs/user-guide.md) covers every screen and what each
@@ -121,7 +122,7 @@ message means.
 
 ## Privacy and your data
 
-- **No account, no telemetry.** The app talks to Cardmarket (the pages you open) and, to look for updates, to GitHub and GitLab (the request carries only the app's name and version; **About › Check for updates automatically** turns it off).
+- **No account, no telemetry.** The app talks to Cardmarket (the pages you open) and, to look for updates, to GitHub and GitLab (the request carries only the app's name and version; **Settings › Check for updates automatically** turns it off).
 - **What is saved:** your username, password and authenticator key, in one file sealed with AES-256 by a key in Android's keystore (StrongBox or the trusted execution environment when the phone has them) that works only right after your fingerprint, face or screen lock. Cardmarket's own cookies are kept by the phone's web view, as a browser keeps them.
 - **Nothing leaves the phone.** No backups include the app's data; the sign-in form is hidden from screenshots and the recent-apps preview, and on Android 13 and up the whole app is kept out of that preview.
 - **Only Cardmarket gets your sign-in.** The form is filled only on `cardmarket.com` pages over HTTPS, and only in a form that sends to Cardmarket; a lookalike site, a change-password form or a form posting elsewhere gets nothing.
@@ -179,7 +180,7 @@ No, Android only.
 
 <details><summary><b>How do I update it?</b></summary>
 
-The app offers new versions itself (**Menu › About › Check now** looks right
+The app offers new versions itself (**Menu › Settings and About › Check now** looks right
 away). Builds made from source never update themselves.
 
 </details>

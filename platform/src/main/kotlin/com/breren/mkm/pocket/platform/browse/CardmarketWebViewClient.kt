@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.420606
-+ Revised: 	2026/12/10 16:53:58.270722
++ Revised: 	2026/12/11 12:34:23.766418
 */
 
 /*
@@ -10,8 +10,10 @@
  * `intent:`/plain http open nowhere. A certificate error is never skipped.
  * Main-frame load failures become the model's problems (no network, site
  * down, certificate). Each finished Cardmarket page gets the saved login
- * filled in (LoginFiller). Events go to the app through BrowserEvents
- * (dispatched to AccessController by app/BrowserBridge.kt).
+ * filled in (LoginFiller), and so does a page that changes its address
+ * without a load. Cardmarket's own first page, which asks for a game, is
+ * replaced by the chosen game's (BrowserEvents.pageInstead). Events go to
+ * the app through BrowserEvents (dispatched to AccessController by app/BrowserBridge.kt).
  */
 package com.breren.mkm.pocket.platform.browse
 
@@ -35,6 +37,12 @@ import com.breren.mkm.pocket.platform.network.NetworkStatus
 interface BrowserEvents {
     /** A page finished loading. */
     fun pageShown(url: String)
+
+    /** The page to open instead of [url] (Cardmarket's game chooser, when a game is chosen), or null. */
+    fun pageInstead(url: String): String?
+
+    /** Whether the page shown asks for an authenticator code. */
+    fun codeField(field: CodeField)
 
     /** How far the page has loaded, 0 to 100 (100: done). */
     fun pageProgress(percent: Int)
@@ -63,7 +71,9 @@ class CardmarketWebViewClient(
         if (!request.isForMainFrame) return false
         val url = request.url.toString()
         return when (LinkPolicy.target(url)) {
-            LinkTarget.INSIDE -> false
+            LinkTarget.INSIDE ->
+                events.pageInstead(url)?.let { instead -> true.also { view.loadUrl(instead) } }
+                    ?: false
             LinkTarget.OUTSIDE -> true.also { events.openOutside(url) }
             LinkTarget.BLOCKED -> true.also { log.warn("link_blocked", "scheme" to request.url.scheme) }
         }
@@ -91,6 +101,15 @@ class CardmarketWebViewClient(
         CookieManager.getInstance().flush()
         events.pageShown(url)
         filler.fill(view, url)
+    }
+
+    // A page that swaps its content and address without loading (a sign-in step drawn by script) is filled too.
+    override fun doUpdateVisitedHistory(
+        view: WebView,
+        url: String,
+        isReload: Boolean, // flag-ok: WebViewClient's own signature
+    ) {
+        if (view.progress == DONE && LinkPolicy.target(url) == LinkTarget.INSIDE) filler.fill(view, url)
     }
 
     override fun onReceivedSslError(
@@ -137,6 +156,7 @@ class CardmarketWebViewClient(
 
     private companion object {
         const val SERVER_ERROR = 500
+        const val DONE = 100
         const val MAX_SCHEME = 16
     }
 }

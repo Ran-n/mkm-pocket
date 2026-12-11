@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.903270
-+ Revised: 	2026/12/10 16:53:57.407731
++ Revised: 	2026/12/11 12:34:23.690359
 */
 
 /*
@@ -10,8 +10,9 @@
  * screenshots everywhere), and out of screenshots and the preview on every
  * version while the login form shows the secrets. Hands itself to
  * the vault's unlock prompt and the installer, asks for files to upload, and
- * draws :ui's PocketScreen from the model's views. Back goes to the previous
- * page, then asks before closing. The page shown last is saved, so after
+ * draws :ui's PocketScreen from the model's views. Back leaves the license
+ * and the picker for Settings, Settings for Cardmarket, goes to the previous
+ * page, then asks before closing (at once on the first game picker). The page shown last is saved, so after
  * process death the app returns to it once unlocked.
  */
 package com.breren.mkm.pocket.app
@@ -31,10 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.breren.mkm.pocket.model.access.AccessState
+import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.platform.browse.BrowserHost
 import com.breren.mkm.pocket.platform.browse.FileCount
 import com.breren.mkm.pocket.platform.browse.FileRequest
+import com.breren.mkm.pocket.ui.settings.SettingsView
 import com.breren.mkm.pocket.ui.shared.PocketTheme
+import com.breren.mkm.pocket.ui.workspace.BarView
 import com.breren.mkm.pocket.ui.workspace.Overlay
 import com.breren.mkm.pocket.ui.workspace.PocketScreen
 import com.breren.mkm.pocket.ui.workspace.PocketScreenState
@@ -50,7 +54,7 @@ class MainActivity : FragmentActivity() {
     internal val overlay = mutableStateOf(Overlay.NONE)
     internal val question = mutableStateOf(Question.NONE)
     internal lateinit var webViews: WebViewHolder
-    private lateinit var bridge: BrowserBridge
+    internal lateinit var bridge: BrowserBridge
     private var pendingFiles: ((Array<Uri>?) -> Unit)? = null
     private val licenseText: String by lazy(::readLicense)
 
@@ -73,7 +77,7 @@ class MainActivity : FragmentActivity() {
             container.access.start(savedInstanceState?.getString(SAVED_PAGE))
         }
         val actions = AppActions(this, container)
-        bridge = BrowserBridge(this, container.access, container.log.child("browser")) { webViews.renew() }
+        bridge = BrowserBridge(this, container) { webViews.renew() }
         val host = BrowserHost(bridge, ::chooseFiles, container::fillValues, container.network)
         webViews = WebViewHolder(this, container.browsers, host)
         setContent { PocketTheme { Screen(actions) } }
@@ -110,17 +114,20 @@ class MainActivity : FragmentActivity() {
     private fun Screen(actions: AppActions) {
         val access by container.access.view.collectAsStateWithLifecycle()
         val update by container.update.view.collectAsStateWithLifecycle()
+        val settings by container.browserSettings.settings.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { container.updateSchedule.start() }
         // The login form shows the password and key on request: no screenshot or screen recording sees it.
         val showsSecrets = access is AccessState.Setup
         LaunchedEffect(showsSecrets) {
             if (showsSecrets) window.addFlags(SECURE) else window.clearFlags(SECURE)
         }
-        val secret = container.access.login?.totp
         val shell = ShellView(overlay.value, licenseText, question.value)
-        val state = PocketScreenState(access, secret, update, container.about, shell)
+        val bar = BarView(container.access.login?.totp != null, bridge.codeAsked, settings.view)
+        val state = PocketScreenState(access, update, shell, SettingsView(settings, container.about, update), bar)
         PocketScreen(state, actions) { modifier ->
-            (access as? AccessState.Open)?.let { BrowserView(modifier, it, webViews) { bridge.progress } }
+            (access as? AccessState.Open)?.let {
+                BrowserView(modifier, PageView(it, settings.view), webViews) { bridge.progress }
+            }
         }
     }
 
@@ -151,14 +158,14 @@ class MainActivity : FragmentActivity() {
             ""
         }
 
-    /** Back: closes About, leaves the form when editing, goes to the previous page, then asks before closing. */
+    /** Back: leaves Settings' pages, leaves the form when editing, goes to the previous page, then asks to close. */
     private inner class BackPress : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             val webView = webViews.current?.view
             val access = container.access.view.value
             when {
-                overlay.value == Overlay.LICENSE -> overlay.value = Overlay.ABOUT
-                overlay.value == Overlay.ABOUT -> overlay.value = Overlay.NONE
+                container.browserSettings.settings.value.game == GameChoice.Unset -> question.value = Question.CLOSE
+                overlay.value != Overlay.NONE -> overlay.value = overlay.value.back()
                 access is AccessState.Setup && container.access.login != null -> container.access.cancelEdit()
                 access is AccessState.Open && webView != null && webView.canGoBack() -> webView.goBack()
                 else -> question.value = Question.CLOSE

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.328577
-+ Revised: 	2026/12/10 16:53:57.995265
++ Revised: 	2026/12/11 12:23:37.412072
 */
 
 /*
@@ -154,5 +154,31 @@ class AccessLockTest {
 
         controller.reload()
         assertNull((harness.state() as AccessState.Open).problem)
+    }
+
+    @Test
+    fun `a new card game opens its home and forgets the page shown before`() {
+        harness.open(Samples.login)
+        controller.pageShown("https://www.cardmarket.com/en/Magic/Orders")
+        val before = harness.state() as AccessState.Open
+
+        controller.goHome()
+
+        val after = harness.state() as AccessState.Open
+        assertEquals(CardmarketSite.HOME, after.url)
+        assertTrue(after.visit > before.visit)
+        assertNull(controller.lastPageUrl)
+    }
+
+    @Test
+    fun `a new card game while locked only forgets the page`() {
+        harness.open(Samples.login)
+        controller.pageShown("https://www.cardmarket.com/en/Magic/Orders")
+        controller.lock()
+
+        controller.goHome()
+
+        assertTrue(harness.state() is AccessState.Locked)
+        assertNull(controller.lastPageUrl)
     }
 }

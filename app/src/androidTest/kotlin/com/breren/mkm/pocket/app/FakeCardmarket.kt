@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.428071
-+ Revised: 	2026/12/10 16:53:57.250027
++ Revised: 	2026/12/11 12:23:36.859492
 */
 
 /*
@@ -98,4 +98,44 @@ object FakeCardmarket {
         $SUBMIT_GUARD
         </body></html>
         """.trimIndent()
+
+    /** A code field known only by its label (no autocomplete, a name that says nothing): filled by itself. */
+    val CODE_LABELLED =
+        """
+        <html><body>
+        <form id="otp" method="post">
+          <label for="code">Authenticator app code</label>
+          <input type="text" name="c1" id="code">
+          <button type="submit">Confirm</button>
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** A code step nothing marks as one for sure (a six-character "token"): only Enter code types into it. */
+    val CODE_LIKELY =
+        """
+        <html><body>
+        <form id="otp" method="post">
+          <input type="text" name="token" id="code" maxlength="6">
+          <button type="submit">Confirm</button>
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** Two such fields: Enter code types into the one the person is in. */
+    val TWO_CODE_FIELDS =
+        """
+        <html><body>
+        <form id="otp" method="post">
+          <input type="text" name="token" id="first" maxlength="6">
+          <input type="text" name="token2" id="second" maxlength="6">
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** A page with no field to type a code into. */
+    val NO_FIELDS = "<html><body><p>Nothing to fill.</p>$SUBMIT_GUARD</body></html>"
 }

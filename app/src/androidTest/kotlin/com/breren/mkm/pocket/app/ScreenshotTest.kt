@@ -1,11 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/10 13:58:59.060183
++ Revised: 	2026/12/11 12:34:23.881949
 */
 
 /*
- * Rendered screens, light and dark, English and Spanish, compared with the
+ * Rendered screens (the login form, the lock, the bar over Cardmarket, the
+ * game picker, Settings with About), light and dark, English and Spanish, compared with the
  * reviewed baselines in androidTest/assets/screenshots (made on the
  * 1080x2400, 420 dpi API 34 emulator; docs/development.md, "Screenshots").
  * The login form can't be captured in the real activity (FLAG_SECURE blanks
@@ -33,6 +34,10 @@ import com.breren.mkm.pocket.model.about.AboutInfo
 import com.breren.mkm.pocket.model.access.AccessState
 import com.breren.mkm.pocket.model.access.Problem
 import com.breren.mkm.pocket.model.access.SetupKind
+import com.breren.mkm.pocket.model.browse.BrowserSettings
+import com.breren.mkm.pocket.model.browse.CardGames
+import com.breren.mkm.pocket.model.browse.GameChoice
+import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.model.update.BuildKind
 import com.breren.mkm.pocket.model.update.ReleaseTarget
 import com.breren.mkm.pocket.model.update.UpdateSettings
@@ -41,10 +46,13 @@ import com.breren.mkm.pocket.model.update.UpdateView
 import com.breren.mkm.pocket.model.update.Version
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
 import com.breren.mkm.pocket.model.vault.FieldProblem
-import com.breren.mkm.pocket.ui.about.AboutScreen
 import com.breren.mkm.pocket.ui.lock.LockedScreen
+import com.breren.mkm.pocket.ui.settings.GamePickerScreen
+import com.breren.mkm.pocket.ui.settings.SettingsScreen
+import com.breren.mkm.pocket.ui.settings.SettingsView
 import com.breren.mkm.pocket.ui.setup.SetupScreen
 import com.breren.mkm.pocket.ui.shared.TestTags
+import com.breren.mkm.pocket.ui.workspace.BarView
 import com.breren.mkm.pocket.ui.workspace.BrowserBar
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -63,9 +71,14 @@ class ScreenshotTest {
     @Test
     fun setupProblems() =
         everyLook("setup-problems") {
-            val draft = CardmarketLogin("", "", "nope 1")
+            val draft = CardmarketLogin("buyer@example.org", "", "nope 1", "not an address")
             val problems =
-                listOf(FieldProblem.USERNAME_EMPTY, FieldProblem.PASSWORD_EMPTY, FieldProblem.SECRET_NOT_BASE32)
+                listOf(
+                    FieldProblem.USERNAME_IS_EMAIL,
+                    FieldProblem.PASSWORD_EMPTY,
+                    FieldProblem.SECRET_NOT_BASE32,
+                    FieldProblem.EMAIL_INVALID,
+                )
             SetupScreen(AccessState.Setup(SetupKind.FIRST, draft, problems), NoActions)
         }
 
@@ -82,32 +95,63 @@ class ScreenshotTest {
     @Test
     fun lockedCancelled() = everyLook("locked-cancelled") { LockedScreen(Problem.CANCELLED, NoActions) }
 
-    /** The bar over Cardmarket, without a key (with one, its code changes every 30 seconds and can't be a baseline). */
+    /** The bar over Cardmarket on an ordinary page: the Desktop site switch off, and the menu. */
     @Test
-    fun browserBar() = everyLook("browser-bar") { Column { BrowserBar(null, NoActions) } }
+    fun browserBar() =
+        everyLook("browser-bar", node = TestTags.BROWSER_BAR) {
+            Column { BrowserBar(BarView(true, false, SiteView.MOBILE), NoActions) }
+        }
 
-    /** About from its top: the title, the build, the links up to Releases on GitHub. */
+    /** The bar on Cardmarket's code step, the desktop site on: Enter code shows. */
     @Test
-    fun about() = everyLook("about") { AboutLook() }
+    fun browserBarCode() =
+        everyLook("browser-bar-code", node = TestTags.BROWSER_BAR) {
+            Column { BrowserBar(BarView(true, true, SiteView.DESKTOP), NoActions) }
+        }
 
-    /** About scrolled to its end, so the last links (GitLab, Codeberg, Changelog, Issues) are in a baseline too. */
+    /** The game picker on first start (no Back), from its top. */
     @Test
-    fun aboutBottom() = everyLook("about-bottom", beforeCapture = { swipeToEnd() }) { AboutLook() }
+    fun games() = everyLook("games") { GamePickerScreen(GameChoice.Unset, NoActions, onBack = null) }
+
+    /** The picker from Settings, scrolled to its end: the chosen game marked, Another game and its help. */
+    @Test
+    fun gamesChosen() =
+        everyLook("games-chosen", beforeCapture = { swipeToEnd(TestTags.GAMES) }) {
+            GamePickerScreen(GameChoice.Game(CardGames.KNOWN.last()), NoActions) {}
+        }
+
+    /** Settings from its top: the card game, the desktop site, then About's title and build. */
+    @Test
+    fun settings() = everyLook("settings") { SettingsLook() }
+
+    /** Settings scrolled to its end, so About's last links and Updates are in a baseline too. */
+    @Test
+    fun settingsBottom() =
+        everyLook("settings-bottom", beforeCapture = {
+            swipeToEnd(TestTags.SETTINGS)
+        }) { SettingsLook() }
 
     @Composable
-    private fun AboutLook() {
+    private fun SettingsLook() {
         val build = BuildKind.Release(ReleaseTarget.ANDROID_UNIVERSAL)
         val update = UpdateView(build, Version.parse(VERSION)!!, UpdateStatus.NotChecked, UpdateSettings())
-        AboutScreen(AboutInfo(VERSION, BUILD, build), update, NoActions, NoActions)
+        val settings = BrowserSettings(GameChoice.Game(CardGames.bySlug("OnePiece")!!), SiteView.MOBILE)
+        SettingsScreen(
+            SettingsView(settings, AboutInfo(VERSION, BUILD, build), update),
+            NoActions,
+            NoActions,
+            NoActions,
+        )
     }
 
     /**
      * Draws [screen] in each language and scheme, one after another, and compares each with its baseline.
-     * [beforeCapture] runs in each look first (for example a scroll).
+     * [beforeCapture] runs in each look first (for example a scroll); [node] captures only the node with that tag.
      */
     private fun everyLook(
         name: String,
         beforeCapture: () -> Unit = {},
+        node: String? = null,
         screen: @Composable () -> Unit,
     ) {
         var look by mutableStateOf(LOOKS.first())
@@ -118,15 +162,16 @@ class ScreenshotTest {
                 compose.waitForIdle()
                 beforeCapture()
                 val file = "$name-${next.language}-${if (next.dark) "dark" else "light"}.png"
-                checkBaseline(file, compose.onRoot().captureToImage().asAndroidBitmap())
+                val shot = node?.let(compose::onNodeWithTag) ?: compose.onRoot()
+                checkBaseline(file, shot.captureToImage().asAndroidBitmap())
             }
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     /** Swipes the scroll container up until it stops; each swipe is clamped at the end, so extras are harmless. */
-    private fun swipeToEnd() {
+    private fun swipeToEnd(tag: String) {
         repeat(SWIPES_TO_END) {
-            compose.onNodeWithTag(TestTags.ABOUT).performTouchInput { swipeUp() }
+            compose.onNodeWithTag(tag).performTouchInput { swipeUp() }
             compose.waitForIdle()
         }
     }
@@ -134,6 +179,6 @@ class ScreenshotTest {
     private companion object {
         const val VERSION = "1.0.0"
         const val BUILD = 10_000L
-        const val SWIPES_TO_END = 6
+        const val SWIPES_TO_END = 8
     }
 }

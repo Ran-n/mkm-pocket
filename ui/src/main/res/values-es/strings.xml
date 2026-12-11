@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/10 16:53:58.918890
++ Revised: 	2026/12/11 12:34:23.929690
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -14,7 +14,10 @@
     <string name="setup_title_edit">Cambiar tu inicio de sesión</string>
     <string name="setup_title_reenter">Vuelve a escribir tu inicio de sesión</string>
     <string name="setup_body">mkm pocket los guarda solo en este móvil, protegidos con tu huella. Cuando Cardmarket te pida iniciar sesión, los rellena y tú pulsas Iniciar sesión.</string>
-    <string name="setup_username">Usuario o correo</string>
+    <string name="setup_username">Usuario de Cardmarket</string>
+    <string name="setup_username_help">El nombre con el que entras en Cardmarket, no tu correo.</string>
+    <string name="setup_email">Correo (opcional)</string>
+    <string name="setup_email_help">Se guarda con tus datos de acceso solo como referencia. Cardmarket entra con el usuario, así que nunca se rellena.</string>
     <string name="setup_password">Contraseña</string>
     <string name="setup_secret">Clave del autenticador</string>
     <string name="setup_secret_help">La clave de la que salen los códigos de tu app de autenticación: su exportación, o la clave que mostró Cardmarket al activar la verificación en dos pasos. También vale una dirección otpauth://. Déjala vacía si tu cuenta no usa códigos.</string>
@@ -26,7 +29,9 @@
     <string name="setup_save">Guardar y abrir Cardmarket</string>
     <string name="setup_cancel">Cancelar</string>
     <string name="action_cancel">Cancelar</string>
-    <string name="field_username_empty">Escribe tu usuario o correo.</string>
+    <string name="field_username_empty">Escribe tu usuario de Cardmarket.</string>
+    <string name="field_username_is_email">Cardmarket entra con tu usuario, no con tu correo. Pon el correo en su propio campo, más abajo.</string>
+    <string name="field_email_invalid">Eso no es una dirección de correo. Deja el campo vacío si no quieres guardar ninguna.</string>
     <string name="field_password_empty">Escribe tu contraseña.</string>
     <string name="field_secret_not_base32">Eso no es una clave de autenticador: solo usa las letras de la A a la Z y los dígitos del 2 al 7.</string>
     <string name="field_secret_bad_address">Esa dirección otpauth:// no es de códigos por tiempo o no lleva clave.</string>
@@ -54,17 +59,19 @@
     <string name="problem_cancelled">Se ha cancelado el desbloqueo.</string>
     <string name="problem_app_failure">Algo ha fallado en mkm pocket. Vuelve a intentarlo; si sigue pasando, avísanos.</string>
 
-    <string name="bar_code">Código %1$s</string>
-    <string name="bar_code_seconds">%1$d s</string>
+    <string name="bar_enter_code">Poner el código</string>
+    <string name="bar_desktop">Versión PC</string>
     <string name="bar_menu">Menú</string>
     <string name="menu_fill">Rellenar mi inicio de sesión</string>
+    <string name="menu_enter_code">Poner el código</string>
     <string name="menu_copy_code">Copiar el código</string>
     <string name="menu_reload">Recargar la página</string>
     <string name="menu_edit">Cambiar mi inicio de sesión</string>
     <string name="menu_lock">Bloquear ahora</string>
     <string name="menu_forget">Olvidar mi inicio de sesión</string>
-    <string name="menu_about">Acerca de mkm pocket</string>
+    <string name="menu_settings">Ajustes y Acerca de</string>
     <string name="code_copied">Código copiado</string>
+    <string name="code_no_field">No se encontró el campo del código. Toca el campo y vuelve a elegir Poner el código.</string>
     <string name="forget_title">¿Olvidar tu inicio de sesión?</string>
     <string name="forget_body">Se borran de este móvil tu usuario, tu contraseña y la clave del autenticador, y se cierra tu sesión de Cardmarket aquí. Tu cuenta de Cardmarket no cambia.</string>
     <string name="forget_confirm">Olvidar</string>
@@ -117,6 +124,20 @@
     <string name="updates_automatic">Buscar actualizaciones automáticamente</string>
     <string name="updates_check_now">Comprobar ahora</string>
     <string name="updates_stop_skipping">Dejar de saltar %1$s</string>
+
+    <string name="games_title">¿Qué juego de cartas?</string>
+    <string name="games_body">Cardmarket se abre en las páginas de este juego, así que nunca lo pregunta. Puedes cambiarlo luego en Ajustes.</string>
+    <string name="games_other">Otro juego (lo pregunta Cardmarket)</string>
+    <string name="games_other_help">Para un juego que no está en la lista: Cardmarket muestra su propia lista y se recuerda el juego que elijas allí.</string>
+    <string name="games_chosen">%1$s, elegido</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_game">Juego de cartas</string>
+    <string name="settings_game_ask">Lo pregunta Cardmarket</string>
+    <string name="settings_game_change">Cambiar el juego de cartas</string>
+    <string name="settings_desktop">Mostrar la versión de ordenador de Cardmarket</string>
+    <string name="settings_desktop_help">La web completa, como en un ordenador, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
+    <string name="settings_kept">Olvidar mis datos de acceso deja estos ajustes como están.</string>
 
     <string name="about_title">Acerca de mkm pocket</string>
     <string name="about_version">Versión %1$s (compilación %2$d)</string>

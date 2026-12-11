@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.419874
-+ Revised: 	2026/12/10 14:16:18.496982
++ Revised: 	2026/12/11 12:23:37.728036
 */
 
 /*
@@ -13,6 +13,7 @@ package com.breren.mkm.pocket.ui.shared
 object TestTags {
     const val SETUP = "setup"
     const val USERNAME = "username"
+    const val EMAIL = "email"
     const val PASSWORD_FIELD = "password_field"
     const val SECRET = "secret"
     const val SECRET_CHECK = "secret_check"
@@ -25,11 +26,21 @@ object TestTags {
     const val REMEDY = "remedy"
     const val BROWSER = "browser"
     const val BROWSER_BAR = "browser_bar"
-    const val CODE = "code"
+    const val ENTER_CODE = "enter_code"
+    const val DESKTOP = "desktop"
     const val MENU = "menu"
     const val FORGET_DIALOG = "forget_dialog"
     const val UPDATE_BANNER = "update_banner"
     const val ABOUT = "about"
+    const val SETTINGS = "settings"
+    const val SETTINGS_GAME = "settings_game"
+    const val SETTINGS_DESKTOP = "settings_desktop"
+    const val GAMES = "games"
+    const val GAME_OTHER = "game_other"
+
+    /** The picker's button for the game at [slug]. */
+    fun game(slug: String): String = "game_$slug"
+
     const val LICENSE = "license"
     const val CLOSE_DIALOG = "close_dialog"
 }

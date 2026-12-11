@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.451632
-+ Revised: 	2026/12/10 13:59:13.891868
++ Revised: 	2026/12/11 12:23:37.758670
 */
 
 /*
@@ -26,6 +26,8 @@ import com.breren.mkm.pocket.ui.R
 fun fieldText(problem: FieldProblem): Int =
     when (problem) {
         FieldProblem.USERNAME_EMPTY -> R.string.field_username_empty
+        FieldProblem.USERNAME_IS_EMAIL -> R.string.field_username_is_email
+        FieldProblem.EMAIL_INVALID -> R.string.field_email_invalid
         FieldProblem.PASSWORD_EMPTY -> R.string.field_password_empty
         FieldProblem.SECRET_NOT_BASE32 -> R.string.field_secret_not_base32
         FieldProblem.SECRET_BAD_ADDRESS -> R.string.field_secret_bad_address

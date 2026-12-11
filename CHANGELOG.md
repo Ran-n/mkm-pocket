@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/10 16:53:57.083315
++ Revised: 	2026/12/11 12:23:36.683344
 -->
 
 # Changelog
@@ -11,6 +11,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Added
+- A card game picker on first start (and once after updating from 0.1.0): Cardmarket opens on that game's pages and never asks for it; "Another game" lets Cardmarket ask and remembers the game picked there
+- Settings (Menu › Settings and About): the card game, the desktop site, then About
+- A Desktop site switch in the bar shows Cardmarket's full site as on a computer, with zoom; the choice is kept
+- An optional e-mail field, kept with the sign-in for reference and never filled in
+- Enter code, in the bar on Cardmarket's code step and in the menu: types the current code into the field you are in, or the page's code field
+
+### Changed
+- The authenticator code is no longer shown all the time: the bar offers Enter code only while the page asks for a code
+- The sign-in form asks for the Cardmarket username, not "username or e-mail", and refuses an e-mail there, since Cardmarket signs in with the username only
+- The sign-in fill also finds code fields by their placeholder, `aria-label` or `<label>`, runs again when a page changes its address without loading, and checks again shortly after a page loads
+- About moved into Settings
 
 ## [0.1.0] - 2026-12-10
 

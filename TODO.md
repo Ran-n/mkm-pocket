@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/10 17:51:01.462011
++ Revised: 	2026/12/11 12:23:36.752481
 -->
 
 # TODO
@@ -21,7 +21,7 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **3** |
+| **4** | **4** |
 
 Next item number: 5
 
@@ -160,6 +160,13 @@ taps **Log in** and stays signed in across restarts.
   signed in.
 - Adding a new fingerprint in Android settings makes the next unlock say the
   login must be entered again.
+- On the code step the code is typed in by itself; if not, the bar shows
+  **Enter code** and one tap (after tapping the field, if needed) puts it in.
+- The chosen game's page (`/en/<Game>`) opens without Cardmarket asking for
+  a game, and Cardmarket keeps the account's own language there (if it
+  switches to English, the address needs the account's language: note it).
+- **Desktop site** shows Cardmarket's full site, and Cloudflare lets it
+  through as it does the phone site.
 
 ### Implementation
 1. Install the debug APK on the phone, set up the login (username, password,
@@ -171,11 +178,18 @@ taps **Log in** and stays signed in across restarts.
    `chrome://inspect`) into `app/src/androidTest/assets/` as a fake page and
    fix `platform/.../browse/LoginFiller.kt` against it, with a `FillTest` case.
 4. Add a fingerprint, open the app, check the re-enter screen, remove it.
+5. Sign out on Cardmarket and sign in again to reach the code step: check the
+   code is typed in by itself, else that **Enter code** shows and works; if
+   neither, save the code page's HTML as in step 3 and fix `FillScripts.kt`.
+6. Pick a game, check the page and its language; turn **Desktop site** on
+   and off.
 
 ### Done when
 - [ ] The real form is filled in one tap and the owner signs in.
 - [ ] The session survives an app restart.
 - [ ] A new fingerprint asks for the login again.
+- [ ] The code step gets the code by itself or with one tap of **Enter code**.
+- [ ] The chosen game opens in the account's language, and the desktop site loads.
 
 ## 3. Update a phone from 0.1.0 to the next release
 
@@ -193,10 +207,13 @@ checks its signature and checksum, and installs it itself.
    release page.
 2. Publish the next release the usual way (`docs/development.md`, "Releases").
 3. On the phone: **About › Check now**, then **Install update**.
+4. After the update the card game picker shows once; pick a game, then
+   unlock as usual.
 
 ### Done when
 - [ ] The phone updates itself from 0.1.0 to the next release.
 - [ ] After the update, the saved sign-in still opens with the fingerprint.
+- [ ] The picker shows once after the update and the chosen game's page opens.
 
 ## 4. Check every push and merge request in CI, with pinned actions
 

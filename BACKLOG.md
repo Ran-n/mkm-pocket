@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.624389
-+ Revised: 	2026/12/10 16:53:57.053652
++ Revised: 	2026/12/11 12:23:36.647299
 -->
 
 # Backlog
@@ -13,15 +13,16 @@ an item is promoted to `TODO.md`, against the code as it is then.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **3** |
+| **4** | **4** |
 
-Next backlog number: 4
+Next backlog number: 5
 
 ## Index
 
 - [B1. Downloads of `blob:` and `data:` links](#b1-downloads-of-blob-and-data-links)
 - [B2. Screen-lock unlock on Android 9 and 10](#b2-screen-lock-unlock-on-android-9-and-10)
 - [B3. Licence key from Clavren](#b3-licence-key-from-clavren)
+- [B4. More card games in the picker](#b4-more-card-games-in-the-picker)
 
 ## B1. Downloads of `blob:` and `data:` links
 
@@ -45,3 +46,14 @@ is acceptable there, or keep biometrics only.
 pocket started as a personal tool and ships without one.
 **Goal:** decide whether it gets the standard licence screen and lock before
 it is offered to anyone else, and build it to the shared Clavren spec if so.
+
+## B4. More card games in the picker
+
+**Why:** the picker lists only the 16 games whose Cardmarket address could
+be checked on 2026-12-11 (`CardGames.KNOWN`, model `browse/CardGame.kt`).
+Cardmarket also sells Gundam, Sorcery, Grand Archive, Naruto Mythos,
+Hololive OCG, Shadowverse Evolve, Palworld, Elestrals, Godzilla and
+Bluthelden (added in 2026), whose address (`/en/<Game>`) is not known yet;
+for those, "Another game" lets Cardmarket ask and remembers the answer.
+**Goal:** on the phone, pick each such game on Cardmarket's own first page,
+note the address it opens, and add it to `CardGames.KNOWN` with its test.

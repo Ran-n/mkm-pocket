@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.339857
-+ Revised: 	2026/12/10 16:53:58.240914
++ Revised: 	2026/12/11 12:34:23.728711
 */
 
 /*
@@ -14,6 +14,12 @@
  * File upload goes to the app's picker (FileChooser), downloads to the
  * system's download manager (WebDownloads). The navigation rules are
  * CardmarketWebViewClient's.
+ *
+ * The desktop site (CardmarketBrowser.show): the user agent Chrome sends
+ * for "Desktop site" (DesktopAgent, from the web view's own), client hints
+ * saying "not mobile, Linux" where the web view supports changing them, and
+ * a wide page fitted to the screen, which can be zoomed. The mobile site
+ * puts the web view's own agent and hints back.
  */
 package com.breren.mkm.pocket.platform.browse
 
@@ -26,6 +32,11 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.webkit.UserAgentMetadata
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
+import com.breren.mkm.pocket.model.browse.DesktopAgent
+import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.platform.network.NetworkStatus
 
@@ -50,7 +61,49 @@ class BrowserHost(
 class CardmarketBrowser(
     val view: WebView,
     val filler: LoginFiller,
-)
+) {
+    private val mobileAgent = view.settings.userAgentString
+    private val mobileHints = if (hintsSupported()) WebSettingsCompat.getUserAgentMetadata(view.settings) else null
+
+    /** The site [site] asks for; true when that changed what the view sends (the page should be reloaded). */
+    fun show(site: SiteView): Boolean {
+        val agent = if (site == SiteView.DESKTOP) DesktopAgent.from(mobileAgent) else mobileAgent
+        if (view.settings.userAgentString == agent) return false
+        view.settings.userAgentString = agent
+        view.settings.useWideViewPort = site == SiteView.DESKTOP
+        view.settings.loadWithOverviewMode = site == SiteView.DESKTOP
+        val hints = mobileHints
+        if (hints != null && hintsSupported()) {
+            WebSettingsCompat.setUserAgentMetadata(
+                view.settings,
+                if (site ==
+                    SiteView.DESKTOP
+                ) {
+                    desktopHints(hints)
+                } else {
+                    hints
+                },
+            )
+        }
+        return true
+    }
+
+    // Client hints can be set only by web views new enough to have them (lint checks the call sits under this test).
+    private fun hintsSupported(): Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
+
+    private fun desktopHints(mobile: UserAgentMetadata): UserAgentMetadata =
+        UserAgentMetadata
+            .Builder(mobile)
+            .setMobile(false)
+            .setPlatform(DESKTOP_PLATFORM)
+            .setPlatformVersion("")
+            .setModel("")
+            .build()
+
+    private companion object {
+        const val DESKTOP_PLATFORM = "Linux"
+    }
+}
 
 /** Builds web views for Cardmarket. */
 class CardmarketWebViewFactory(
@@ -62,7 +115,7 @@ class CardmarketWebViewFactory(
         context: Context,
         host: BrowserHost,
     ): CardmarketBrowser {
-        val filler = LoginFiller(host.fillSource, log.child("fill"))
+        val filler = LoginFiller(host.fillSource, host.events::codeField, log.child("fill"))
         val view =
             WebView(context).apply {
                 configure(settings)
@@ -87,6 +140,10 @@ class CardmarketWebViewFactory(
         settings.setSupportMultipleWindows(false)
         settings.javaScriptCanOpenWindowsAutomatically = false
         settings.setGeolocationEnabled(false)
+        // Pinch zoom, for the desktop site above all; Android's own +/- buttons stay hidden.
+        settings.setSupportZoom(true)
+        settings.builtInZoomControls = true
+        settings.displayZoomControls = false
     }
 }
 

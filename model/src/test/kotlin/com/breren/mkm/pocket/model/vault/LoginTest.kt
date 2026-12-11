@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:08.856891
-+ Revised: 	2026/12/10 13:59:08.856891
++ Revised: 	2026/12/11 12:23:37.444740
 */
 
 /*
@@ -91,5 +91,57 @@ class LoginTest {
         assertTrue(text.contains(Samples.login.username))
         assertFalse(text.contains(Samples.login.password))
         assertFalse(text.contains(Samples.RFC_SECRET))
+    }
+
+    @Test
+    fun `an e-mail in the username field is named, as Cardmarket signs in with the username`() {
+        assertEquals(
+            listOf(FieldProblem.USERNAME_IS_EMAIL),
+            LoginForm.problems(Samples.login.copy(username = "buyer@example.org")),
+        )
+    }
+
+    @Test
+    fun `the e-mail is optional, and checked only when given`() {
+        assertTrue(LoginForm.problems(Samples.login.copy(email = "")).isEmpty())
+        assertTrue(LoginForm.problems(Samples.login.copy(email = " buyer@example.org ")).isEmpty())
+        listOf("buyer", "buyer@", "@example.org", "buyer@example", "a b@example.org").forEach { email ->
+            assertEquals(
+                listOf(FieldProblem.EMAIL_INVALID),
+                LoginForm.problems(Samples.login.copy(email = email)),
+                email,
+            )
+        }
+    }
+
+    @Test
+    fun `saving trims the e-mail`() {
+        val cleaned = LoginForm.cleaned(Samples.login.copy(email = " buyer@example.org\n"))
+
+        assertEquals("buyer@example.org", cleaned.email)
+    }
+
+    @Test
+    fun `the e-mail is saved and read back`() {
+        val login = Samples.login.copy(email = "buyer@example.org")
+
+        assertEquals(login, LoginCodec.decode(LoginCodec.encode(login)))
+    }
+
+    @Test
+    fun `a login saved by the first release, without an e-mail, still opens`() {
+        val saved = """{"v":1,"username":"buyer","password":"pw","authenticator_secret":"${Samples.RFC_SECRET}"}"""
+
+        assertEquals(CardmarketLogin("buyer", "pw", Samples.RFC_SECRET, ""), LoginCodec.decode(saved))
+    }
+
+    @Test
+    fun `a login never prints its e-mail`() {
+        assertFalse(
+            Samples.login
+                .copy(email = "buyer@example.org")
+                .toString()
+                .contains("buyer@example.org"),
+        )
     }
 }

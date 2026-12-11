@@ -1,14 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.608079
-+ Revised: 	2026/12/10 17:00:41.334141
++ Revised: 	2026/12/11 12:23:36.895098
 */
 
 /*
  * The filler in the real web view, on stand-in pages (FakeCardmarket.kt):
  * Cardmarket's sign-in form gets the username, password and the "stay
- * signed in" tick, its code page the authenticator code of this moment, and
- * nothing is ever submitted. The same form on another site, or with the app
+ * signed in" tick, its code page the authenticator code of this moment
+ * (also a code field known only by its label), and nothing is ever
+ * submitted. The same form on another site, or with the app
  * locked, gets nothing. Fields that aren't the sign-in's (search, postcode)
  * stay empty.
  */
@@ -57,6 +58,18 @@ class FillTest {
         harness.setUpAndOpen()
 
         harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE)
+
+        val secret = TEST_LOGIN.totp!!
+        val expected = setOf(Instant.now().minusSeconds(SLACK), Instant.now()).map { Totp.code(secret, it).digits }
+        waitForField("code") { it.trim('"') in expected }
+        assertEquals("false", harness.runScript("window.submitted"))
+    }
+
+    @Test
+    fun aCodeFieldKnownOnlyByItsLabelIsFilledByItself() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE_LABELLED)
 
         val secret = TEST_LOGIN.totp!!
         val expected = setOf(Instant.now().minusSeconds(SLACK), Instant.now()).map { Totp.code(secret, it).digits }

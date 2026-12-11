@@ -1,13 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.815874
-+ Revised: 	2026/12/10 16:53:57.376329
++ Revised: 	2026/12/11 12:34:23.655607
 */
 
 /*
  * Connects Cardmarket's web view to the model: pages and load problems from
  * CardmarketWebViewClient go to AccessController, mail and phone links to
- * the phone. Also hosts the web view in Compose (BrowserView). One web view
+ * the phone. Cardmarket's game chooser gives way to the chosen game's page,
+ * a game picked on that chooser is remembered (while the app lets
+ * Cardmarket ask), and whether the page asks for a code is kept for the
+ * bar's Enter code. Also hosts the web view in Compose (BrowserView), on the
+ * phone or desktop site as set. One web view
  * lives as long as the window: a lock only hides it, so unlocking returns to
  * the same page as it was; it is replaced only when its renderer dies.
  */
@@ -26,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,25 +39,48 @@ import androidx.core.net.toUri
 import com.breren.mkm.pocket.model.access.AccessController
 import com.breren.mkm.pocket.model.access.AccessState
 import com.breren.mkm.pocket.model.access.Problem
+import com.breren.mkm.pocket.model.browse.BrowserSettingsController
+import com.breren.mkm.pocket.model.browse.CardmarketPages
+import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.platform.browse.BrowserEvents
 import com.breren.mkm.pocket.platform.browse.BrowserHost
 import com.breren.mkm.pocket.platform.browse.CardmarketBrowser
 import com.breren.mkm.pocket.platform.browse.CardmarketWebViewFactory
+import com.breren.mkm.pocket.platform.browse.CodeField
 import com.breren.mkm.pocket.ui.R
 
 /** The web view's events, dispatched to the model and the system. */
 class BrowserBridge(
     private val activity: MainActivity,
-    private val access: AccessController,
-    private val log: Logger,
+    private val container: PocketContainer,
     private val renewWebView: () -> Unit,
 ) : BrowserEvents {
+    private val access: AccessController = container.access
+    private val settings: BrowserSettingsController = container.browserSettings
+    private val pages: CardmarketPages = container.pages
+    private val log: Logger = container.log.child("browser")
+    private var lastShown: String? = null
+
     /** How far the page has loaded (100: done); the browser slot draws a bar below 100. */
     var progress by mutableIntStateOf(DONE)
         private set
 
-    override fun pageShown(url: String) = access.pageShown(url)
+    /** Whether the page shown asks for an authenticator code (the bar then offers Enter code). */
+    var codeAsked by mutableStateOf(false)
+        private set
+
+    override fun pageShown(url: String) {
+        pages.learnedGame(lastShown, url)?.let(settings::learned)
+        lastShown = url
+        access.pageShown(url)
+    }
+
+    override fun pageInstead(url: String): String? = pages.replacement(url, settings.settings.value.game)
+
+    override fun codeField(field: CodeField) {
+        codeAsked = field == CodeField.ASKED
+    }
 
     override fun pageProgress(percent: Int) {
         progress = percent
@@ -116,16 +144,22 @@ class WebViewHolder(
     }
 }
 
-/** Cardmarket's web view, loading [open]'s page when it shows another one. */
+/** The page to show ([open]'s) and the site to show it as. */
+class PageView(
+    val open: AccessState.Open,
+    val site: SiteView,
+)
+
+/** Cardmarket's web view, loading [page]'s address when it shows another one, as the site it is set to. */
 @Composable
 fun BrowserView(
     modifier: Modifier,
-    open: AccessState.Open,
+    page: PageView,
     holder: WebViewHolder,
     progress: () -> Int,
 ) {
     Box(modifier = modifier) {
-        WebViewSlot(Modifier.fillMaxSize(), open, holder)
+        WebViewSlot(Modifier.fillMaxSize(), page.open, page.site, holder)
         val percent = progress()
         if (percent < DONE) {
             LinearProgressIndicator(
@@ -140,10 +174,15 @@ fun BrowserView(
 private fun WebViewSlot(
     modifier: Modifier,
     open: AccessState.Open,
+    site: SiteView,
     holder: WebViewHolder,
 ) {
     key(holder.generation) {
         val browser = holder.obtain()
+        // Before the load below, so a new web view (first one, or after its renderer died) loads as set.
+        LaunchedEffect(browser, site) {
+            if (browser.show(site) && browser.view.url != null) browser.view.reload()
+        }
         LaunchedEffect(browser, open.visit) {
             if (browser.view.url != open.url) browser.view.loadUrl(open.url)
         }

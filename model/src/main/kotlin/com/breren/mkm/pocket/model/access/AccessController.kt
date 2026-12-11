@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.490922
-+ Revised: 	2026/12/10 16:53:57.598975
++ Revised: 	2026/12/11 12:23:37.335292
 */
 
 /*
@@ -37,13 +37,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Runs setup, unlocking, locking and forgetting; publishes [view]. [home] is where Cardmarket opens. */
+/** Runs setup, unlocking, locking and forgetting; publishes [view]. [home] says where Cardmarket opens now. */
 class AccessController(
     private val vault: LoginVault,
     private val browserData: BrowserData,
     private val scope: CoroutineScope,
     private val log: Logger,
-    private val home: String = CardmarketSite.HOME,
+    private val home: () -> String = { CardmarketSite.HOME },
 ) {
     private val mutableView = MutableStateFlow<AccessState>(AccessState.Loading)
     private var job: Job? = null
@@ -128,6 +128,13 @@ class AccessController(
         }
     }
 
+    /** Opens Cardmarket's home again (the card game changed): the page shown before is forgotten. */
+    fun goHome() {
+        shownUrl = null
+        val current = mutableView.value
+        if (current is AccessState.Open) show(AccessState.Open(home(), ++visits))
+    }
+
     /** The web view shows [url]. */
     fun pageShown(url: String) {
         shownUrl = url
@@ -175,7 +182,7 @@ class AccessController(
 
     private fun openWith(opened: CardmarketLogin) {
         login = opened
-        show(AccessState.Open(shownUrl ?: home, ++visits))
+        show(AccessState.Open(shownUrl ?: home(), ++visits))
     }
 
     private fun lockedOrReenter(problem: Problem): AccessState =
@@ -227,7 +234,7 @@ class AccessController(
         log.error("flow_failed_unexpectedly", error)
         show(
             when {
-                login != null -> AccessState.Open(shownUrl ?: home, ++visits, Problem.APP_FAILURE)
+                login != null -> AccessState.Open(shownUrl ?: home(), ++visits, Problem.APP_FAILURE)
                 vault.hasLogin() -> AccessState.Locked(Problem.APP_FAILURE)
                 else -> AccessState.Setup(SetupKind.FIRST, problem = Problem.APP_FAILURE)
             },

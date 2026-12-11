@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.897025
-+ Revised: 	2026/12/10 13:58:58.897025
++ Revised: 	2026/12/11 12:23:36.930926
 */
 
 /*
@@ -9,6 +9,7 @@
  */
 package com.breren.mkm.pocket.app
 
+import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
 import com.breren.mkm.pocket.ui.workspace.PocketActions
 
@@ -22,6 +23,8 @@ object NoActions : PocketActions {
 
     override fun fillSignIn() = Unit
 
+    override fun enterCode() = Unit
+
     override fun copyCode() = Unit
 
     override fun reload() = Unit
@@ -32,7 +35,15 @@ object NoActions : PocketActions {
 
     override fun askToForget() = Unit
 
-    override fun showAbout() = Unit
+    override fun showSettings() = Unit
+
+    override fun desktopSite() = Unit
+
+    override fun mobileSite() = Unit
+
+    override fun chooseGame(choice: GameChoice) = Unit
+
+    override fun changeGame() = Unit
 
     override fun openLink(url: String) = Unit
 

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/10 16:53:57.535937
++ Revised: 	2026/12/11 12:23:37.268430
 -->
 
 # User guide
@@ -11,20 +11,29 @@
 How to use mkm pocket, screen by screen. New here? Start with
 [Setting up](#setting-up).
 
-[Setting up](#setting-up) · [Unlocking](#unlocking) · [Signing in to Cardmarket](#signing-in-to-cardmarket) · [The menu](#the-menu) · [Updates](#updates) · [About](#about) · [Troubleshooting](#troubleshooting) · [Help](#help)
+[Setting up](#setting-up) · [Unlocking](#unlocking) · [Signing in to Cardmarket](#signing-in-to-cardmarket) · [The bar and the menu](#the-bar-and-the-menu) · [Settings](#settings) · [Updates](#updates) · [About](#about) · [Troubleshooting](#troubleshooting) · [Help](#help)
 
 ## Setting up
 
 The phone needs a screen lock (PIN, pattern or password); a fingerprint is
 better.
 
-1. Open mkm pocket. **Your Cardmarket sign-in** asks for three things:
-   - **Username or e-mail** and **Password**: the ones you sign in with.
+1. Open mkm pocket. **Which card game?** comes first: pick the game you buy
+   and sell (One Piece, Pokémon, Magic…). Cardmarket then opens on that
+   game's pages and never asks for it. A game not in the list? Pick
+   **Another game (Cardmarket asks)**: Cardmarket shows its own list, and
+   the game you pick there is remembered. You can change it later in
+   [Settings](#settings).
+2. **Your Cardmarket sign-in** asks for:
+   - **Cardmarket username** and **Password**: the ones you sign in with.
+     Cardmarket signs in with the username only, not the e-mail.
    - **Authenticator key**: the secret behind your authenticator app's
      six-digit codes. Leave it empty if your account doesn't use codes.
-2. Check the line under the key: **Current code** must match your
+   - **E-mail (optional)**: your account's e-mail, kept with the sign-in for
+     your own reference. It is never filled into Cardmarket.
+3. Check the line under the key: **Current code** must match your
    authenticator app right now. If it doesn't, the key is wrong.
-3. Press **Save and open Cardmarket** and confirm with your fingerprint (or
+4. Press **Save and open Cardmarket** and confirm with your fingerprint (or
    the screen lock). Cardmarket opens.
 
 ### Where to find the authenticator key
@@ -59,8 +68,13 @@ password and ticks "remember me" as soon as the page has loaded; on the code
 page it puts in the current code, and a new one each time it expires. You
 press **Log in** yourself; the app never sends the form. If a field stays
 empty (the page changed after loading), open the menu (top right) and press
-**Fill in my sign-in** to fill it again. The code chip in the bar shows the
-current code and its seconds left; tap it to copy the code.
+**Fill in my sign-in** to fill it again.
+
+The code isn't shown all the time: only while Cardmarket's page asks for a
+code, the bar shows **Enter code**. Tap it and the current code goes into
+the field you are in (or the page's code field). If the code didn't land,
+tap the field first, then **Enter code**; **Menu › Copy the code** copies it
+to paste yourself.
 
 Cardmarket asks for the password and code again about every 30 days; with the
 fill that is one tap.
@@ -69,32 +83,48 @@ Secure (`https`) pages open inside the app, so a payment page comes back to
 Cardmarket by itself; mail and phone links open in their apps. Your sign-in
 is only ever filled into Cardmarket's own pages.
 
-## The menu
+## The bar and the menu
+
+The bar above Cardmarket holds **Enter code** (only on the code step),
+**Desktop site** and the **Menu**. **Desktop site** switches between
+Cardmarket's phone version and the full site as on a computer (zoom with two
+fingers); the choice is kept.
 
 | Item | What it does |
 |---|---|
 | **Fill in my sign-in** | Fills in Cardmarket's sign-in form again (it is filled when the page loads) |
+| **Enter the code** | Types the current code into the field you are in, or the page's code field |
 | **Copy the code** | Copies the current code (hidden from the clipboard preview) |
 | **Reload the page** | Reloads the page |
 | **Change my sign-in** | Edits the saved username, password or key |
 | **Lock now** | Locks at once |
 | **Forget my sign-in** | Deletes the saved sign-in from this phone and signs you out of Cardmarket here. Your account isn't touched. |
-| **About mkm pocket** | Version, license, updates |
+| **Settings and About** | The card game, the desktop site, then About (version, license, updates) |
+
+## Settings
+
+- **Card game**: the game Cardmarket opens on. **Change the card game**
+  shows the list again; picking one opens that game's pages.
+- **Show Cardmarket's desktop site**: the same switch as the bar's
+  **Desktop site**.
+
+**Forget my sign-in** leaves these settings as they are. About follows
+below them.
 
 ## Updates
 
 When GitHub or GitLab has a newer version, a banner says so above every screen
-(on About, its Updates part offers **Install update** instead): **Install
+(in Settings, About's Updates part offers **Install update** instead): **Install
 update**, **Skip this version** or **Hide**. The download is checked against
 its signature and checksum; the banner then says it is installing, and Android
 asks to install it (the first time, also to allow installs from mkm pocket).
 Android closes the app to replace it: press **Open** in its window to come back.
-**About › Check now** looks right away; **Check for updates automatically**
+**Settings › Check now** looks right away; **Check for updates automatically**
 turns the automatic checks on or off.
 
 ## About
 
-Version and build, author, Breren, the license (**Read the license**), the
+At the end of Settings: version and build, author, Breren, the license (**Read the license**), the
 third-party code and links.
 
 ## Troubleshooting

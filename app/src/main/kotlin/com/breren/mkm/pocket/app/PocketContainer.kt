@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/10 16:53:57.439288
++ Revised: 	2026/12/11 12:23:37.158632
 */
 
 /*
@@ -17,6 +17,8 @@ import android.content.Context
 import android.webkit.CookieManager
 import com.breren.mkm.pocket.model.about.AboutInfo
 import com.breren.mkm.pocket.model.access.AccessController
+import com.breren.mkm.pocket.model.browse.BrowserSettingsController
+import com.breren.mkm.pocket.model.browse.CardmarketPages
 import com.breren.mkm.pocket.model.browse.CardmarketSite
 import com.breren.mkm.pocket.model.browse.FillValues
 import com.breren.mkm.pocket.model.browse.LoginFill
@@ -43,6 +45,7 @@ import com.breren.mkm.pocket.platform.browse.DownloadAddress
 import com.breren.mkm.pocket.platform.browse.WebDownloads
 import com.breren.mkm.pocket.platform.browse.WebViewBrowserData
 import com.breren.mkm.pocket.platform.device.MonotonicClock
+import com.breren.mkm.pocket.platform.device.PreferencesBrowserSettingsStore
 import com.breren.mkm.pocket.platform.device.PreferencesUpdateSettingsStore
 import com.breren.mkm.pocket.platform.device.WallClock
 import com.breren.mkm.pocket.platform.install.PackageInstallerAppInstaller
@@ -61,10 +64,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import java.io.File
 
-/** What a test may replace; release builds use the defaults. [home] lets tests open a page that isn't Cardmarket. */
+/** What a test may replace; release builds use the defaults. [site] lets tests open pages that aren't Cardmarket. */
 class ContainerConfig(
     val vault: ((Context, ActivityHolder, Logger) -> LoginVault)? = null,
-    val home: String = CardmarketSite.HOME,
+    val site: String = CardmarketSite.HOME,
     val releaseTarget: String = BuildConfig.RELEASE_TARGET,
     val releaseKeys: List<ReleaseKey> = ReleaseKeys.BUILT_IN,
     val forges: List<Forge> = Forges.DEFAULT,
@@ -102,8 +105,18 @@ class PocketContainer(
                 log.child("vault"),
             )
 
+    /** The card game and desktop site: preferences, not the vault, so Forget leaves them. */
+    val browserSettings =
+        BrowserSettingsController(
+            PreferencesBrowserSettingsStore(app.getSharedPreferences("browser", Context.MODE_PRIVATE)),
+            log.child("settings"),
+        )
+    val pages = CardmarketPages(config.site)
+
     val access =
-        AccessController(vault, WebViewBrowserData(app, log.child("browser")), scope, log.child("access"), config.home)
+        AccessController(vault, WebViewBrowserData(app, log.child("browser")), scope, log.child("access")) {
+            pages.home(browserSettings.settings.value.game)
+        }
 
     private val copy =
         RunningCopy(

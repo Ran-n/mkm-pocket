@@ -1,11 +1,11 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.239464
-+ Revised: 	2026/12/10 13:59:13.292122
++ Revised: 	2026/12/11 12:23:37.659501
 */
 
 /*
- * About mkm pocket: the app, its version and build, the author, Breren
+ * About mkm pocket, shown at the end of Settings: the app, its version and build, the author, Breren
  * with its original logo, the license (readable in full), third-party code,
  * the links, and the Updates section. Drawn from the model's AboutInfo and
  * UpdateView; links open in the browser through the app.
@@ -42,25 +42,20 @@ import com.breren.mkm.pocket.ui.shared.TestTags
 import com.breren.mkm.pocket.ui.update.UpdateActions
 import com.breren.mkm.pocket.ui.update.UpdateSection
 
-/** About mkm pocket. */
+/** About mkm pocket, the end of Settings (ui/settings/SettingsScreen.kt), which scrolls it. */
 @Composable
-fun AboutScreen(
+fun AboutSection(
     info: AboutInfo,
     update: UpdateView,
     actions: AboutActions,
     updateActions: UpdateActions,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp)
-                .testTag(TestTags.ABOUT),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(onClick = actions::back) { Text(stringResource(R.string.action_back)) }
-        Text(stringResource(R.string.about_title), style = MaterialTheme.typography.headlineSmall)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(R.string.about_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.testTag(TestTags.ABOUT),
+        )
         Text(stringResource(R.string.app_description), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_version, info.version, info.versionCode))
         Text(buildText(info.build), color = MaterialTheme.colorScheme.onSurfaceVariant)

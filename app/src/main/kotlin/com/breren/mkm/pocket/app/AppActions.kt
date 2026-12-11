@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.694788
-+ Revised: 	2026/12/10 16:53:57.346331
++ Revised: 	2026/12/11 12:34:23.623764
 */
 
 /*
  * Every action of :ui's screens, dispatched: access actions to
  * AccessController, update actions to UpdateController (UpdateDispatch),
- * page and question changes to the activity's view state, the fill and
- * reload to the web view, the code to the clipboard, links to the browser.
+ * the card game and desktop site to BrowserSettingsController (a new game
+ * opens its page), page and question changes to the activity's view state,
+ * the fill, the code and reload to the web view, the code to the clipboard
+ * on request, links to the browser.
  */
 package com.breren.mkm.pocket.app
 
@@ -23,20 +25,23 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.core.net.toUri
+import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.model.update.UpdateController
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
 import com.breren.mkm.pocket.ui.R
+import com.breren.mkm.pocket.ui.settings.SettingsActions
 import com.breren.mkm.pocket.ui.update.UpdateActions
 import com.breren.mkm.pocket.ui.workspace.Overlay
 import com.breren.mkm.pocket.ui.workspace.PocketActions
 import com.breren.mkm.pocket.ui.workspace.Question
 
-/** [PocketActions] for the app; the update actions go to [UpdateDispatch]. */
+/** [PocketActions] for the app; the update actions go to [UpdateDispatch], the settings to [SettingsDispatch]. */
 class AppActions(
     private val activity: MainActivity,
     private val container: PocketContainer,
 ) : PocketActions,
-    UpdateActions by UpdateDispatch(container.update) {
+    UpdateActions by UpdateDispatch(container.update),
+    SettingsActions by SettingsDispatch(activity, container) {
     private val access = container.access
     private val log = container.log.child("actions")
 
@@ -49,6 +54,13 @@ class AppActions(
     override fun fillSignIn() {
         val browser = activity.webViews.current ?: return
         browser.filler.fill(browser.view, browser.view.url.orEmpty())
+    }
+
+    override fun enterCode() {
+        val browser = activity.webViews.current ?: return
+        browser.filler.enterCode(browser.view) { entered ->
+            if (!entered) Toast.makeText(activity, R.string.code_no_field, Toast.LENGTH_LONG).show()
+        }
     }
 
     // Marked sensitive so Android 13 and up hide it in the clipboard preview; cleared once it expired, if the
@@ -98,8 +110,8 @@ class AppActions(
         access.forget()
     }
 
-    override fun showAbout() {
-        activity.overlay.value = Overlay.ABOUT
+    override fun showSettings() {
+        activity.overlay.value = Overlay.SETTINGS
     }
 
     override fun readLicense() {
@@ -107,7 +119,7 @@ class AppActions(
     }
 
     override fun back() {
-        activity.overlay.value = if (activity.overlay.value == Overlay.LICENSE) Overlay.ABOUT else Overlay.NONE
+        activity.overlay.value = activity.overlay.value.back()
     }
 
     override fun openLink(url: String) {
@@ -131,6 +143,30 @@ class AppActions(
     }
 }
 
+/** Settings' and the bar's site actions, to BrowserSettingsController and the activity's pages. */
+class SettingsDispatch(
+    private val activity: MainActivity,
+    container: PocketContainer,
+) : SettingsActions {
+    private val access = container.access
+    private val settings = container.browserSettings
+
+    override fun desktopSite() = settings.desktopSite()
+
+    override fun mobileSite() = settings.mobileSite()
+
+    // Chosen from Settings: back to Settings. Either way Cardmarket opens the game's page.
+    override fun chooseGame(choice: GameChoice) {
+        settings.choose(choice)
+        if (activity.overlay.value == Overlay.GAMES) activity.overlay.value = Overlay.SETTINGS
+        access.goHome()
+    }
+
+    override fun changeGame() {
+        activity.overlay.value = Overlay.GAMES
+    }
+}
+
 /** The update banner's and About's update actions, to [UpdateController]. */
 class UpdateDispatch(
     private val update: UpdateController,
@@ -151,5 +187,12 @@ class UpdateDispatch(
 
     override fun checkOnlyByHand() = update.checkOnlyByHand()
 }
+
+/** The page Back returns to from this one. */
+fun Overlay.back(): Overlay =
+    when (this) {
+        Overlay.LICENSE, Overlay.GAMES -> Overlay.SETTINGS
+        Overlay.SETTINGS, Overlay.NONE -> Overlay.NONE
+    }
 
 private const val MILLIS = 1_000L

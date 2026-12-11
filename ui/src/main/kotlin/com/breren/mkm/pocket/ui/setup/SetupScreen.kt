@@ -1,15 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:13.589425
-+ Revised: 	2026/12/10 16:53:58.789336
++ Revised: 	2026/12/11 12:34:23.793924
 */
 
 /*
- * The login form: username, password and authenticator key, each problem
- * under its field, the code the key makes right now (so the person can
- * compare it with their authenticator app before saving), Save, and Cancel
- * when changing a saved login. Keeps only what is typed; Save hands the
- * whole form to AccessController (dispatched by app/AppActions.kt).
+ * The login form: Cardmarket username (never the e-mail: Cardmarket signs
+ * in with the username), password, authenticator key and an optional e-mail
+ * kept only for reference (never filled in), each problem under its field,
+ * the code the key makes right now (so the person can compare it with their
+ * authenticator app before saving), Save, and Cancel when changing a saved
+ * login. Keeps only what is typed; Save hands the whole form to
+ * AccessController (dispatched by app/AppActions.kt).
  */
 package com.breren.mkm.pocket.ui.setup
 
@@ -67,6 +69,8 @@ fun SetupScreen(
     var username by remember(draft) { mutableStateOf(draft?.username.orEmpty()) }
     var password by remember(draft) { mutableStateOf(draft?.password.orEmpty()) }
     var secret by remember(draft) { mutableStateOf(draft?.authenticatorSecret.orEmpty()) }
+    var email by remember(draft) { mutableStateOf(draft?.email.orEmpty()) }
+    val form = { CardmarketLogin(username, password, secret, email) }
     CenteredScreen(TestTags.SETUP) {
         Text(
             stringResource(titleOf(state.kind)),
@@ -76,7 +80,7 @@ fun SetupScreen(
         state.problem?.let { problem ->
             // The form itself is how to enter it again; only a failed save (a cancelled prompt) has a button.
             if (problem.remedy == Remedy.RETRY) {
-                ProblemCard(problem) { actions.save(CardmarketLogin(username, password, secret)) }
+                ProblemCard(problem) { actions.save(form()) }
             } else {
                 ProblemNote(problem)
             }
@@ -86,32 +90,38 @@ fun SetupScreen(
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
-        LoginFields(state.fields, LoginFieldValues(username, password, secret)) { values ->
+        LoginFields(state.fields, LoginFieldValues(username, password, secret, email)) { values ->
             username = values.username
             password = values.password
             secret = values.secret
+            email = values.email
         }
         SecretCheck(secret)
-        Buttons(state.kind, actions) { CardmarketLogin(username, password, secret) }
+        EmailField(state.fields, email) { email = it }
+        Buttons(state.kind, actions, form)
     }
 }
 
-/** The three fields' text. */
+/** The form's text. */
 private data class LoginFieldValues(
     val username: String,
     val password: String,
     val secret: String,
+    val email: String,
 )
 
-/** The three fields, each with its problem, and the key's help line; [onChange] gets every edit. */
+/** The sign-in fields, each with its problem, and the key's help line; [onChange] gets every edit. */
 @Composable
 private fun LoginFields(
     problems: List<FieldProblem>,
     values: LoginFieldValues,
     onChange: (LoginFieldValues) -> Unit,
 ) {
-    val usernameSpec = FieldSpec(R.string.setup_username, TestTags.USERNAME, problems.problemFor(USERNAME_PROBLEMS))
-    Field(usernameSpec, values.username) { onChange(values.copy(username = it)) }
+    val usernameSpec =
+        FieldSpec(R.string.setup_username, TestTags.USERNAME, problems.problemFor(USERNAME_PROBLEMS))
+    Field(usernameSpec, values.username, FieldKind(R.string.setup_username_help, KeyboardType.Text)) {
+        onChange(values.copy(username = it))
+    }
     val passwordSpec =
         FieldSpec(R.string.setup_password, TestTags.PASSWORD_FIELD, problems.problemFor(PASSWORD_PROBLEMS))
     HiddenField(passwordSpec, values.password) { onChange(values.copy(password = it)) }
@@ -122,6 +132,17 @@ private fun LoginFields(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+}
+
+/** The optional e-mail, kept for reference only. */
+@Composable
+private fun EmailField(
+    problems: List<FieldProblem>,
+    email: String,
+    onChange: (String) -> Unit,
+) {
+    val spec = FieldSpec(R.string.setup_email, TestTags.EMAIL, problems.problemFor(EMAIL_PROBLEMS))
+    Field(spec, email, FieldKind(R.string.setup_email_help, KeyboardType.Email), onChange)
 }
 
 @Composable
@@ -150,10 +171,17 @@ private class FieldSpec(
     val problem: FieldProblem?,
 )
 
+/** A plain field's help line (shown while it has no problem) and keyboard. */
+private class FieldKind(
+    val help: Int,
+    val keyboard: KeyboardType,
+)
+
 @Composable
 private fun Field(
     spec: FieldSpec,
     value: String,
+    kind: FieldKind,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -162,8 +190,8 @@ private fun Field(
         label = { Text(stringResource(spec.label)) },
         singleLine = true,
         isError = spec.problem != null,
-        supportingText = spec.problem?.let { { Text(stringResource(fieldText(it))) } },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
+        supportingText = { Text(stringResource(spec.problem?.let(::fieldText) ?: kind.help)) },
+        keyboardOptions = KeyboardOptions(keyboardType = kind.keyboard, autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth().testTag(spec.tag),
     )
 }
@@ -229,7 +257,8 @@ private fun titleOf(kind: SetupKind): Int =
 private fun List<FieldProblem>.problemFor(kinds: Set<FieldProblem>): FieldProblem? = firstOrNull { it in kinds }
 
 private const val TICK_MILLIS = 1_000L
-private val USERNAME_PROBLEMS = setOf(FieldProblem.USERNAME_EMPTY)
+private val USERNAME_PROBLEMS = setOf(FieldProblem.USERNAME_EMPTY, FieldProblem.USERNAME_IS_EMAIL)
+private val EMAIL_PROBLEMS = setOf(FieldProblem.EMAIL_INVALID)
 private val PASSWORD_PROBLEMS = setOf(FieldProblem.PASSWORD_EMPTY)
 private val SECRET_PROBLEMS =
     setOf(FieldProblem.SECRET_NOT_BASE32, FieldProblem.SECRET_BAD_ADDRESS, FieldProblem.SECRET_MIGRATION_EXPORT)
