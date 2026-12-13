@@ -1,16 +1,22 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:05.920295
-+ Revised: 	2026/12/10 14:01:13.252310
++ Revised: 	2026/12/13 21:55:12.376319
 -->
 
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="mkm pocket icon: two white trading cards on teal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="mkm pocket icon: a white tag reading CM tucked into a stitched pocket, on teal">
   <rect width="108" height="108" rx="24" fill="#00696E"/>
-  <g transform="rotate(-14 54 54)">
-    <path d="M 38 30 L 62 30 Q 66 30 66 34 L 66 70 Q 66 74 62 74 L 38 74 Q 34 74 34 70 L 34 34 Q 34 30 38 30 Z" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M30 43.4Q30 42 31.4 42H76.6Q78 42 78 43.4V46H30Z" fill="#003C3F"/>
+  <g transform="rotate(-5 54 46) translate(-3 0)">
+    <path d="M42.5 31L48.5 25H65.5L71.5 31V62H42.5Z" fill="#FFFFFF"/>
+    <circle cx="57" cy="29.4" r="2.6" fill="#CFE2DF"/>
+    <circle cx="57" cy="29.4" r="1.4" fill="#00696E"/>
+    <g transform="translate(47.4 36.4) scale(0.9)">
+      <path d="M8.6 1.6A5 5 0 1 0 8.6 8.4M12.4 10V0L16.9 6L21.4 0V10" fill="none" stroke="#0B5A5E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <path d="M57 29.4C58 26.6 61.5 26 64.5 27.4S69 31 72.5 29.6" fill="none" stroke="#FF6B4A" stroke-width="1.9" stroke-linecap="round"/>
   </g>
-  <g transform="rotate(8 54 54)">
-    <path d="M 46 34 L 70 34 Q 74 34 74 38 L 74 74 Q 74 78 70 78 L 46 78 Q 42 78 42 74 L 42 38 Q 42 34 46 34 Z" fill="#FFFFFF"/>
-    <path d="M 58 45 L 66 56 L 58 67 L 50 56 Z" fill="#00696E"/>
-  </g>
+  <path d="M30 45H78V64Q78 80 54 85Q30 80 30 64Z" fill="#004A4E"/>
+  <path d="M33.5 49.5L35 49.5L36.5 49.5M38.9 49.5L40.4 49.5L41.9 49.5M44.3 49.5L45.8 49.5L47.3 49.5M49.7 49.5L51.2 49.5L52.7 49.5M55.1 49.5L56.6 49.5L58.1 49.5M60.5 49.5L62 49.5L63.5 49.5M65.9 49.5L67.4 49.5L68.9 49.5M71.3 49.5L72.8 49.5L74.3 49.5M74.5 51.7L74.5 53.2L74.5 54.7M74.5 57.1L74.5 58.6L74.5 60.1M74.5 62.5L74.5 64L74.4 65.5M73.9 67.8L73.4 69.3L72.8 70.6M71.4 72.6L70.4 73.7L69.4 74.8M67.5 76.2L66.2 77L64.9 77.8M62.7 78.8L61.3 79.4L59.9 79.9M57.6 80.6L56.2 81L54.7 81.3M52.4 81.1L50.9 80.7L49.5 80.3M47.2 79.6L45.8 79L44.4 78.4M42.3 77.3L41 76.5L39.8 75.7M38 74.1L36.9 73L36 71.8M34.8 69.8L34.3 68.4L33.9 66.9M33.5 64.6L33.5 63.1L33.5 61.6M33.5 59.2L33.5 57.7L33.5 56.2M33.5 53.8L33.5 52.3L33.5 50.8" fill="none" stroke="#7FE0D6" stroke-width="1.6"/>
+  <path d="M30 45H78" stroke="#1A8A8F" stroke-width="2"/>
 </svg>

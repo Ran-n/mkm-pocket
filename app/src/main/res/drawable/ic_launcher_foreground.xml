@@ -2,28 +2,29 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.606408
-+ Revised: 	2026/12/10 13:59:00.196624
++ Revised: 	2026/12/13 21:55:12.303985
 -->
 
-<!-- Two trading cards in the middle of the 108 dp adaptive-icon canvas (safe zone 66 dp): one behind, tilted, and one in front with a diamond. -->
+<!-- A luggage tag reading CM, tucked into a stitched pocket, on the 108 dp adaptive-icon canvas (safe zone 66 dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:rotation="-14" android:pivotX="54" android:pivotY="54">
-        <path
-            android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="3"
-            android:fillColor="#00000000"
-            android:pathData="M 38 30 L 62 30 Q 66 30 66 34 L 66 70 Q 66 74 62 74 L 38 74 Q 34 74 34 70 L 34 34 Q 34 30 38 30 Z" />
+    <path android:fillColor="#003C3F" android:pathData="M30 43.4Q30 42 31.4 42H76.6Q78 42 78 43.4V46H30Z" />
+    <group android:rotation="-5" android:pivotX="54" android:pivotY="46">
+    <group android:translateX="-3">
+    <path android:fillColor="#FFFFFF" android:pathData="M42.5 31L48.5 25H65.5L71.5 31V62H42.5Z" />
+    <path android:fillColor="#CFE2DF" android:pathData="M54.4 29.4a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0 -5.2 0Z" />
+    <path android:fillColor="#00696E" android:pathData="M55.6 29.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z" />
+    <group android:translateX="47.4" android:translateY="36.4" android:scaleX="0.9" android:scaleY="0.9">
+    <path android:strokeColor="#0B5A5E" android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M8.6 1.6A5 5 0 1 0 8.6 8.4M12.4 10V0L16.9 6L21.4 0V10" />
     </group>
-    <group android:rotation="8" android:pivotX="54" android:pivotY="54">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M 46 34 L 70 34 Q 74 34 74 38 L 74 74 Q 74 78 70 78 L 46 78 Q 42 78 42 74 L 42 38 Q 42 34 46 34 Z" />
-        <path
-            android:fillColor="#FF00696E"
-            android:pathData="M 58 45 L 66 56 L 58 67 L 50 56 Z" />
+    <path android:strokeColor="#FF6B4A" android:strokeWidth="1.9" android:strokeLineCap="round" android:pathData="M57 29.4C58 26.6 61.5 26 64.5 27.4S69 31 72.5 29.6" />
     </group>
+    </group>
+    <path android:fillColor="#004A4E" android:pathData="M30 45H78V64Q78 80 54 85Q30 80 30 64Z" />
+    <path android:strokeColor="#7FE0D6" android:strokeWidth="1.6" android:pathData="M33.5 49.5L35 49.5L36.5 49.5M38.9 49.5L40.4 49.5L41.9 49.5M44.3 49.5L45.8 49.5L47.3 49.5M49.7 49.5L51.2 49.5L52.7 49.5M55.1 49.5L56.6 49.5L58.1 49.5M60.5 49.5L62 49.5L63.5 49.5M65.9 49.5L67.4 49.5L68.9 49.5M71.3 49.5L72.8 49.5L74.3 49.5M74.5 51.7L74.5 53.2L74.5 54.7M74.5 57.1L74.5 58.6L74.5 60.1M74.5 62.5L74.5 64L74.4 65.5M73.9 67.8L73.4 69.3L72.8 70.6" />
+    <path android:strokeColor="#7FE0D6" android:strokeWidth="1.6" android:pathData="M71.4 72.6L70.4 73.7L69.4 74.8M67.5 76.2L66.2 77L64.9 77.8M62.7 78.8L61.3 79.4L59.9 79.9M57.6 80.6L56.2 81L54.7 81.3M52.4 81.1L50.9 80.7L49.5 80.3M47.2 79.6L45.8 79L44.4 78.4M42.3 77.3L41 76.5L39.8 75.7M38 74.1L36.9 73L36 71.8M34.8 69.8L34.3 68.4L33.9 66.9M33.5 64.6L33.5 63.1L33.5 61.6M33.5 59.2L33.5 57.7L33.5 56.2M33.5 53.8L33.5 52.3L33.5 50.8" />
+    <path android:strokeColor="#1A8A8F" android:strokeWidth="2" android:pathData="M30 45H78" />
 </vector>

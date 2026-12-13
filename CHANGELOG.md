@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/11 19:32:23.288057
++ Revised: 	2026/12/13 21:52:02.625645
 -->
 
 # Changelog
@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Changed
+- A new app icon: a white tag reading CM tucked into a stitched pocket, with its own one-colour version for Android's themed icons
 
 ## [0.2.0] - 2026-12-11
 

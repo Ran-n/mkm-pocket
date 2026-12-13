@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/11 16:32:34.910405
++ Revised: 	2026/12/13 21:52:02.544364
 -->
 
 <div align="center">
 
-<img src="assets/mkm-pocket-icon.svg" alt="mkm pocket icon: two white trading cards on teal" width="144">
+<img src="assets/mkm-pocket-icon.svg" alt="mkm pocket icon: a white tag reading CM tucked into a stitched pocket, on teal" width="144">
 
 # mkm pocket
 
