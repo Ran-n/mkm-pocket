@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/13 21:52:02.544364
++ Revised: 	2026/12/13 22:50:28.562867
 -->
 
 <div align="center">
 
-<img src="assets/mkm-pocket-icon.svg" alt="mkm pocket icon: a white tag reading CM tucked into a stitched pocket, on teal" width="144">
+<img src="assets/mkm-pocket-icon.svg" alt="mkm pocket icon: a paper tag reading CM tucked into a stitched denim pocket, on teal" width="144">
 
 # mkm pocket
 

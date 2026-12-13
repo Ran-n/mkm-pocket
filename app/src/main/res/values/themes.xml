@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.680561
-+ Revised: 	2026/12/10 13:59:00.440465
++ Revised: 	2026/12/13 22:50:28.491989
 -->
 
 <!-- The window behind the Compose screens: light here, dark in values-night, before the first frame draws. -->
@@ -11,5 +11,4 @@
         <item name="android:windowBackground">@color/window_background</item>
     </style>
     <color name="window_background">#FFF5FAFB</color>
-    <color name="launcher_background">#FF00696E</color>
 </resources>
