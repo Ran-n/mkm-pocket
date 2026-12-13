@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.606408
-+ Revised: 	2026/12/13 21:55:12.303985
++ Revised: 	2026/12/13 22:15:29.724032
 -->
 
 <!-- A luggage tag reading CM, tucked into a stitched pocket, on the 108 dp adaptive-icon canvas (safe zone 66 dp). -->
@@ -11,7 +11,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#003C3F" android:pathData="M30 43.4Q30 42 31.4 42H76.6Q78 42 78 43.4V46H30Z" />
+    <path android:fillColor="#003C3F" android:pathData="M37.5 45.2Q54 40.6 70.5 45.2Z" />
     <group android:rotation="-5" android:pivotX="54" android:pivotY="46">
     <group android:translateX="-3">
     <path android:fillColor="#FFFFFF" android:pathData="M42.5 31L48.5 25H65.5L71.5 31V62H42.5Z" />

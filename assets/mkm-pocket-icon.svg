@@ -1,12 +1,12 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:05.920295
-+ Revised: 	2026/12/13 21:55:12.376319
++ Revised: 	2026/12/13 22:15:29.754470
 -->
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="mkm pocket icon: a white tag reading CM tucked into a stitched pocket, on teal">
   <rect width="108" height="108" rx="24" fill="#00696E"/>
-  <path d="M30 43.4Q30 42 31.4 42H76.6Q78 42 78 43.4V46H30Z" fill="#003C3F"/>
+  <path d="M37.5 45.2Q54 40.6 70.5 45.2Z" fill="#003C3F"/>
   <g transform="rotate(-5 54 46) translate(-3 0)">
     <path d="M42.5 31L48.5 25H65.5L71.5 31V62H42.5Z" fill="#FFFFFF"/>
     <circle cx="57" cy="29.4" r="2.6" fill="#CFE2DF"/>
