@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------------------
+#+ Authors: 	Ran# <ran.hash@proton.me>
+#+ Created: 	2026/12/14 01:35:39.608632
+#+ Revised: 	2026/12/14 01:35:39.608632
+# ------------------------------------------------------------------------------
+
+# Text files are stored with LF and stay LF in the working copy, whatever the machine's core.autocrlf says,
+# so generated files (icons, the README SVG) never trigger line-ending warnings.
+* text=auto eol=lf
+# Windows batch files need CRLF to run.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Binary files are never converted.
+*.png binary
+*.webp binary
+*.jpg binary
+*.jar binary
+*.keystore binary
+*.jks binary
