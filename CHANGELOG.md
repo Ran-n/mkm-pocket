@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/14 01:34:30.756420
++ Revised: 	2026/12/14 04:38:49.817039
 -->
 
 # Changelog
@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- A new app icon: a card hang tag reading CM, with a printed border, a brass grommet and a string loop, tucked into a denim pocket with golden stitching and copper rivets, on an ocean-teal gradient, with its own one-colour version for Android's themed icons
+- A new app icon: a card hang tag with CM printed in bold type, with a printed border, a brass grommet and a string loop, tucked into a denim pocket with golden stitching and copper rivets, on an ocean-teal gradient, with its own one-colour version for Android's themed icons
 
 ## [0.2.0] - 2026-12-11
 

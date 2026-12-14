@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.606408
-+ Revised: 	2026/12/14 01:34:30.532019
++ Revised: 	2026/12/14 04:38:49.882832
 -->
 
 <!-- A paper tag reading CM tucked into a denim pocket (twill weave, double golden stitching, copper rivets), on the 108 dp adaptive-icon canvas (safe zone 66 dp). -->
@@ -34,9 +34,16 @@
     <path android:pathData="M55.2 29.4a1.75 1.75 0 1 0 3.5 0a1.75 1.75 0 1 0 -3.5 0Z" android:strokeColor="#7A5A1C" android:strokeWidth="0.35" />
     <path android:pathData="M55 28.2A2.3 2.3 0 0 1 57.8 27.2" android:strokeColor="#FFFFFF" android:strokeWidth="0.45" android:strokeAlpha="0.75" android:strokeLineCap="round" />
     <path android:pathData="M55.6 29.4a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0Z" android:fillColor="#1F9AA0" />
-    <group android:translateX="47.4" android:translateY="36.4" android:scaleX="0.9" android:scaleY="0.9">
-    <path android:pathData="M8.6 1.6A5 5 0 1 0 8.6 8.4M12.4 10V0L16.9 6L21.4 0V10" android:strokeColor="#1F3A6E" android:strokeWidth="3.4" android:strokeAlpha="0.92" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <group android:translateX="0.15" android:translateY="0.4">
+    <path android:pathData="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4Z" android:fillColor="#FFFFFF" android:fillAlpha="0.8" />
     </group>
+    <path android:pathData="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="35.3" android:endX="0" android:endY="45.4"><item android:offset="0" android:color="#FF2A4A85" /><item android:offset="1" android:color="#FF1A3263" /></gradient></aapt:attr></path>
+    <path android:pathData="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4Z" android:strokeColor="#0C1D3D" android:strokeWidth="0.25" android:strokeAlpha="0.35" />
+    <group android:translateX="0.15" android:translateY="0.4">
+    <path android:pathData="M68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z" android:fillColor="#FFFFFF" android:fillAlpha="0.8" />
+    </group>
+    <path android:pathData="M68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="35.3" android:endX="0" android:endY="45.4"><item android:offset="0" android:color="#FF2A4A85" /><item android:offset="1" android:color="#FF1A3263" /></gradient></aapt:attr></path>
+    <path android:pathData="M68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z" android:strokeColor="#0C1D3D" android:strokeWidth="0.25" android:strokeAlpha="0.35" />
     <group android:translateX="0.4" android:translateY="0.6">
     <path android:pathData="M57 29.4C57.4 26.2 59.4 23.2 62.4 22.9" android:strokeColor="#7A2A18" android:strokeWidth="1.9" android:strokeAlpha="0.3" android:strokeLineCap="round" />
     </group>

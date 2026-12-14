@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:05.920295
-+ Revised: 	2026/12/14 01:34:30.668952
++ Revised: 	2026/12/14 04:38:50.031602
 -->
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="mkm pocket icon: a paper tag reading CM tucked into a stitched denim pocket, on teal">
@@ -12,6 +12,7 @@
 <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#efe5cf"/></linearGradient>
 <linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a38" stop-opacity=".45"/><stop offset="1" stop-color="#0b1a38" stop-opacity="0"/></linearGradient>
 <linearGradient id="ml" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#5a4626" stop-opacity=".14"/></linearGradient>
+<linearGradient id="mi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4a85"/><stop offset="1" stop-color="#1a3263"/></linearGradient>
 <radialGradient id="mr" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".5" stop-color="#d9893f"/><stop offset="1" stop-color="#8e4f1c"/></radialGradient>
 <radialGradient id="me" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff1c4"/><stop offset="1" stop-color="#b8892f"/></radialGradient>
 <clipPath id="mc"><path d="M30 45H78V64Q78 80 54 85Q30 80 30 64Z"/></clipPath>
@@ -32,7 +33,9 @@
 <circle cx="57" cy="29.4" r="1.75" fill="none" stroke="#7a5a1c" stroke-width=".35"/>
 <path d="M55 28.2A2.3 2.3 0 0 1 57.8 27.2" fill="none" stroke="#fff" stroke-width=".45" stroke-linecap="round" opacity=".75"/>
 <circle cx="57" cy="29.4" r="1.4" fill="#1f9aa0"/>
-<g transform="translate(47.4 36.4) scale(0.9)"><path d="M8.6 1.6A5 5 0 1 0 8.6 8.4M12.4 10V0L16.9 6L21.4 0V10" fill="none" stroke="#1f3a6e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/></g>
+<path d="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4ZM68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z" fill="#fff" opacity=".8" transform="translate(.15 .4)"/>
+<path d="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4ZM68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z" fill="url(#mi)"/>
+<path d="M55.9 36.8L55 35.9L54.1 35.3L53.2 35L52.2 34.8L51.2 34.8L50.6 35L50 35.2L49.1 35.7L48.3 36.3L47.7 37.1L47.2 38L47 39L46.9 40L47 41L47.2 42L47.7 42.9L48.3 43.7L49.1 44.3L49.7 44.7L50.6 45L51.6 45.2L52.6 45.2L53.5 44.9L54.4 44.5L55.2 43.9L55.9 43.2L54 41.6L53.8 41.9L53.5 42.2L53.1 42.5L52.7 42.6L52.3 42.7L51.8 42.6L51.4 42.5L51.1 42.2L50.6 41.8L50.3 41.2L50.1 40.5L50.1 39.8L50.2 39.1L50.5 38.5L50.8 38L51.3 37.6L51.7 37.4L52.1 37.3L52.4 37.3L52.8 37.4L53.1 37.5L53.5 37.8L53.8 38.1L54 38.4ZM68.1 35.2L65.2 35.2L62.7 40.2L60.2 35.2L57.3 35.2L57.3 45.4L59.7 45.4L59.7 38.9L62.7 44.8L65.7 38.9L65.7 45.4L68.1 45.4Z" fill="none" stroke="#0c1d3d" stroke-width=".25" opacity=".35"/>
 <path d="M57 29.4C57.4 26.2 59.4 23.2 62.4 22.9" fill="none" stroke="#7a2a18" stroke-width="1.9" stroke-linecap="round" transform="translate(.4 .6)" opacity=".3"/>
 <path d="M57 29.4C57.4 26.2 59.4 23.2 62.4 22.9" fill="none" stroke="#e85d3a" stroke-width="1.7" stroke-linecap="round"/>
 <path d="M57 29.4C57.4 26.2 59.4 23.2 62.4 22.9" fill="none" stroke="#ffb199" stroke-width=".45" transform="translate(-.35 -.2)" opacity=".75"/></g>
