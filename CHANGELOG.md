@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
 ### Changed
 - A new app icon: a card hang tag with CM printed in bold type, with a printed border, a brass grommet and a string loop, tucked into a denim pocket with golden stitching and copper rivets, on an ocean-teal gradient, with its own one-colour version for Android's themed icons
 
