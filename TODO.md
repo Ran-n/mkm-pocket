@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/15 14:51:31.402459
++ Revised: 	2026/12/15 19:58:27.339505
 -->
 
 # TODO
@@ -201,12 +201,13 @@ the WebView through, and whether Cardmarket really keeps the session about
    and off.
 
 ### Done when
-- [ ] The real form is filled and pressed once by itself, and the owner is signed in.
+- [x] The real form is filled and pressed once by itself, and the owner is signed in (0.3.0, 2026-12-15).
 - [ ] A wrong password brings the form back filled and not pressed again that day.
 - [ ] The session survives an app restart.
 - [ ] A new fingerprint asks for the login again.
 - [ ] The code step gets the code by itself or with one tap of **Enter code**.
-- [ ] The chosen game opens in the account's language, and the desktop site loads.
+- [ ] The chosen game opens in the account's language.
+- [x] The desktop site loads, past the robot check (0.3.0, 2026-12-15).
 
 ## 3. Update a phone from 0.1.0 to the next release
 

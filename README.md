@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/15 14:51:31.350413
++ Revised: 	2026/12/15 19:58:27.482426
 -->
 
 <div align="center">
@@ -32,8 +32,9 @@ your fingerprint, and signs you in for you.
 </div>
 
 > [!NOTE]
-> Pre-release: every test group passes on the emulator; signing in on the
-> real Cardmarket from a real phone is still to be checked. What's planned:
+> Pre-release: every test group passes on the emulator, and on a real phone
+> the app signs in to Cardmarket by itself and shows its desktop site; the
+> rest of the phone check is still to do. What's planned:
 > [TODO.md](TODO.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 >
 > mkm pocket is an independent app. It isn't made, endorsed or supported by

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/15 14:59:04.086534
++ Revised: 	2026/12/15 19:58:27.401951
 -->
 
 # Design decisions
@@ -97,9 +97,11 @@ guards that answer each of those reasons:
 - **The switch.** Settings' **Press Log in for me** (on by default, in the
   browser preferences) turns pressing off; the fill stays.
 
-Whether Cardmarket's real form matches these rules is only known on a phone
-(TODO 2). If its form has two submit buttons, or none, the app fills and the
-person presses, as before.
+On the owner's phone (0.3.0, 2026-12-15) the real sign-in was filled and
+pressed by itself and the owner was signed in; the rest of the phone check
+(a wrong password, the code step, a restart) is TODO 2. If Cardmarket's form
+ever has two submit buttons, or none, the app fills and the person presses,
+as before.
 
 The fill script
 (`LoginFiller.kt`, its JavaScript in `FillScripts.kt`) runs when a page
@@ -220,7 +222,9 @@ view's own. Up to 0.2.1 it sent Chrome's desktop user agent (`X11; Linux
 x86_64`) and "not mobile" client hints instead; on the owner's phone
 Cloudflare's "I'm not a robot" check then never let it through (the phone
 site passed), as the page's scripts still saw a phone behind a desktop's
-name. It is applied to each new web view, also after its renderer died. A
+name. With the layout-only widening, 0.3.0 passed the check and showed the
+full site on the owner's phone (2026-12-15). It is applied to each new web
+view, also after its renderer died. A
 web view too old for document-start scripts gets only the wide viewport,
 where a page that asks for the device's width keeps its phone layout.
 
