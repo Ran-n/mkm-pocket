@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.490922
-+ Revised: 	2026/12/11 18:13:19.289601
++ Revised: 	2026/12/15 14:51:31.881904
 */
 
 /*
@@ -38,13 +38,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Runs setup, unlocking, locking and forgetting; publishes [view]. [home] says where Cardmarket opens now. */
+/** What the app tells the controller about: where Cardmarket opens now, and what follows a saved sign-in. */
+class AccessHooks(
+    val home: () -> String = { CardmarketSite.HOME },
+    val saved: () -> Unit = {},
+)
+
+/** Runs setup, unlocking, locking and forgetting; publishes [view]. [hooks] say where Cardmarket opens now. */
 class AccessController(
     private val vault: LoginVault,
     private val browserData: BrowserData,
     private val scope: CoroutineScope,
     private val log: Logger,
-    private val home: () -> String = { CardmarketSite.HOME },
+    private val hooks: AccessHooks = AccessHooks(),
 ) {
     private val mutableView = MutableStateFlow<AccessState>(AccessState.Loading)
     private var job: Job? = null
@@ -97,6 +103,8 @@ class AccessController(
             saving = null
             if (saved != null) {
                 log.info("login_saved", "kind" to kind, "has_secret" to (cleaned.totp != null))
+                // A sign-in saved (a corrected password, say; the person's own act) gets its press on the next form.
+                hooks.saved()
                 currentCoroutineContext().ensureActive()
                 openWith(cleaned)
             }
@@ -149,7 +157,7 @@ class AccessController(
     fun goHome() {
         shownUrl = null
         val current = mutableView.value
-        if (current is AccessState.Open) show(AccessState.Open(home(), ++visits))
+        if (current is AccessState.Open) show(AccessState.Open(hooks.home(), ++visits))
     }
 
     /** The web view shows [url]. */
@@ -208,7 +216,7 @@ class AccessController(
     private fun openWith(opened: CardmarketLogin) {
         login = opened
         forgetting = false
-        show(AccessState.Open(shownUrl ?: home(), ++visits))
+        show(AccessState.Open(shownUrl ?: hooks.home(), ++visits))
     }
 
     private fun lockedOrReenter(problem: Problem): AccessState =
@@ -275,7 +283,7 @@ class AccessController(
                         listOf(FieldProblem.USERNAME_IS_EMAIL),
                         Problem.APP_FAILURE,
                     )
-                login != null -> AccessState.Open(shownUrl ?: home(), ++visits, Problem.APP_FAILURE)
+                login != null -> AccessState.Open(shownUrl ?: hooks.home(), ++visits, Problem.APP_FAILURE)
                 vault.hasLogin() -> AccessState.Locked(Problem.APP_FAILURE)
                 else -> AccessState.Setup(SetupKind.FIRST, problem = Problem.APP_FAILURE)
             },

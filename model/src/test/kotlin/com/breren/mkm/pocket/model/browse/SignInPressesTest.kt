@@ -1,101 +1,172 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:09:55.384479
-+ Revised: 	2026/12/15 10:09:55.384479
++ Revised: 	2026/12/15 14:59:04.053779
 */
 
 /*
- * Pressing Log in for the person: each step at most once until a sign-in is
- * seen to work, kept across restarts, given another try when the person
- * saves a sign-in or asks for the fill, never when the switch is off.
+ * Pressing Log in for the person: Log in by itself at most once a day, the
+ * code step once and only within minutes of a pressed Log in, each press
+ * recorded before the click (a lost answer still counts) and given back
+ * when the page wasn't pressed (only the claim still open), kept across
+ * restarts, lifted when a sign-in is saved or the fill asked for, never
+ * when the switch is off; a clock set back starts the day over.
  */
 package com.breren.mkm.pocket.model.browse
 
 import com.breren.mkm.pocket.model.RecordingSink
+import com.breren.mkm.pocket.model.TestClock
 import com.breren.mkm.pocket.model.logging.LogLevel
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.time.Duration
 
 class SignInPressesTest {
     private val store = MemoryPressedStore()
     private val sink = RecordingSink()
+    private val clock = TestClock()
     private var on = true
-    private val presses = SignInPresses(store, { on }, sink.logger())
+    private val presses = make()
+
+    private fun make() = SignInPresses(store, PressRules({ on }, clock), sink.logger())
 
     @Test
     fun `a first sign-in form and its code step are both pressed`() {
-        assertTrue(presses.mayPress(SignInStep.LOGIN))
-        presses.pressed(SignInStep.LOGIN)
+        presses.claim(SignInStep.LOGIN)?.let(presses::pressed)
 
+        assertNotNull(presses.claim(SignInStep.CODE))
+        assertEquals(listOf("sign_in_pressed"), sink.events(LogLevel.INFO))
+    }
+
+    @Test
+    fun `a claim is recorded before the click, so a lost answer still counts`() {
+        presses.claim(SignInStep.LOGIN)
+
+        // No answer ever came (the page navigated first): the press is kept, here and after a restart.
+        assertEquals(SignInStep.LOGIN, store.record.step)
+        assertFalse(make().mayPress(SignInStep.LOGIN))
+    }
+
+    @Test
+    fun `Log in is pressed by itself at most once a day`() {
+        presses.claim(SignInStep.LOGIN)
+
+        clock.advance(SignInPresses.LOGIN_SPACING.minusMinutes(1))
+        assertNull(presses.claim(SignInStep.LOGIN), "a wrong password brings the form back: the person presses")
+
+        clock.advance(Duration.ofMinutes(1))
+        assertNotNull(presses.claim(SignInStep.LOGIN), "a day later, as when Cardmarket asks again after 30 days")
+    }
+
+    @Test
+    fun `the code step is pressed once, and only within minutes of a pressed Log in`() {
+        presses.claim(SignInStep.LOGIN)
+        clock.advance(SignInPresses.CODE_WINDOW.minusSeconds(1))
+        assertNotNull(presses.claim(SignInStep.CODE))
+        assertNull(presses.claim(SignInStep.CODE), "a code asked again failed")
+
+        presses.allowAgain()
+        presses.claim(SignInStep.LOGIN)
+        clock.advance(SignInPresses.CODE_WINDOW)
+        assertNull(presses.claim(SignInStep.CODE), "too long after: a payout or 2FA change confirms with a code too")
+    }
+
+    @Test
+    fun `a code claim held while its press waits lapses with the window, a Log in claim only with the switch`() {
+        val login = presses.claim(SignInStep.LOGIN)!!
+        val code = presses.claim(SignInStep.CODE)!!
+        assertTrue(presses.stillMay(code))
+
+        clock.advance(SignInPresses.CODE_WINDOW)
+        assertFalse(presses.stillMay(code), "a robot check that took too long: the code is the person's")
+        assertTrue(presses.stillMay(login))
+
+        on = false
+        assertFalse(presses.stillMay(login))
+    }
+
+    @Test
+    fun `a code page without a pressed Log in before it is left to the person`() {
+        assertNull(presses.claim(SignInStep.CODE))
+    }
+
+    @Test
+    fun `a claim the page didn't press is given back as it was`() {
+        presses.claim(SignInStep.LOGIN)?.let(presses::release)
+        assertEquals(SignInPresses.NOTHING, store.record)
+        assertTrue(presses.mayPress(SignInStep.LOGIN))
+
+        presses.claim(SignInStep.LOGIN)
+        presses.claim(SignInStep.CODE)?.let(presses::release)
+        assertEquals(SignInStep.LOGIN, store.record.step)
         assertTrue(presses.mayPress(SignInStep.CODE))
     }
 
     @Test
-    fun `a sign-in form back after its press is left to the person`() {
-        presses.pressed(SignInStep.LOGIN)
+    fun `a late answer never gives back a newer claim`() {
+        val old = presses.claim(SignInStep.LOGIN)!!
+        presses.allowAgain()
+        presses.claim(SignInStep.LOGIN)
 
-        assertFalse(presses.mayPress(SignInStep.LOGIN))
+        presses.release(old)
+
+        assertEquals(SignInStep.LOGIN, store.record.step)
     }
 
     @Test
-    fun `a code step back after its press is left to the person, and so is the sign-in form`() {
-        presses.pressed(SignInStep.LOGIN)
-        presses.pressed(SignInStep.CODE)
+    fun `a restart keeps the day, and a clock set back starts it over from now`() {
+        presses.claim(SignInStep.LOGIN)
+        assertFalse(make().mayPress(SignInStep.LOGIN))
 
-        assertFalse(presses.mayPress(SignInStep.CODE))
-        assertFalse(presses.mayPress(SignInStep.LOGIN))
+        clock.advance(Duration.ofDays(-2))
+        val restarted = make()
+        assertFalse(restarted.mayPress(SignInStep.LOGIN), "the press time ahead of the clock is moved to now")
+        assertEquals(clock.now(), store.record.loginPressedAt)
+        assertFalse(restarted.mayPress(SignInStep.CODE), "no code page is pressed on a guessed time")
+
+        clock.advance(SignInPresses.LOGIN_SPACING)
+        assertTrue(restarted.mayPress(SignInStep.LOGIN))
     }
 
     @Test
-    fun `a code step the person reached by pressing Log in themselves is pressed`() {
-        assertTrue(presses.mayPress(SignInStep.CODE))
+    fun `a clock set back closes a code page asked about first`() {
+        presses.claim(SignInStep.LOGIN)
+
+        clock.advance(Duration.ofDays(-2))
+        val restarted = make()
+
+        assertFalse(restarted.mayPress(SignInStep.CODE), "no code page is pressed on a guessed time")
+        assertEquals(SignInStep.CODE, store.record.step)
+        assertEquals(clock.now(), store.record.loginPressedAt)
     }
 
     @Test
-    fun `a restart doesn't buy another try`() {
-        presses.pressed(SignInStep.LOGIN)
-
-        val restarted = SignInPresses(store, { on }, sink.logger())
-
-        assertFalse(restarted.mayPress(SignInStep.LOGIN))
-    }
-
-    @Test
-    fun `a page without a sign-in after a press allows the next try`() {
-        presses.pressed(SignInStep.LOGIN)
-
-        presses.noSignInShown()
-
-        assertTrue(presses.mayPress(SignInStep.LOGIN))
-        assertNull(store.step)
-        assertEquals(listOf("sign_in_pressed", "sign_in_passed"), sink.events(LogLevel.INFO))
-    }
-
-    @Test
-    fun `saving a sign-in or asking for the fill allows the next try`() {
-        presses.pressed(SignInStep.LOGIN)
-        presses.pressed(SignInStep.CODE)
+    fun `a saved sign-in or a fill asked for lifts the day at once`() {
+        presses.claim(SignInStep.LOGIN)
+        presses.claim(SignInStep.CODE)
 
         presses.allowAgain()
 
         assertTrue(presses.mayPress(SignInStep.LOGIN))
-        assertTrue(presses.mayPress(SignInStep.CODE))
+        assertFalse(presses.mayPress(SignInStep.CODE), "the code waits for the next pressed Log in")
+        assertEquals(SignInPresses.NOTHING, store.record)
     }
 
     @Test
-    fun `nothing is pressed while the switch is off`() {
+    fun `nothing is claimed while the switch is off`() {
         on = false
 
-        assertFalse(presses.mayPress(SignInStep.LOGIN))
-        assertFalse(presses.mayPress(SignInStep.CODE))
+        assertNull(presses.claim(SignInStep.LOGIN))
+        assertFalse(presses.switchedOn)
+        assertEquals(SignInPresses.NOTHING, store.record)
     }
 
     @Test
-    fun `pages without a sign-in write nothing while no try is pending`() {
-        presses.noSignInShown()
+    fun `allowing again with nothing pressed writes nothing`() {
         presses.allowAgain()
 
         assertEquals(0, store.saves)
@@ -103,13 +174,13 @@ class SignInPressesTest {
     }
 
     private class MemoryPressedStore : PressedStepStore {
-        var step: SignInStep? = null
+        var record = SignInPresses.NOTHING
         var saves = 0
 
-        override fun load(): SignInStep? = step
+        override fun load(): PressRecord = record
 
-        override fun save(step: SignInStep?) {
-            this.step = step
+        override fun save(record: PressRecord) {
+            this.record = record
             saves++
         }
     }

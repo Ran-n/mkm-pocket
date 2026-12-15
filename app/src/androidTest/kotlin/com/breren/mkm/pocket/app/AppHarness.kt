@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.239139
-+ Revised: 	2026/12/11 19:06:45.297661
++ Revised: 	2026/12/15 14:51:31.712373
 */
 
 /*
@@ -82,6 +82,9 @@ class AppHarness(
         url: String,
         html: String,
     ) {
+        // The page shown now is marked, so the same address shown again is waited for as a new document, not
+        // taken for the old one still there.
+        runScript("window.mkmOldPage = true")
         // The web view's own error page for the unreachable test home can still land after this load and replace
         // it (seen now and then in full runs): the load is issued again until the page is there.
         repeat(LOAD_ATTEMPTS) {
@@ -103,7 +106,8 @@ class AppHarness(
         val end = SystemClock.uptimeMillis() + timeout
         while (SystemClock.uptimeMillis() < end) {
             settle()
-            if (webViewUrl() == url && runScript("document.readyState") == "\"complete\"") return true
+            val loaded = webViewUrl() == url && runScript("document.readyState") == "\"complete\""
+            if (loaded && runScript("window.mkmOldPage === true") == "false") return true
             SystemClock.sleep(POLL)
         }
         return false

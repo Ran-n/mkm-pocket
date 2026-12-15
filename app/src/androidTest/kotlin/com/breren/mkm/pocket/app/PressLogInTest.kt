@@ -1,17 +1,21 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:16:42.885363
-+ Revised: 	2026/12/15 11:52:29.948360
++ Revised: 	2026/12/15 14:51:31.780780
 */
 
 /*
  * Pressing Log in after the fill, in the real web view on stand-in pages
- * (FakeCardmarket.kt, where every submit is stopped and counted): the
- * sign-in form is pressed once; the same form back (a failed sign-in) is
- * filled but left to the person, until a page without a sign-in shows or
- * the person asks for the fill; the code step after it is pressed; a robot
- * check is waited for; a form with two buttons, loose fields without a
- * form, or a username the app didn't put in are never pressed.
+ * (FakeCardmarket.kt, PressPages.kt; every submit is stopped and counted):
+ * the sign-in form is pressed once; the same form back (a failed sign-in)
+ * is filled but left to the person (Log in by itself at most once a day);
+ * the person asking for the fill from the menu presses at once; the code
+ * step after it is pressed, a code page reached any other way never is; a
+ * robot check is waited for (also one still loading, without its answer
+ * field), and turning the switch off during the wait gives the press back;
+ * a hidden trap field never gets the username; a form with two buttons or
+ * a hidden one, loose fields without a form (even with a button), or a
+ * username the app didn't put in are never pressed.
  */
 package com.breren.mkm.pocket.app
 
@@ -56,20 +60,6 @@ class PressLogInTest {
     }
 
     @Test
-    fun aPageWithoutASignInLetsTheNextFormBePressed() {
-        harness.setUpAndOpen()
-        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
-        waitForSubmits("Log in pressed", 1)
-
-        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.NO_FIELDS)
-        // The last re-check, three seconds after the load, finds no sign-in.
-        Thread.sleep(RECHECKS_OVER_MILLIS)
-        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
-
-        waitForSubmits("Log in pressed again", 1)
-    }
-
-    @Test
     fun askingForTheFillPressesTheFormAgain() {
         harness.setUpAndOpen()
         harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
@@ -77,10 +67,8 @@ class PressLogInTest {
         harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
         harness.waitForField("password") { it == "\"${TEST_LOGIN.password}\"" }
 
-        harness.scenario.onActivity { activity ->
-            val browser = activity.webViews.current!!
-            browser.filler.fillAsked(browser.view, browser.view.url.orEmpty())
-        }
+        // The menu's own action, as the person taps it.
+        harness.scenario.onActivity { activity -> AppActions(activity, harness.container).fillSignIn() }
 
         waitForSubmits("Log in pressed on request", 1)
     }
@@ -103,11 +91,80 @@ class PressLogInTest {
     fun aRobotCheckIsWaitedFor() {
         harness.setUpAndOpen()
 
-        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN_WITH_CHECK)
+        harness.showPage(FakeCardmarket.LOGIN_URL, PressPages.LOGIN_WITH_CHECK)
 
         harness.waitForField("password") { it == "\"${TEST_LOGIN.password}\"" }
+        // Well past the press's own pause (0.7 s): it waits for the check.
+        Thread.sleep(BEFORE_CHECK_SOLVED_MILLIS)
         assertEquals("not before the check is solved", 0, submits())
+        harness.runScript("solveCheck()")
         waitForSubmits("Log in pressed once the check is solved", 1)
+    }
+
+    @Test
+    fun aRobotCheckStillLoadingIsWaitedFor() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, PressPages.LOGIN_CHECK_LOADING)
+
+        harness.waitForField("password") { it == "\"${TEST_LOGIN.password}\"" }
+        Thread.sleep(BEFORE_CHECK_SOLVED_MILLIS)
+        assertEquals("not while the check has no answer yet", 0, submits())
+        harness.runScript("solveCheck()")
+        waitForSubmits("Log in pressed once the check answered", 1)
+    }
+
+    @Test
+    fun aPageWithBothGetsItsCodePressedWhenLogInWasJustPressed() {
+        harness.setUpAndOpen()
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
+        waitForSubmits("Log in pressed", 1)
+        waitForSecondsLeft(MIN_SECONDS_LEFT)
+
+        harness.showPage(FakeCardmarket.CODE_URL, PressPages.LOGIN_AND_CODE)
+
+        // Log in waits out its day; the code step right after it is pressed.
+        waitForSubmits("the code pressed", 1)
+        assertEquals(SignInStep.CODE, PressedSteps.of())
+    }
+
+    @Test
+    fun aHiddenTrapFieldNeverGetsTheUsername() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, PressPages.LOGIN_WITH_TRAP)
+
+        waitForSubmits("Log in pressed", 1)
+        assertEquals("\"${TEST_LOGIN.username}\"", harness.field("username"))
+        assertEquals("\"\"", harness.field("trap"))
+    }
+
+    @Test
+    fun aCodePageNotRightAfterAPressedLogInIsLeftToThePerson() {
+        harness.setUpAndOpen()
+        waitForSecondsLeft(MIN_SECONDS_LEFT)
+
+        // A payout or a 2FA change asking to confirm with a code, or a sign-in the person pressed themselves.
+        harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE)
+
+        harness.waitForField("code") { it.trim('"').length == CODE_DIGITS }
+        Thread.sleep(RECHECKS_OVER_MILLIS)
+        assertEquals(0, submits())
+    }
+
+    @Test
+    fun turningPressingOffWhileARobotCheckWaitsStopsThePress() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, PressPages.LOGIN_WITH_CHECK)
+        // The press has claimed Log in and waits for the check.
+        waitForStep(SignInStep.LOGIN)
+        AppHarness.onMain { harness.container.browserSettings.leaveLogInToMe() }
+        harness.runScript("solveCheck()")
+
+        Thread.sleep(RECHECKS_OVER_MILLIS)
+        assertEquals(0, submits())
+        assertEquals("the waiting claim was given back", null, PressedSteps.of())
     }
 
     @Test
@@ -115,9 +172,10 @@ class PressLogInTest {
         harness.setUpAndOpen()
 
         listOf(
-            FakeCardmarket.LOGIN_TWO_BUTTONS,
+            PressPages.LOGIN_TWO_BUTTONS,
             FakeCardmarket.PASSWORD_WITHOUT_FORM,
-            FakeCardmarket.LOGIN_SOMEONE_ELSE,
+            PressPages.LOGIN_SOMEONE_ELSE,
+            PressPages.LOGIN_HIDDEN_BUTTON,
         ).forEach { page ->
             harness.showPage(FakeCardmarket.LOGIN_URL, page)
 
@@ -154,6 +212,12 @@ class PressLogInTest {
         throw AssertionError("timed out waiting for $what: ${submits()} submits")
     }
 
+    private fun waitForStep(step: SignInStep) {
+        val end = System.currentTimeMillis() + PRESS_TIMEOUT_MILLIS
+        while (PressedSteps.of() != step && System.currentTimeMillis() < end) Thread.sleep(POLL)
+        assertEquals(step, PressedSteps.of())
+    }
+
     private fun waitForSecondsLeft(seconds: Long) {
         val period = TEST_LOGIN.totp!!.periodSeconds
         while (period - Instant.now().epochSecond % period < seconds) Thread.sleep(POLL)
@@ -173,10 +237,12 @@ class PressLogInTest {
     private companion object {
         const val RECHECKS_OVER_MILLIS = 4_000L
         const val PRESS_WAIT_MILLIS = 2_000L
+        const val BEFORE_CHECK_SOLVED_MILLIS = 1_500L
+        const val CODE_DIGITS = 6
         const val MIN_SECONDS_LEFT = 10L
         const val POLL = 200L
 
-        // The robot check solves itself after 2 s, then the next wait round (1 s) presses.
+        // A press waits 0.7 s, then a robot check's round of 1 s.
         const val PRESS_TIMEOUT_MILLIS = 10_000L
     }
 }

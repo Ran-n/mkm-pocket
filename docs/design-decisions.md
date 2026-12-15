@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/15 10:18:44.616992
++ Revised: 	2026/12/15 14:59:04.086534
 -->
 
 # Design decisions
@@ -49,29 +49,51 @@ wrong password and lock the account, and hide a changed sign-in page. On
 2026-12-15 the owner asked for no taps at all, so the app now presses, with
 guards that answer each of those reasons:
 
-- **Once per step until a sign-in works** (`SignInPresses` in :model). The
-  sign-in form is pressed once; its code step once after it. The same form
-  back (a wrong password or code) is filled, never pressed: the person
-  presses it, so nothing loops. The step pressed is kept in preferences, so
-  a restart doesn't buy another try. It is cleared when a Cardmarket page,
-  three seconds after loading, holds no sign-in form and no code field (the
-  sign-in got through, or this is browsing), when the person saves a
-  sign-in (a corrected password) and when they ask for **Fill in my
-  sign-in** (they want it pressed now).
+- **Two rules that need no guess about Cardmarket's pages** (`SignInPresses`
+  in :model; the real pages can't be checked from the dev PC, so "no form"
+  can't prove a sign-in worked). **Log in** is pressed by itself at most
+  once a day: a wrong password brings the form back filled and the person
+  presses it; left alone it gets one more try a day, never a stream of
+  tries that could lock the account, while Cardmarket's own re-sign-in
+  (about every 30 days) is always pressed. **The code step** is pressed
+  once, and only within 5 minutes of a Log in the app pressed: a code page
+  reached any other way (a payout or a 2FA change asking to confirm) is the
+  person's. Saving a sign-in (only once the vault has it:
+  `AccessHooks.saved`) or **Fill in my sign-in** lets Log in be pressed at
+  once, and so its code step after it.
+- **Each press is recorded before the click** (`claim`) and written at once
+  (commit): a click whose answer is lost to the navigation it starts, or to
+  the app dying, still counts; a page that turns out not to be pressable
+  gives the claim back, and only that claim (a late answer from an earlier
+  page never gives back a newer one). The record (the step, and when Log in
+  last was) is kept in preferences, so a restart buys no try; a press time
+  ahead of the clock (set back), one that can't be read, or a step kept
+  without its time is moved to now, with the code step counted as done, and
+  a step that can't be read counts as the code step pressed: no code page is
+  pressed on a guessed time. A press waiting on a robot
+  check holds its claim and gives it back if the wait ends unpressed: the
+  page left, the switch turned off, or the app locked.
 - **Only what is surely the sign-in** (the `PRESS` script in
   `FillScripts.kt`). A real form (not loose fields) whose username and
   password fields hold exactly the saved ones, or a shown code field
-  holding the code the app put in; that form's only submit button (two:
-  which one signs in is a guess); Cardmarket over https, checked again at
-  the moment of the press. A username someone else typed is never pressed.
+  holding the code the app put in; that form's only submit button, shown
+  (two: which one signs in is a guess; a hidden one means the page signs in
+  some other way); Cardmarket over https, checked again at the moment of the
+  press. A username someone else typed is never pressed, and a hidden text
+  field before the password (a trap for robots) never gets the username
+  while a shown one is there. A username or password the app put in is
+  remembered on its field, so a corrected saved sign-in replaces it.
   It clicks the button rather than submitting the form, so the page's own
   handlers run as on a tap.
 - **Robot checks are the person's.** While a Cloudflare Turnstile,
-  reCAPTCHA or hCaptcha answer on the page is empty, or the button is
-  disabled, the press waits (up to about 30 seconds, then the person
-  presses). The app never touches the check itself.
-- **A code close to its end isn't pressed** (under 5 seconds left): the next
-  code is put in when it expires, and that one is pressed.
+  reCAPTCHA or hCaptcha answer anywhere on the page is empty, while such a
+  check is drawn but its answer field isn't there yet, or while the button
+  is disabled, the press waits (up to about 30 seconds, then the person
+  presses). The switch is checked again on every try, so turning it off
+  stops a waiting press. The app never touches the check itself.
+- **A code close to its end isn't pressed** (under 5 seconds left): the
+  press waits for the next code, which is put in when the old one expires,
+  and presses that one.
 - **The switch.** Settings' **Press Log in for me** (on by default, in the
   browser preferences) turns pressing off; the fill stays.
 

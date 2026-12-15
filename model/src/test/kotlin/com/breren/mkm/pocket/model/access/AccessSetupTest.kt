@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.425473
-+ Revised: 	2026/12/10 13:59:06.425473
++ Revised: 	2026/12/15 14:51:31.977016
 */
 
 /*
@@ -45,6 +45,7 @@ class AccessSetupTest {
             listOf(FieldProblem.USERNAME_EMPTY, FieldProblem.PASSWORD_EMPTY, FieldProblem.SECRET_NOT_BASE32)
         assertEquals(AccessState.Setup(SetupKind.FIRST, draft, expected), harness.state())
         assertNull(harness.vault.saved)
+        assertEquals(0, harness.saves, "no saved hook")
     }
 
     @Test
@@ -57,6 +58,7 @@ class AccessSetupTest {
         assertTrue(harness.state() is AccessState.Open)
         assertEquals(Samples.login, harness.vault.saved)
         assertEquals(Samples.login, controller.login)
+        assertEquals(1, harness.saves, "the saved hook ran once")
     }
 
     @Test
@@ -69,6 +71,7 @@ class AccessSetupTest {
 
         assertEquals(AccessState.Setup(SetupKind.FIRST, Samples.login, problem = Problem.CANCELLED), harness.state())
         assertNull(controller.login)
+        assertEquals(0, harness.saves, "no saved hook")
     }
 
     @Test

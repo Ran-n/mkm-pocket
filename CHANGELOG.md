@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/15 10:18:44.694771
++ Revised: 	2026/12/15 14:12:08.350297
 -->
 
 # Changelog
@@ -12,8 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Added
-- The app presses Log in for you once it has filled in your sign-in, and the code page's button once it has put the code in: once per step, so if Cardmarket asks again (a wrong password or code) you press it yourself and it never loops into a locked account; it waits while Cardmarket's "I'm not a robot" check is unticked, presses only a form with a single button holding exactly your saved sign-in, and Settings › Press Log in for me turns it off; Fill in my sign-in fills and presses again
+- The app presses Log in for you once it has filled in your sign-in, and the code page's button once it has put the code in: Log in at most once a day by itself and the code page only right after it, so if Cardmarket asks again the same day (a wrong password or code) you press it yourself and it never loops into a locked account; it waits while Cardmarket's "I'm not a robot" check is unticked, presses only a form with a single shown button holding exactly your saved sign-in, and never a code page that doesn't follow a Log in it pressed (confirming a payout or a 2FA change stays yours); Settings › Press Log in for me turns it off; Fill in my sign-in, or saving your sign-in, lets it press again
+
+### Changed
+- The sign-in screen says the app taps Log in for you, and that Settings can turn it off
+- A corrected password you save replaces the old one the app had already typed into Cardmarket's form
 
 ### Fixed
 - Desktop site no longer gets stuck on Cardmarket's "I'm not a robot" check: it keeps the phone's own browser identity and only lays the pages out at a computer's width (it used to claim to be a desktop computer, which the check refused)

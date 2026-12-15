@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.599920
-+ Revised: 	2026/12/15 10:16:43.285461
++ Revised: 	2026/12/15 14:51:32.097868
 */
 
 /*
@@ -10,10 +10,10 @@
  * (docs/design-decisions.md, "Filling, then pressing Log in once"). Which
  * fields and buttons count is FillScripts'. A press waits while a robot
  * check is unsolved (up to about half a minute), and is dropped when the
- * page changes; a code with less than a few seconds left isn't pressed (the
- * next one is, once it is put in). The last re-check of a page that holds
- * no sign-in form and no code field tells SignInPresses the sign-in got
- * through.
+ * page changes or the switch is turned off meanwhile; a code with less than
+ * a few seconds left isn't pressed (the next one is, once it is put in).
+ * Each try is recorded before the click, so a click whose answer is lost to
+ * the navigation it starts still counts; a lock while it waits ends it.
  *
  * Runs when a page finishes loading, when its address changes without a
  * load (a page that swaps its own content), and again a few times shortly
@@ -35,6 +35,7 @@ import android.os.Looper
 import android.webkit.WebView
 import com.breren.mkm.pocket.model.browse.CardmarketSite
 import com.breren.mkm.pocket.model.browse.FillValues
+import com.breren.mkm.pocket.model.browse.PressClaim
 import com.breren.mkm.pocket.model.browse.SignInPresses
 import com.breren.mkm.pocket.model.browse.SignInStep
 import com.breren.mkm.pocket.model.logging.Logger
@@ -63,6 +64,9 @@ class LoginFiller(
     private var refreshes = 0
     private var pressing = false
 
+    // A claim held while a press waits (a robot check, a fresh code): given back if the wait is abandoned.
+    private var waitingClaim: PressClaim? = null
+
     // Bumped by stop(): a script answer that arrives later belongs to a page or view that is gone.
     private var generation = 0
 
@@ -77,12 +81,7 @@ class LoginFiller(
             source.values()?.takeIf { CardmarketSite.isCardmarket(url) }
                 ?: return codeField(CodeField.NOT_ASKED)
         run(view, values) { answer -> afterFill(view, url, values, answer) }
-        RECHECK_MILLIS.dropLast(1).forEach { delay -> handler.postDelayed({ recheck(view, url) }, delay) }
-        // Seconds after the page loaded, no form drawn late either: the sign-in got through, or this is browsing.
-        handler.postDelayed(
-            { recheck(view, url) { answer -> if (!answer.asks) presses.noSignInShown() } },
-            RECHECK_MILLIS.last(),
-        )
+        RECHECK_MILLIS.forEach { delay -> handler.postDelayed({ recheck(view, url) }, delay) }
     }
 
     /** The person asked for the fill: the form gets its press again, then is filled. */
@@ -120,6 +119,9 @@ class LoginFiller(
 
     private fun halt() {
         handler.removeCallbacksAndMessages(null)
+        // A press still waiting never clicked: its claim goes back. One already sent stays (it may have clicked).
+        waitingClaim?.let(presses::release)
+        waitingClaim = null
         refreshes = 0
         pressing = false
         generation++
@@ -128,7 +130,6 @@ class LoginFiller(
     private fun recheck(
         view: WebView,
         url: String,
-        settled: (Answer) -> Unit = {},
     ) {
         val values = source.values() ?: return
         if (view.url != url) return
@@ -136,8 +137,7 @@ class LoginFiller(
             // Both ways: a code field drawn late brings Enter code, one taken away removes it.
             codeField(answer.codeField)
             if (answer.filled == FillResult.CODE && refreshes == 0) keepCodeFresh(view, url, values)
-            answer.ready?.let { pressLater(view, url, values, it) }
-            settled(answer)
+            pressLater(view, url, values, answer.ready)
         }
     }
 
@@ -149,7 +149,7 @@ class LoginFiller(
     ) {
         codeField(answer.codeField)
         if (answer.filled == FillResult.CODE) keepCodeFresh(view, url, values)
-        answer.ready?.let { pressLater(view, url, values, it) }
+        pressLater(view, url, values, answer.ready)
     }
 
     // One press at a time, after a short pause (the page's own scripts react to the fill first).
@@ -157,35 +157,88 @@ class LoginFiller(
         view: WebView,
         url: String,
         values: FillValues,
-        step: SignInStep,
+        ready: List<SignInStep>,
     ) {
-        if (pressing || !presses.mayPress(step)) return
-        val secondsLeft = values.code?.secondsLeft ?: 0L
-        if (step == SignInStep.CODE && secondsLeft < MIN_CODE_SECONDS) return
+        if (pressing) return
+        // A page holding both (a sign-in form and a code field): the first step that may be pressed now.
+        val step = ready.firstOrNull(presses::mayPress) ?: return
         pressing = true
         val job = Press(view, url, values, step)
         handler.postDelayed({ press(job, waited = 0) }, PRESS_DELAY_MILLIS)
     }
 
+    // The step is claimed before the first click (SignInPresses): a click whose answer is lost to the navigation
+    // it starts still counts. The claim is held while the press waits (a robot check can take half a minute) and
+    // given back only if it ends unpressed; the switch is checked again on every try.
     private fun press(
         job: Press,
         waited: Int,
     ) {
-        if (job.view.url != job.url || !CardmarketSite.isCardmarket(job.url)) return run { pressing = false }
-        val started = generation
-        job.view.evaluateJavascript("${FillScripts.PRESS}(${job.payload()})") { text ->
-            if (started != generation) return@evaluateJavascript
-            val answer = text?.trim('"')
+        val held = waitingClaim.also { waitingClaim = null }
+        // Still on the page, and the app still unlocked: a lock while a robot check waits ends the press.
+        val onPage = job.view.url == job.url && CardmarketSite.isCardmarket(job.url) && source.values() != null
+        // Gone from the page or switched off: a held claim goes back; never claimed (a step already tried): nothing.
+        // A held claim is checked again (the switch, the code step's window); a new one is checked by claim().
+        val claim =
             when {
-                answer == "pressed" -> presses.pressed(job.step).also { pressing = false }
-                answer == "waiting" && waited < MAX_WAITS ->
-                    handler.postDelayed({ press(job, waited + 1) }, WAIT_MILLIS)
-                else -> {
-                    pressing = false
-                    log.info("sign_in_not_pressed", "step" to job.step, "reason" to (answer ?: "no_answer"))
-                }
-            }
+                !onPage -> null
+                held != null -> held.takeIf(presses::stillMay)
+                else -> presses.claim(job.step)
+            } ?: return giveUp(held, job, if (onPage) "not_allowed" else "page_left")
+        // A code close to its end waits for the next one, which keepCodeFresh puts in.
+        val now = withCurrentCode(job) ?: return afterUnpressed(job, claim, "waiting", waited)
+        val started = generation
+        now.view.evaluateJavascript("${FillScripts.PRESS}(${now.payload()})") { text ->
+            answered(now, claim, text?.trim('"')?.takeUnless { it == "null" }, waited.takeIf { started == generation })
         }
+    }
+
+    // [waited] is null for a press of an earlier page that answers late: it leaves this page's own press alone.
+    private fun answered(
+        job: Press,
+        claim: PressClaim,
+        answer: String?,
+        waited: Int?,
+    ) {
+        when (answer) {
+            "pressed" -> presses.pressed(claim)
+            // Kept as pressed: the click may well have happened.
+            null -> log.warn("sign_in_press_unanswered", "step" to job.step)
+            else -> if (waited != null) return afterUnpressed(job, claim, answer, waited) else presses.release(claim)
+        }
+        if (waited != null) pressing = false
+    }
+
+    private fun afterUnpressed(
+        job: Press,
+        claim: PressClaim,
+        answer: String,
+        waited: Int,
+    ) {
+        if (answer == "waiting" && waited < MAX_WAITS) {
+            waitingClaim = claim
+            handler.postDelayed({ press(job, waited + 1) }, WAIT_MILLIS)
+            return
+        }
+        giveUp(claim, job, answer)
+    }
+
+    private fun giveUp(
+        claim: PressClaim?,
+        job: Press,
+        reason: String,
+    ) {
+        claim?.let(presses::release)
+        pressing = false
+        log.info("sign_in_not_pressed", "step" to job.step, "reason" to reason)
+    }
+
+    // The code step with the code of this moment, while it has a few seconds to spare; null until the next one.
+    private fun withCurrentCode(job: Press): Press? {
+        if (job.step != SignInStep.CODE) return job
+        val values = source.values() ?: return null
+        val code = values.code ?: return null
+        return if (code.secondsLeft >= MIN_CODE_SECONDS) Press(job.view, job.url, values, job.step) else null
     }
 
     /** One press: the page it is for, the values that must still be in its fields, and the step. */
@@ -217,7 +270,7 @@ class LoginFiller(
                     codeField(answer.codeField)
                     if (answer.filled == FillResult.CODE) keepCodeFresh(view, url, next)
                     // A code too close to its end wasn't pressed: the fresh one is.
-                    answer.ready?.let { pressLater(view, url, next, it) }
+                    pressLater(view, url, next, answer.ready)
                 }
             }
         }, (code.secondsLeft + 1) * MILLIS)
@@ -248,8 +301,7 @@ class LoginFiller(
     private class Answer(
         val filled: FillResult,
         val codeField: CodeField,
-        val asks: Boolean,
-        val ready: SignInStep? = null,
+        val ready: List<SignInStep> = emptyList(),
     )
 
     // A page that broke the script answers null: nothing filled, no code asked.
@@ -262,22 +314,19 @@ class LoginFiller(
                     "code" -> FillResult.CODE
                     else -> FillResult.NOTHING
                 }
+            val names = json.optJSONArray("ready")
             val ready =
-                when (json.optString("ready")) {
-                    "login" -> SignInStep.LOGIN
-                    "code" -> SignInStep.CODE
-                    else -> null
+                List(names?.length() ?: 0) { names!!.optString(it) }.mapNotNull { name ->
+                    SignInStep.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 }
             Answer(
                 filled,
                 if (json.optBoolean("codeField")) CodeField.ASKED else CodeField.NOT_ASKED,
-                // A page whose answer can't be read is taken as asking: it never clears a pending press.
-                json.optBoolean("asks", true),
                 ready,
             )
         } catch (_: JSONException) {
             log.warn("fill_unanswered")
-            Answer(FillResult.NOTHING, CodeField.NOT_ASKED, asks = true)
+            Answer(FillResult.NOTHING, CodeField.NOT_ASKED)
         }
 
     private companion object {

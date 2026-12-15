@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/15 10:18:44.526871
++ Revised: 	2026/12/15 14:51:31.350413
 -->
 
 <div align="center">
@@ -48,9 +48,9 @@ session runs out, and then you need your password and your authenticator app
 at the same time. mkm pocket removes that step.
 
 - **Stays signed in.** Cardmarket's own session is kept between runs, as in a browser; locking the app never signs you out.
-- **Signs you back in by itself.** When Cardmarket asks again, the app fills in your username, password and the current authenticator code and presses **Log in**, once.
+- **Signs you back in by itself.** When Cardmarket asks again, the app fills in your username, password and the current authenticator code and presses **Log in**, at most once a day by itself.
 - **Locked with your fingerprint.** Your sign-in is sealed with a key in the phone's secure hardware that only your fingerprint, face or screen lock opens.
-- **Never loops on a wrong password.** It presses each step once; if Cardmarket asks again, you press it, so a wrong password can't lock your account. Settings can turn the pressing off.
+- **Never loops on a wrong password.** By itself it presses Log in at most once a day; if Cardmarket asks again sooner, you press it, so a wrong password can't lock your account. Settings can turn the pressing off.
 - **Only on Cardmarket.** The sign-in is typed into Cardmarket's own pages over HTTPS, never anywhere else.
 - **Updates itself.** A new version is checked against its signature before Android installs it.
 
@@ -161,8 +161,8 @@ If your account doesn't use codes, leave the field empty.
 
 It does: once the form holds your sign-in, it presses **Log in** once, and
 the code page's button once. If Cardmarket asks again (a wrong password, a
-changed page), you press it yourself, so the app never loops into a locked
-account. A robot check is left to you; the app waits for it. **Settings ›
+changed page) the same day, you press it yourself: by itself the app presses
+Log in at most once a day, so it never loops into a locked account. A robot check is left to you; the app waits for it. **Settings ›
 Press Log in for me** turns the pressing off.
 
 </details>

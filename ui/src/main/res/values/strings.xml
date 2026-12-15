@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/15 12:36:40.551737
++ Revised: 	2026/12/15 14:51:31.474847
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -140,7 +140,7 @@
     <string name="settings_desktop">Show Cardmarket\'s desktop site</string>
     <string name="settings_desktop_help">The full site as on a computer, instead of the phone version. Also in the bar above Cardmarket.</string>
     <string name="settings_press">Press Log in for me</string>
-    <string name="settings_press_help">After filling in your sign-in, the app presses Log in, and the code step\'s button, once. If Cardmarket asks again, you press it.</string>
+    <string name="settings_press_help">After filling in your sign-in, the app presses Log in, and the code step\'s button right after it. By itself it presses Log in at most once a day: if Cardmarket asks again the same day, you press it.</string>
     <string name="settings_kept">Forget my sign-in leaves these settings as they are.</string>
 
     <string name="about_title">About mkm pocket</string>

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/15 10:16:43.130944
++ Revised: 	2026/12/15 14:51:31.848359
 */
 
 /*
@@ -17,12 +17,14 @@ import android.content.Context
 import android.webkit.CookieManager
 import com.breren.mkm.pocket.model.about.AboutInfo
 import com.breren.mkm.pocket.model.access.AccessController
+import com.breren.mkm.pocket.model.access.AccessHooks
 import com.breren.mkm.pocket.model.access.AccessState
 import com.breren.mkm.pocket.model.browse.BrowserSettingsController
 import com.breren.mkm.pocket.model.browse.CardmarketPages
 import com.breren.mkm.pocket.model.browse.CardmarketSite
 import com.breren.mkm.pocket.model.browse.FillValues
 import com.breren.mkm.pocket.model.browse.LoginFill
+import com.breren.mkm.pocket.model.browse.PressRules
 import com.breren.mkm.pocket.model.browse.SignInPresses
 import com.breren.mkm.pocket.model.lock.LockPolicy
 import com.breren.mkm.pocket.model.logging.LogLevel
@@ -116,11 +118,14 @@ class PocketContainer(
         )
     val pages = CardmarketPages(config.site)
 
-    /** Whether the app presses Log in after the fill: once per step until a sign-in is seen to work. */
+    /** Whether the app presses Log in after the fill: by itself once a day, its code step once within 5 minutes. */
     val signInPresses =
         SignInPresses(
-            PreferencesPressedStepStore(app.getSharedPreferences("browser", Context.MODE_PRIVATE)),
-            { browserSettings.settings.value.pressLogIn },
+            PreferencesPressedStepStore(
+                app.getSharedPreferences("browser", Context.MODE_PRIVATE),
+                log.child("sign_in"),
+            ),
+            PressRules({ browserSettings.settings.value.pressLogIn }, WallClock),
             log.child("sign_in"),
         )
 
@@ -128,9 +133,16 @@ class PocketContainer(
     val browserData = WebViewBrowserData(app, log.child("browser"))
 
     val access =
-        AccessController(vault, browserData, scope, log.child("access")) {
-            pages.home(browserSettings.settings.value.game)
-        }
+        AccessController(
+            vault,
+            browserData,
+            scope,
+            log.child("access"),
+            AccessHooks(
+                home = { pages.home(browserSettings.settings.value.game) },
+                saved = signInPresses::allowAgain,
+            ),
+        )
 
     private val copy =
         RunningCopy(

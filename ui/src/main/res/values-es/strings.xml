@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/15 12:36:40.586953
++ Revised: 	2026/12/15 14:51:31.509848
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -140,7 +140,7 @@
     <string name="settings_desktop">Mostrar la versión PC de Cardmarket</string>
     <string name="settings_desktop_help">La web completa, como en un PC, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
     <string name="settings_press">Pulsar Iniciar sesión por mí</string>
-    <string name="settings_press_help">Tras rellenar tu inicio de sesión, la app pulsa Iniciar sesión, y el botón del paso del código, una vez. Si Cardmarket vuelve a pedirlo, lo pulsas tú.</string>
+    <string name="settings_press_help">Tras rellenar tu inicio de sesión, la app pulsa Iniciar sesión, y justo después el botón del paso del código. Por sí sola pulsa Iniciar sesión como mucho una vez al día: si Cardmarket vuelve a pedirlo ese mismo día, lo pulsas tú.</string>
     <string name="settings_kept">Olvidar mi inicio de sesión deja estos ajustes como están.</string>
 
     <string name="about_title">Acerca de mkm pocket</string>

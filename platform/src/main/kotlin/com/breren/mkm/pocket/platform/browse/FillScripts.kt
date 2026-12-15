@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:32:54.345928
-+ Revised: 	2026/12/15 10:16:43.324108
++ Revised: 	2026/12/15 14:51:32.053014
 */
 
 /*
@@ -15,9 +15,14 @@
  *   code the app put in;
  * - whose only submit button it is (two buttons: which one signs in is a
  *   guess, so the person presses);
- * - once no robot check (Cloudflare Turnstile, reCAPTCHA, hCaptcha) on the
- *   page waits unsolved and the button is enabled: until then it answers
- *   "waiting".
+ * - that is shown;
+ * - once no robot check (Cloudflare Turnstile, reCAPTCHA, hCaptcha) anywhere
+ *   on the page waits unsolved, a drawn check without its answer field yet
+ *   included, and the button is enabled: until then it answers "waiting".
+ * A username or password the app put in is remembered on its field, so a
+ * corrected saved sign-in replaces it; what the person typed never is. A
+ * hidden text field before the password (a trap for robots) never gets the
+ * username while a shown one is there.
  * It clicks rather than submits, so the page's own button handlers run as
  * on a tap.
  *
@@ -120,14 +125,40 @@ internal object FillScripts {
             var t = lower(i.type);
             return t === 'text' || t === 'email';
           });
-          return { form: field.form, user: before[before.length - 1], password: field, inputs: inputs };
+          // A shown field first: a hidden one before it (a trap for robots) never gets the username.
+          var shown = before.filter(visible);
+          var user = shown[shown.length - 1] || before[before.length - 1];
+          return { form: field.form, user: user, password: field, inputs: inputs };
         }
         function signIns() { return inputsOf(document).map(signInOf).filter(Boolean); }
+        // A robot check on the page (Cloudflare's challenge page or Turnstile, reCAPTCHA, hCaptcha).
+        var robotCheck = '#challenge-form, #challenge-stage, .cf-turnstile, [name="cf-turnstile-response"], ' +
+          '.g-recaptcha, [name="g-recaptcha-response"], .h-captcha, [name="h-captcha-response"], ' +
+          '[data-sitekey]';
+        var checkAnswers = '[name="cf-turnstile-response"], [name="g-recaptcha-response"], [name="h-captcha-response"]';
+        // Unsolved while any check's answer is empty, or a check is drawn and no answer exists yet (its widget
+        // adds the answer field only once it has loaded), wherever on the page it sits.
+        function checkUnsolved() {
+          var answers = Array.prototype.slice.call(document.querySelectorAll(checkAnswers));
+          if (answers.some(function (a) { return a.value === ''; })) return true;
+          return answers.length === 0 && document.querySelector(robotCheck) !== null;
+        }
+        // A value the app put in is remembered on the field, so a corrected saved value replaces it.
+        function putOwn(input, value) {
+          put(input, value);
+          input.mkmValue = value;
+        }
+        function replaceable(input, value) {
+          // Emptied by the person, who is in it: they are typing.
+          if (input.value === '') return document.activeElement !== input || input.mkmValue === undefined;
+          return input.mkmValue !== undefined && input.value === input.mkmValue && input.value !== value;
+        }
         // What could be pressed now: a shown sign-in form holding the saved login, or a shown code field holding
         // the code the app put in, each in a real form.
         function loginReady(v) {
           return signIns().filter(function (s) {
-            return s.form && s.user && visible(s.password) && s.user.value === v.u && s.password.value === v.p;
+            return s.form && s.user && visible(s.user) && visible(s.password) &&
+              s.user.value === v.u && s.password.value === v.p;
           })[0] || null;
         }
         function codeReady(v) {
@@ -140,8 +171,7 @@ internal object FillScripts {
 
     /**
      * Fills the sign-in and sure code fields; answers `{"filled": "login"|"code"|"none", "codeField": bool,
-     * "asks": bool, "ready": "login"|"code"|"none"}`: [asks] when the page holds a sign-in form or a sure code
-     * field at all, [ready] what PRESS could press now.
+     * "ready": ["login", "code"]}`: [ready] lists what PRESS could press now (none, either or both).
      */
     val FILL =
         """
@@ -153,10 +183,11 @@ internal object FillScripts {
           var filled = 'none';
           var forms = signIns();
           forms.forEach(function (s) {
-            if (s.user && s.user.value === '') { put(s.user, v.u); filled = 'login'; }
-            if (s.password.value === '') { put(s.password, v.p); filled = 'login'; }
+            if (s.user && replaceable(s.user, v.u)) { putOwn(s.user, v.u); filled = 'login'; }
+            if (replaceable(s.password, v.p)) { putOwn(s.password, v.p); filled = 'login'; }
             s.inputs.forEach(function (i) {
-              if (i.type !== 'checkbox' || i.checked || !/remember|stay|keep|persist/i.test(i.name + ' ' + i.id)) return;
+              var remember = /remember|stay|keep|persist/i.test(i.name + ' ' + i.id);
+              if (i.type !== 'checkbox' || i.checked || !remember) return;
               i.checked = true;
               i.dispatchEvent(new Event('change', { bubbles: true }));
             });
@@ -179,11 +210,13 @@ internal object FillScripts {
               }
             });
           }
-          var ready = loginReady(v) ? 'login' : (codeReady(v) ? 'code' : 'none');
+          // Both when the page holds both: the app presses the first one its rules allow.
+          var ready = [];
+          if (loginReady(v)) ready.push('login');
+          if (codeReady(v)) ready.push('code');
           return {
             filled: filled,
             codeField: sure.some(visible) || codeFields(likelyCode).length > 0,
-            asks: forms.length > 0 || sure.length > 0,
             ready: ready
           };
         })
@@ -219,17 +252,14 @@ internal object FillScripts {
           var target = v.step === 'login' ? loginReady(v) : codeReady(v);
           if (!target) return 'changed';
           var form = target.form;
-          var checks = 'input[name="cf-turnstile-response"], [name="g-recaptcha-response"], [name="h-captcha-response"]';
-          var unsolved = Array.prototype.slice.call(document.querySelectorAll(checks)).some(function (c) {
-            return (!c.form || c.form === form) && c.value === '';
-          });
-          if (unsolved) return 'waiting';
+          if (checkUnsolved()) return 'waiting';
           var buttons = Array.prototype.slice.call(document.querySelectorAll('button, input')).filter(function (b) {
             if (b.form !== form) return false;
             var t = lower(b.type);
             return b.tagName === 'BUTTON' ? t === 'submit' : t === 'submit' || t === 'image';
           });
-          if (buttons.length !== 1) return 'unsure';
+          // A hidden button is no Log in the person could see: the page signs in some other way.
+          if (buttons.length !== 1 || !visible(buttons[0])) return 'unsure';
           if (buttons[0].disabled) return 'waiting';
           buttons[0].click();
           return 'pressed';

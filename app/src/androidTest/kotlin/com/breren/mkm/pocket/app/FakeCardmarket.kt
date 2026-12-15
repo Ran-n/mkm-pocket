@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.428071
-+ Revised: 	2026/12/15 10:16:42.973235
++ Revised: 	2026/12/15 14:51:31.746420
 */
 
 /*
@@ -22,7 +22,7 @@ object FakeCardmarket {
     const val CODE_URL = "https://www.cardmarket.com/en/OnePiece/TwoFactor"
     const val OTHER_SITE_URL = "https://phishing.example/en/OnePiece/Login"
 
-    private const val SUBMIT_GUARD =
+    const val SUBMIT_GUARD =
         "<script>document.addEventListener('submit', function (e) {" +
             " e.preventDefault(); window.submitted = true; window.submits++; });" +
             "window.submitted = false; window.submits = 0;</script>"
@@ -381,6 +381,7 @@ object FakeCardmarket {
         <form action="https://phishing.example/collect"><input type="text" name="name" id="foreign-user"></form>
         <input type="text" name="username" id="username">
         <input type="password" name="userPassword" id="password">
+        <button type="button" onclick="window.submits++">Log in</button>
         $SUBMIT_GUARD
         </body></html>
         """.trimIndent()
@@ -412,46 +413,4 @@ object FakeCardmarket {
 
     /** A page with no field to type a code into. */
     val NO_FIELDS = "<html><body><p>Nothing to fill.</p>$SUBMIT_GUARD</body></html>"
-
-    /** The sign-in form with two submit buttons: which one signs in is a guess, so it is never pressed. */
-    val LOGIN_TWO_BUTTONS =
-        """
-        <html><body>
-        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
-          <input type="text" name="username" id="username">
-          <input type="password" name="userPassword" id="password">
-          <button type="submit" name="login">Log in</button>
-          <button type="submit" name="register">Create an account</button>
-        </form>
-        $SUBMIT_GUARD
-        </body></html>
-        """.trimIndent()
-
-    /** The sign-in form with a robot check (Turnstile) that solves itself after two seconds. */
-    val LOGIN_WITH_CHECK =
-        """
-        <html><body>
-        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
-          <input type="text" name="username" id="username">
-          <input type="password" name="userPassword" id="password">
-          <input type="hidden" name="cf-turnstile-response" id="check" value="">
-          <button type="submit">Log in</button>
-        </form>
-        <script>setTimeout(function () { document.getElementById('check').value = 'solved'; }, 2000);</script>
-        $SUBMIT_GUARD
-        </body></html>
-        """.trimIndent()
-
-    /** The sign-in form with another username already typed in: the app's password goes in, nothing is pressed. */
-    val LOGIN_SOMEONE_ELSE =
-        """
-        <html><body>
-        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
-          <input type="text" name="username" id="username" value="someone-else">
-          <input type="password" name="userPassword" id="password">
-          <button type="submit">Log in</button>
-        </form>
-        $SUBMIT_GUARD
-        </body></html>
-        """.trimIndent()
 }

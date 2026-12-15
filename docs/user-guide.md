@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/15 10:18:44.576584
++ Revised: 	2026/12/15 14:12:08.177599
 -->
 
 # User guide
@@ -66,13 +66,16 @@ purpose, and the app asks for your sign-in again.
 When Cardmarket shows its sign-in page, the app fills in your username and
 password and ticks "remember me" as soon as the page has loaded; on the code
 page it puts in the current code, and a new one each time it expires. Then
-it presses **Log in** (and the code page's button) for you, once. If
-Cardmarket shows its "I'm not a robot" check, tick it: the app waits for it,
-then presses. If Cardmarket asks again after that (a wrong password, say),
-the form is filled but you press it yourself, so a wrong password never
-loops into a locked account. If a field stays empty (the page changed after
-loading), open the menu (top right) and press **Fill in my sign-in**: it
-fills the form again and presses it once more. **Settings › Press Log in for
+it presses **Log in** for you, and the code page's button right after it.
+If Cardmarket shows its "I'm not a robot" check, tick it: the app waits for
+it, then presses. By itself the app presses **Log in** at most once a day:
+if Cardmarket asks again the same day (a wrong password, say), the form is
+filled but you press it yourself, so a wrong password never loops into a
+locked account. A code page that doesn't come right after a Log in the app
+pressed (confirming a payout, say) is always yours to press. If a field
+stays empty (the page changed after loading), open the menu (top right) and
+press **Fill in my sign-in**: it fills the form again and, on the sign-in
+form, presses Log in again at once. **Settings › Press Log in for
 me** turns the pressing off.
 
 The code isn't shown all the time: only while Cardmarket's page asks for a
@@ -98,7 +101,7 @@ Cardmarket's robot check lets it through as on the phone layout.
 
 | Item | What it does |
 |---|---|
-| **Fill in my sign-in** | Fills in Cardmarket's sign-in form again and presses it once more (it is filled when the page loads) |
+| **Fill in my sign-in** | Fills in Cardmarket's sign-in form again and presses Log in again at once (it is filled when the page loads) |
 | **Enter the code** | Types the current code into the field you are in, or the page's code field |
 | **Copy the code** | Copies the current code (hidden from the clipboard preview) |
 | **Reload the page** | Reloads the page |

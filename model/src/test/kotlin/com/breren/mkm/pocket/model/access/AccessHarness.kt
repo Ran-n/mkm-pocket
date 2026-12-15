@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.246957
-+ Revised: 	2026/12/11 18:13:19.365412
++ Revised: 	2026/12/15 14:51:31.945447
 */
 
 /*
@@ -85,7 +85,8 @@ class AccessHarness {
     val sink = RecordingSink()
     val vault = MemoryVault()
     val browserData = CountingBrowserData()
-    val controller = AccessController(vault, browserData, scope, sink.logger())
+    var saves = 0
+    val controller = AccessController(vault, browserData, scope, sink.logger(), AccessHooks(saved = { saves++ }))
 
     /** The state once every launched flow has run. */
     fun state(): AccessState {

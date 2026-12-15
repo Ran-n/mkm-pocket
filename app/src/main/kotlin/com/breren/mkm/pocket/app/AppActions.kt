@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.694788
-+ Revised: 	2026/12/15 10:16:43.050390
++ Revised: 	2026/12/15 14:51:31.813234
 */
 
 /*
@@ -11,8 +11,8 @@
  * BrowserSettingsController (a new game opens its page), page and question
  * changes to the activity's view state, the fill, the code and reload to
  * the web view, the code to the clipboard on request, links to the browser.
- * Saving a sign-in or asking for the fill lets the next form be pressed
- * again (SignInPresses).
+ * Asking for the fill lets the next form be pressed again (SignInPresses);
+ * so does a saved sign-in (PocketContainer's AccessHooks).
  */
 package com.breren.mkm.pocket.app
 
@@ -47,11 +47,7 @@ class AppActions(
     private val access = container.access
     private val log = container.log.child("actions")
 
-    // A saved sign-in (a corrected password, say) gets its press on the next form.
-    override fun save(draft: CardmarketLogin) {
-        container.signInPresses.allowAgain()
-        access.save(draft)
-    }
+    override fun save(draft: CardmarketLogin) = access.save(draft)
 
     override fun cancelEdit() = access.cancelEdit()
 

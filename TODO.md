@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/15 10:18:44.735142
++ Revised: 	2026/12/15 14:51:31.402459
 -->
 
 # TODO
@@ -155,9 +155,11 @@ the WebView through, and whether Cardmarket really keeps the session about
 ### Behaviour
 - After setup and a fingerprint, Cardmarket opens; its sign-in page gets the
   username, password and current code in the right fields and ticks
-  "remember me", then the app presses **Log in** once (after the robot
-  check, when there is one) and the code step's button once. A wrong
-  password brings the form back filled, and it is not pressed again.
+  "remember me", then the app presses **Log in** (at most once a day by
+  itself, after the robot check when there is one) and the code step's
+  button right after it. A wrong
+  password brings the form back filled, and it is not pressed again that
+  day.
 - Closing and reopening the app (fingerprint again) shows Cardmarket still
   signed in.
 - Adding a new fingerprint in Android settings makes the next unlock say the
@@ -200,7 +202,7 @@ the WebView through, and whether Cardmarket really keeps the session about
 
 ### Done when
 - [ ] The real form is filled and pressed once by itself, and the owner is signed in.
-- [ ] A wrong password brings the form back filled and not pressed again.
+- [ ] A wrong password brings the form back filled and not pressed again that day.
 - [ ] The session survives an app restart.
 - [ ] A new fingerprint asks for the login again.
 - [ ] The code step gets the code by itself or with one tap of **Enter code**.
