@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.773928
-+ Revised: 	2026/12/10 16:53:58.055812
++ Revised: 	2026/12/14 22:50:26.462146
 */
 
 /*
@@ -14,6 +14,7 @@ package com.breren.mkm.pocket.model.otp
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import java.time.Instant
@@ -72,5 +73,14 @@ class TotpTest {
         val code = TotpCode("287082", 12)
 
         assertFalse(code.toString().contains("287"))
+    }
+
+    @ParameterizedTest
+    @CsvSource("5, 30", "9, 30", "6, 0", "6, 14", "6, 121")
+    fun `a secret with settings no authenticator uses can't be made`(
+        digits: Int,
+        period: Long,
+    ) {
+        assertThrows<IllegalArgumentException> { TotpSecret(sha1Key, digits, period) }
     }
 }

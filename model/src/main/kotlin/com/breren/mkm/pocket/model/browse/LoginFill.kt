@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.935586
-+ Revised: 	2026/12/10 13:59:03.935586
++ Revised: 	2026/12/14 22:50:25.468803
 */
 
 /*
@@ -17,13 +17,13 @@ import com.breren.mkm.pocket.model.otp.TotpCode
 import com.breren.mkm.pocket.model.time.Clock
 import com.breren.mkm.pocket.model.vault.CardmarketLogin
 
-/** The values for one fill. [toString] never shows the password. */
+/** The values for one fill. [toString] never shows the username, the password or the code. */
 class FillValues(
     val username: String,
     val password: String,
     val code: TotpCode?,
 ) {
-    override fun toString(): String = "FillValues(username=$username, <password hidden>, has_code=${code != null})"
+    override fun toString(): String = "FillValues(<username and password hidden>, has_code=${code != null})"
 }
 
 /** Makes [FillValues] from the open login. */

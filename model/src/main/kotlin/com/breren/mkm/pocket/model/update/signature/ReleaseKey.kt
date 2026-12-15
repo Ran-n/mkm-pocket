@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.329361
-+ Revised: 	2026/12/10 16:53:57.905313
++ Revised: 	2026/12/14 22:50:26.138081
 */
 
 /*
@@ -21,7 +21,11 @@ data class Statement(
     val blake3Hex: String,
 )
 
-/** A trusted Ed25519 public key; its minisign key id is the first 8 bytes of its BLAKE3 hash. */
+/**
+ * A trusted Ed25519 public key. Its key id is the first 8 bytes of its BLAKE3 hash: this project's own rule
+ * (tools/sign makes and signs with keys that way), where minisign itself picks a random id: a file signed by a
+ * key minisign made carries that random id and is refused, so releases are signed with tools/sign.
+ */
 class ReleaseKey(
     val publicKey: ByteArray,
 ) {

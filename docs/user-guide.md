@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/11 17:46:07.524268
++ Revised: 	2026/12/14 22:50:25.278285
 -->
 
 # User guide
@@ -11,7 +11,7 @@
 How to use mkm pocket, screen by screen. New here? Start with
 [Setting up](#setting-up).
 
-[Setting up](#setting-up) · [Unlocking](#unlocking) · [Signing in to Cardmarket](#signing-in-to-cardmarket) · [The bar and the menu](#the-bar-and-the-menu) · [Settings](#settings) · [Updates](#updates) · [About](#about) · [Troubleshooting](#troubleshooting) · [Help](#help)
+[Setting up](#setting-up) · [Unlocking](#unlocking) · [Signing in to Cardmarket](#signing-in-to-cardmarket) · [The bar and the menu](#the-bar-and-the-menu) · [Back](#back) · [Settings](#settings) · [Updates](#updates) · [About](#about) · [Troubleshooting](#troubleshooting) · [Help](#help)
 
 ## Setting up
 
@@ -100,6 +100,19 @@ fingers); the choice is kept.
 | **Lock now** | Locks at once |
 | **Forget my sign-in** | Deletes the saved sign-in from this phone and signs you out of Cardmarket here. Your account isn't touched. |
 | **Settings and About** | The card game, the desktop site, then About (version, license, updates) |
+
+## Back
+
+The phone's Back goes, in order:
+
+1. from the license or the card game list back to Settings, and from
+   Settings back to Cardmarket;
+2. from **Change my sign-in** back to Cardmarket, without saving;
+3. to Cardmarket's previous page (passing over its own game list when you
+   chose a game);
+4. on the first page, or before a game was ever picked, it asks **Close mkm
+   pocket?**: **Close** closes and locks the app, **Stay** keeps you where
+   you are.
 
 ## Settings
 

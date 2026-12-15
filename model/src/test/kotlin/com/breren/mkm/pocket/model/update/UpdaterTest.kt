@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.119423
-+ Revised: 	2026/12/10 13:59:07.385249
++ Revised: 	2026/12/14 23:00:39.608418
 */
 
 /*
@@ -15,7 +15,10 @@ import com.breren.mkm.pocket.model.RecordingSink
 import com.breren.mkm.pocket.model.TestClock
 import com.breren.mkm.pocket.model.update.signature.TestSigner
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -178,6 +181,40 @@ class UpdaterTest {
             val small = updater(DownloadLimits(maxBytes = 10))
             assertEquals(UpdateFailure.Network(NetworkReason.TooLarge), failure(offer(), small))
             assertEquals(1, server.closedBodies)
+        }
+
+    @Test
+    fun `a cancel during a stalled download stops it at once and leaves nothing`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            server.stallAfter = 1000
+            val offer = offer()
+            val flag = CancelFlag()
+            val started = System.nanoTime()
+
+            val installing =
+                async(Dispatchers.IO) {
+                    assertThrows<UpdateException> { updater().install(offer, flag) { _, _ -> } }.failure
+                }
+            withContext(Dispatchers.IO) { server.stalled.await() }
+            flag.cancel()
+
+            assertEquals(UpdateFailure.Cancelled, installing.await())
+            assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000)
+            assertTrue(folder.listFiles().isNullOrEmpty())
+        }
+
+    @Test
+    fun `a download that fails to close still installs its verified file and lets the connection go`() =
+        runTest {
+            server.publish("1.1.0", apk)
+            server.failClose = true
+
+            updater().install(offer(), CancelFlag()) { _, _ -> }
+
+            assertEquals(apk.toList(), installer.installed.single().toList())
+            assertEquals(1, server.closedBodies)
+            assertTrue(sink.records.any { it.event == "download_not_closed" })
         }
 
     @Test

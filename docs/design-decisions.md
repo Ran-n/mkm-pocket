@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/11 17:59:50.224750
++ Revised: 	2026/12/14 22:50:25.142157
 -->
 
 # Design decisions
@@ -173,14 +173,18 @@ home page.
   A 5xx answer is only logged, so Cloudflare's own check page stays visible.
 - Downloads go through Android's download manager. It follows redirects to
   any host (even plain `http`) and sends the request's headers again on each
-  hop, so the app follows a Cardmarket download's redirects first
-  (`DownloadAddress.kt`: headers only, at most 5 hops, the cookie only to
-  Cardmarket over `https`) and hands over the final address, with
-  Cardmarket's cookies only when that address is still Cardmarket's. The
-  download manager still follows a redirect of its own, so a Cardmarket
-  address that answered the app with the file but the download manager with
-  a redirect elsewhere would pass the cookie on: Cardmarket itself would have
-  to do that, and it already holds the session. `blob:`
+  hop, so the app follows every download's redirects first, on any host
+  (`DownloadAddress.kt`: each answer's headers read and the answer closed
+  before its file, at most 5 hops, plain `http` refused in a release build,
+  the cookie only to Cardmarket over `https`) and hands over the final
+  address, with Cardmarket's cookies only when that address is still
+  Cardmarket's. Other hosts are followed too, so a redirect to plain `http`
+  further on is caught there rather than left to the download manager. The
+  download manager still follows a redirect of its own, so an address that
+  answered the app with the file but the download manager with a redirect
+  would be followed unchecked: for a Cardmarket address that passes the
+  cookie on, which Cardmarket itself would have to do, and it already holds
+  the session. `blob:`
   and `data:` links are refused with a message (`BACKLOG.md` B1).
 - The copied code is marked sensitive (hidden from the clipboard preview on
   Android 13 and up) and cleared once it expires, if the clipboard still
@@ -196,7 +200,8 @@ Records are structured (an event name and key=value fields) and go to
 logcat through `AndroidLogSink`: DEBUG and up in debug builds, INFO and up
 in release builds. Since logcat can be read over USB debugging, no field
 ever holds the username, password, authenticator key, a code or a cookie.
-`CardmarketLogin` and `TotpSecret` hide their values in `toString()`.
+`CardmarketLogin`, `FillValues` and `TotpSecret` hide their values in
+`toString()`, the username included.
 
 ## Links
 
@@ -227,7 +232,8 @@ the URL, `Accept` and `User-Agent: mkm-pocket/<version>`: no cookie, no
 identifier. A release counts only with its APK, `.b3`
 and `.minisig`; a newer release missing one of them (still being uploaded)
 shows "mkm pocket X is out, but has no build for this phone yet", never
-"up to date", and offers nothing.
+"up to date", unless an older complete release newer than the running copy
+is there: that one is offered meanwhile.
 
 - An offer is shown only when its version is newer than the running one;
   older or equal is never offered.

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:10.236598
-+ Revised: 	2026/12/10 16:53:58.363945
++ Revised: 	2026/12/14 23:00:39.724976
 */
 
 /*
@@ -44,14 +44,18 @@ class VaultKey(
     /** Makes a new key (replacing one there); [VaultException] when the phone can't protect it. */
     fun create(): SecretKey {
         val hasStrongBox = packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
-        val key =
+        val hardware =
+            if (hasStrongBox) KeyHardware.STRONGBOX else KeyHardware.TRUSTED_ENVIRONMENT
+        val (key, used) =
             try {
-                generate(if (hasStrongBox) KeyHardware.STRONGBOX else KeyHardware.TRUSTED_ENVIRONMENT)
+                generate(hardware) to hardware
             } catch (error: StrongBoxUnavailableException) {
                 log.warn("strongbox_unavailable", "error" to error.message)
-                generate(KeyHardware.TRUSTED_ENVIRONMENT)
+                generate(KeyHardware.TRUSTED_ENVIRONMENT) to KeyHardware.TRUSTED_ENVIRONMENT
             }
-        log.info("vault_key_created", "strongbox" to hasStrongBox)
+        // The hardware the key was made on: StrongBox only when the request there succeeded, not when the phone
+        // merely has one (a fallback to the trusted environment logs false).
+        log.info("vault_key_created", "strongbox" to (used == KeyHardware.STRONGBOX))
         return key
     }
 

@@ -1,14 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.177244
-+ Revised: 	2026/12/10 13:59:04.544282
++ Revised: 	2026/12/14 22:50:25.655402
 */
 
 /*
  * The current time, injected wherever a rule depends on it (the lock, the
- * update schedule, download limits) so tests set it. The app's clock is
- * monotonic (app/PocketContainer.kt), so changing the phone's date can't
- * unlock it.
+ * update schedule, download limits, the sign-in code) so tests set it. The
+ * lock and the download limits use the monotonic clock
+ * (app/PocketContainer.kt), so changing the phone's date can't unlock the
+ * app or stretch a download; the code and the update schedule use the wall
+ * clock, as an authenticator code and "once a day" are about the date.
  */
 package com.breren.mkm.pocket.model.time
 

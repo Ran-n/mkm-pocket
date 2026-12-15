@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:08.856891
-+ Revised: 	2026/12/11 12:23:37.444740
++ Revised: 	2026/12/14 22:50:26.830485
 */
 
 /*
@@ -85,10 +85,10 @@ class LoginTest {
     }
 
     @Test
-    fun `a login never prints its password or key`() {
+    fun `a login never prints its username, password or key`() {
         val text = Samples.login.toString()
 
-        assertTrue(text.contains(Samples.login.username))
+        assertFalse(text.contains(Samples.login.username))
         assertFalse(text.contains(Samples.login.password))
         assertFalse(text.contains(Samples.RFC_SECRET))
     }

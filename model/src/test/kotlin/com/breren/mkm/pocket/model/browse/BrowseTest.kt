@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.512203
-+ Revised: 	2026/12/11 15:23:53.163028
++ Revised: 	2026/12/14 22:50:26.264723
 */
 
 /*
@@ -110,6 +110,7 @@ class BrowseTest {
         assertEquals(Samples.login.password, fill.password)
         assertEquals("287082", fill.code?.digits)
         assertFalse(fill.toString().contains(Samples.login.password))
+        assertFalse(fill.toString().contains(Samples.login.username))
     }
 
     @Test

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:26:03.317331
-+ Revised: 	2026/12/11 09:26:03.317331
++ Revised: 	2026/12/14 22:50:25.348510
 */
 
 /*
@@ -82,6 +82,9 @@ class BrowserSettingsController(
 /** The user agent of Cardmarket's desktop site. */
 object DesktopAgent {
     private val CHROME = Regex("""Chrome/(\d+)""")
+
+    // Only for a web view whose own agent names no Chrome version (none seen so far): a recent major, so the
+    // site serves its current desktop page. The real version is used whenever there is one.
     private const val FALLBACK_MAJOR = "131"
 
     /**

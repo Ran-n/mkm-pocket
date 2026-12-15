@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.177851
-#+ Revised: 	2026/12/10 16:53:58.178489
+#+ Revised: 	2026/12/14 22:50:26.902586
 # ------------------------------------------------------------------------------
 
 # Signs a release and writes its files:
@@ -45,7 +45,8 @@ find_apksigner() {
     fi
     [ -n "$sdk" ] || fail "set ANDROID_HOME to the Android SDK"
     local tools
-    tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+    # No build-tools folder is the message below, not find's own error (set -e would stop here first).
+    tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -n 1 || true)"
     for name in apksigner apksigner.bat; do
         if [ -f "$tools/$name" ]; then
             echo "$tools/$name"

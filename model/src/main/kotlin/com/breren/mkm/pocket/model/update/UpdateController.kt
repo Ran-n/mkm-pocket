@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.388660
-+ Revised: 	2026/12/11 19:06:44.915563
++ Revised: 	2026/12/14 22:50:25.808805
 */
 
 /*
@@ -28,7 +28,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Duration
 import java.time.Instant
 
-/** The banner above Cardmarket. */
+/** The update banner, shown above every screen. */
 sealed interface UpdateBanner {
     data class Offer(
         val offer: ReleaseOffer,
@@ -275,7 +275,8 @@ class UpdateController(
         val failedAt = lastFailure
         val last = settings.lastCheck
         return when {
-            failedAt != null -> Duration.between(failedAt, now) >= RETRY_AFTER_FAILURE
+            // A clock set back makes either time lie in the future: due, or no check would come until it caught up.
+            failedAt != null -> failedAt.isAfter(now) || Duration.between(failedAt, now) >= RETRY_AFTER_FAILURE
             last == null -> true
             else -> last.isAfter(now) || Duration.between(last, now) >= CHECK_INTERVAL
         }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.608079
-+ Revised: 	2026/12/11 19:12:09.006952
++ Revised: 	2026/12/14 23:00:39.383200
 */
 
 /*
@@ -251,6 +251,38 @@ class FillTest {
         Thread.sleep(SETTLE_MILLIS)
         assertEquals("\"\"", harness.field("username"))
         assertEquals("\"\"", harness.field("password"))
+    }
+
+    @Test
+    fun aFormlessPasswordTakesTheFormlessFieldBeforeIt() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.PASSWORD_WITHOUT_FORM)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        assertEquals(quoted(TEST_LOGIN.username), harness.field("username"))
+        assertEquals("\"\"", harness.field("foreign-user"))
+    }
+
+    @Test
+    fun fieldsBoundToTheSignInFormFromOutsideAreFilled() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.FIELDS_BOUND_TO_THE_FORM)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        assertEquals(quoted(TEST_LOGIN.username), harness.field("username"))
+        assertEquals("\"\"", harness.field("search-box"))
+    }
+
+    @Test
+    fun aFieldOfAFormSendingElsewhereNeverGetsTheUsername() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.PASSWORD_AFTER_FOREIGN_FORM)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        assertEquals("\"\"", harness.field("foreign-user"))
     }
 
     @Test

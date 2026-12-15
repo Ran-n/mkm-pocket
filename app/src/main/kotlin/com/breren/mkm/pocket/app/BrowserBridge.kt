@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.815874
-+ Revised: 	2026/12/11 17:16:14.545505
++ Revised: 	2026/12/14 23:00:39.419844
 */
 
 /*
@@ -35,6 +35,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.breren.mkm.pocket.model.access.AccessController
@@ -137,9 +140,15 @@ fun BrowserView(
         WebViewSlot(Modifier.fillMaxSize(), page, holder)
         val percent = progress()
         if (percent < DONE) {
+            // Spoken by TalkBack, which otherwise says nothing while a page loads.
+            val loading = stringResource(R.string.page_loading)
             LinearProgressIndicator(
                 progress = { percent / DONE.toFloat() },
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .semantics { contentDescription = loading },
             )
         }
     }

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.276847
-+ Revised: 	2026/12/10 16:53:57.875345
++ Revised: 	2026/12/14 22:50:26.057536
 */
 
 /*
@@ -39,7 +39,9 @@ class FileHashes {
     companion object {
         private const val BLAKE3_BITS = 256
         private const val BLAKE2B_BITS = 512
-        private const val CHUNK = 64 * 1024
+
+        /** How much is read at a time from a file or a download. */
+        const val CHUNK = 64 * 1024
 
         /** The hashes of [file], read in 64 KiB chunks. */
         fun of(file: File): Digests {

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:32:54.345928
-+ Revised: 	2026/12/11 16:07:28.149454
++ Revised: 	2026/12/14 23:00:39.642986
 */
 
 /*
@@ -14,7 +14,8 @@
  * Fields, the way a password manager finds them:
  * - sign-in: the password field of a form with one password field and no
  *   "new-password" one, the text or e-mail field before it, and a "stay
- *   signed in" box;
+ *   signed in" box, all of that same form (or all of none: a field of
+ *   another form never gets the username);
  * - code, sure: a field with autocomplete="one-time-code", or a name
  *   (camelCase split), id, placeholder, aria-label or label naming a
  *   one-time code (otp, 2fa, authenticator, an SMS code…), never a post,
@@ -110,7 +111,10 @@ internal object FillScripts {
           inputsOf(document).forEach(function (field) {
             if (lower(field.type) !== 'password' || lower(field.autocomplete) === 'new-password') return;
             if (!sendsToCardmarket(field.form)) return;
-            var inputs = inputsOf(field.form || document);
+            // The page's fields of the password field's own form, wherever they sit (inside it, or bound to it with
+            // form="…"), or of no form when it has none: a field of another form would send what it gets
+            // wherever that form sends.
+            var inputs = inputsOf(document).filter(function (i) { return i.form === field.form; });
             if (inputs.filter(function (i) { return lower(i.type) === 'password'; }).length > 1) return;
             var before = inputs.slice(0, inputs.indexOf(field)).filter(function (i) {
               var t = lower(i.type);

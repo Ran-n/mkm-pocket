@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/11 19:06:44.984781
++ Revised: 	2026/12/14 22:50:27.848176
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -37,6 +37,7 @@
     <string name="field_secret_bad_address">Esa dirección otpauth:// no es de códigos por tiempo o no lleva clave.</string>
     <string name="field_secret_migration">Eso es una exportación de Google Authenticator con varias cuentas. Exporta solo la de Cardmarket o pega su clave.</string>
 
+    <string name="page_loading">Cargando la página…</string>
     <string name="busy_loading">Abriendo…</string>
     <string name="busy_saving">Confirma que eres tú para guardar tu inicio de sesión…</string>
     <string name="busy_unlocking">Confirma que eres tú para abrir Cardmarket…</string>

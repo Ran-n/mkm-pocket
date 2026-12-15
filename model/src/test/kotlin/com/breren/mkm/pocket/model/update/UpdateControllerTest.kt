@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.092150
-+ Revised: 	2026/12/11 18:45:33.503360
++ Revised: 	2026/12/14 22:50:26.702866
 */
 
 /*
@@ -69,6 +69,20 @@ class UpdateControllerTest : UpdateControllerFixture() {
         passes(Duration.ofSeconds(61))
         assertEquals(2, server.requests.size)
 
+        passes(Duration.ofHours(1))
+        assertEquals(4, server.requests.size)
+        schedule.stop()
+    }
+
+    @Test
+    fun `a clock set back after a failed check doesn't stop the checks`() {
+        FakeReleaseServer.FORGES.forEach { server.failures[it.name] = UpdateFailure.Network(NetworkReason.TimedOut) }
+        val schedule = UpdateSchedule(controller(), scope)
+        schedule.start()
+        passes(Duration.ofSeconds(61))
+        assertEquals(2, server.requests.size)
+
+        clock.instant = clock.instant.minus(Duration.ofDays(365))
         passes(Duration.ofHours(1))
         assertEquals(4, server.requests.size)
         schedule.stop()

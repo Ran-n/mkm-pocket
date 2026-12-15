@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.685240
-+ Revised: 	2026/12/10 16:53:58.026219
++ Revised: 	2026/12/14 22:50:26.384487
 */
 
 /*
@@ -31,6 +31,12 @@ class TotpSecretReaderTest {
     @Test
     fun `base32 refuses a character outside its alphabet`() {
         assertNull(Base32.decode("JBSWY3DPEHPK3PX1"))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["JBSWY3DPEHPK3PXı", "JBSWY3DPEHPK3PXſ", "JBSWY3DPEHPK3Pß"])
+    fun `base32 refuses letters that only uppercase into its alphabet`(text: String) {
+        assertNull(Base32.decode(text))
     }
 
     @ParameterizedTest

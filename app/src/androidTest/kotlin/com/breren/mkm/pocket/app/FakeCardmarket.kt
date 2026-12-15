@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.428071
-+ Revised: 	2026/12/11 18:37:43.348834
++ Revised: 	2026/12/14 23:00:39.347980
 */
 
 /*
@@ -365,6 +365,45 @@ object FakeCardmarket {
           <input type="password" name="userPassword" id="password">
         </form>
         <button form="login" type="submit" formaction="https://phishing.example/collect">Log in</button>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /**
+     * A password field outside any form, after a form that sends elsewhere with a text field in it, and its own
+     * text field outside any form: the password and the form-less field get the login, the other form's field nothing.
+     */
+    val PASSWORD_WITHOUT_FORM =
+        """
+        <html><body>
+        <form action="https://phishing.example/collect"><input type="text" name="name" id="foreign-user"></form>
+        <input type="text" name="username" id="username">
+        <input type="password" name="userPassword" id="password">
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** A password field outside any form whose only text field before it belongs to a form sending elsewhere. */
+    val PASSWORD_AFTER_FOREIGN_FORM =
+        """
+        <html><body>
+        <form action="https://phishing.example/collect"><input type="text" name="name" id="foreign-user"></form>
+        <input type="password" name="userPassword" id="password">
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /**
+     * The sign-in fields outside their form, bound to it with form="login", after a search form whose last field
+     * comes just before them: the bound fields get the login, the search box nothing.
+     */
+    val FIELDS_BOUND_TO_THE_FORM =
+        """
+        <html><body>
+        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login"></form>
+        <form id="search"><input type="text" name="searchString" id="search-box"></form>
+        <input form="login" type="text" name="username" id="username">
+        <input form="login" type="password" name="userPassword" id="password">
         $SUBMIT_GUARD
         </body></html>
         """.trimIndent()

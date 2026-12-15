@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.449943
-+ Revised: 	2026/12/10 16:53:57.783457
++ Revised: 	2026/12/14 22:50:25.934525
 */
 
 /*
@@ -143,14 +143,12 @@ class Updater(
                 .mapNotNull { it.release?.offer }
                 .filter { UpdateDecision.isWanted(it.version, copy.version) }
                 .fold(null, ::newer)
+        // The same for a release without a build: an unwanted pre-release mustn't hide a wanted one still uploading.
         val unbuilt =
             answers
-                .mapNotNull {
-                    it.release
-                        ?.takeIf { release ->
-                            release.offer == null
-                        }?.version
-                }.maxOrNull()
+                .mapNotNull { answer -> answer.release?.takeIf { it.offer == null }?.version }
+                .filter { UpdateDecision.isWanted(it, copy.version) }
+                .maxOrNull()
         val decided = UpdateDecision.decide(copy.version, newest, skipped, now)
         return UpdateDecision.withoutBuild(decided, copy.version, unbuilt, newest).also {
             log.info("check_done", "status" to it::class.simpleName, "source" to newest?.source)

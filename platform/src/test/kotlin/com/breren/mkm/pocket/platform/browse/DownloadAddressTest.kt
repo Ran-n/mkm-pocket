@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 16:46:28.203414
-+ Revised: 	2026/12/10 16:53:59.083763
++ Revised: 	2026/12/14 22:50:27.461137
 */
 
 /*
  * Following a download's redirects before the download manager does: the
- * cookie goes only to trusted addresses, an untrusted one is never contacted
- * and gets no cookie, and loops, empty redirects and plain http end in an
- * error instead of a download.
+ * cookie goes only to trusted addresses, an untrusted one is followed too
+ * but never gets it, and loops, empty redirects and plain http (on any
+ * host) end in an error instead of a download.
  */
 package com.breren.mkm.pocket.platform.browse
 
@@ -79,21 +79,44 @@ class DownloadAddressTest {
     }
 
     @Test
-    fun `a redirect to another host gets no cookie and that host isn't contacted`() {
+    fun `a redirect to another host is followed there without the cookie`() {
         val target = elsewhere.url("/storage/invoice.pdf").toString()
         site.enqueue(redirectTo(target))
+        elsewhere.enqueue(MockResponse().setBody("pdf"))
 
         val resolved = resolve(site.url("/invoice").toString())
 
         assertEquals(ResolvedDownload(target, null), resolved)
-        assertEquals(0, elsewhere.requestCount)
+        assertEquals(null, elsewhere.takeRequest().getHeader("Cookie"))
     }
 
     @Test
-    fun `an untrusted address is passed on untouched, without a cookie`() {
+    fun `another host's own redirects are followed too, without the cookie`() {
+        val target = elsewhere.url("/storage/invoice.pdf").toString()
+        elsewhere.enqueue(redirectTo("/storage/invoice.pdf"))
+        elsewhere.enqueue(MockResponse().setBody("pdf"))
+
+        val resolved = resolve(elsewhere.url("/invoice").toString())
+
+        assertEquals(ResolvedDownload(target, null), resolved)
+        assertEquals(null, elsewhere.takeRequest().getHeader("Cookie"))
+        assertEquals(null, elsewhere.takeRequest().getHeader("Cookie"))
+    }
+
+    @Test
+    fun `an untrusted address is checked without a cookie`() {
+        elsewhere.enqueue(MockResponse().setBody("pdf"))
         val url = elsewhere.url("/file").toString()
 
         assertEquals(ResolvedDownload(url, null), resolve(url))
+        assertEquals(null, elsewhere.takeRequest().getHeader("Cookie"))
+    }
+
+    @Test
+    fun `plain http on another host is refused when only https is allowed`() {
+        val failure = failureOf { resolve(elsewhere.url("/file").toString(), TransportPolicy.HTTPS_ONLY) }
+
+        assertEquals(CleartextRefused::class.java, failure.javaClass)
         assertEquals(0, elsewhere.requestCount)
     }
 

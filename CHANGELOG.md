@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/14 04:38:49.817039
++ Revised: 	2026/12/15 08:03:29.498779
 -->
 
 # Changelog
@@ -14,6 +14,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - A new app icon: a card hang tag with CM printed in bold type, with a printed border, a brass grommet and a string loop, tucked into a denim pocket with golden stitching and copper rivets, on an ocean-teal gradient, with its own one-colour version for Android's themed icons
+
+### Fixed
+- A file download from a page that redirects to plain `http` further on is refused in release builds, with the "not HTTPS" message: the app follows the redirects first, on any host, before handing the address to Android's downloader, and only Cardmarket ever gets its cookie
+- A phone-security (keystore) error while unlocking now shows a problem message instead of leaving the screen without an answer
+- On a page whose password field sits outside any form, the username only goes into a field outside any form too, never into another form that sends elsewhere
+- An unwanted pre-release without a build no longer hides a wanted release that is still being uploaded ("no build yet" instead of "up to date")
+- Setting the phone's clock back after a failed update check no longer stops the automatic checks
+- Cancelling an update download, or quitting during an update check, stops the request at once instead of waiting out the network timeout
+- An authenticator key pasted with a look-alike letter (a dotless ı, a long ſ, ß) is refused instead of read as a different key, whose codes never matched
+- An update whose download fails to close after it was verified still installs, instead of failing as an unexpected error
+- A failed install no longer leaves its half-written session staged on the phone
+- The login's username no longer appears in its debug text (it was never logged)
+- The page's loading bar has a label for TalkBack ("Loading the page…")
+- The release signing tool's `verify` also checks the `.b3` file, and `keygen` makes the new key file owner-only before writing the secret, also on Windows, where it only printed a warning and left the file readable by others
 
 ## [0.2.0] - 2026-12-11
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.213232
-+ Revised: 	2026/12/10 16:53:57.719985
++ Revised: 	2026/12/14 22:50:25.725376
 */
 
 /*
@@ -137,7 +137,8 @@ object ReleaseOfferReader {
     ): ForgeRelease {
         val release = if (forge.format == ForgeFormat.GITHUB) gitHub(body) else gitLab(body)
         val version =
-            Version.parse(release.tag.removePrefix("v"))
+            // Version.parse takes one leading "v" itself: a tag like "vv1.2.3" is no version.
+            Version.parse(release.tag)
                 ?: throw OfferException("tag_name isn't a version: ${release.tag}")
         val asset = ReleaseTarget.assetName(version.toString())
         val names = listOf(asset, ReleaseTarget.checksumName(asset), ReleaseTarget.signatureName(asset))

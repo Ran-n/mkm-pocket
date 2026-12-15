@@ -1,13 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.537996
-+ Revised: 	2026/12/10 16:53:58.396430
++ Revised: 	2026/12/14 23:00:39.758946
 */
 
 /*
  * Where the app's updates come from: the public forges (GitHub and GitLab,
  * model/update/ReleaseOffer.kt). Requests carry only the URL, Accept and
- * `User-Agent: mkm-pocket/<version>`: no cookie and no identifier. Answers
+ * `User-Agent: mkm-pocket/<version>`: no cookie and no identifier. A
+ * cancelled check or download stops its request at once (CallAwait). Answers
  * are capped: 1 MiB for the release JSON, 1 KiB for `.b3` and `.minisig`.
  * The files are trusted for their signature, not for the host they come
  * from.
@@ -61,15 +62,17 @@ class ForgeUpdateSource(
 
     override suspend fun download(url: String): DownloadBody =
         withContext(Dispatchers.IO) {
+            val call = http.downloads.newCall(request(url, ACCEPT_BINARY))
             val response =
                 try {
-                    http.downloads.newCall(request(url, ACCEPT_BINARY)).execute()
+                    call.await()
                 } catch (error: IOException) {
                     throw networkFailure(error)
                 }
             if (response.code != HTTP_OK) response.use { refused(it, "download") }
             val body = response.body ?: response.use { refused(it, "download") }
-            DownloadBody(body.byteStream(), body.contentLength().takeIf { it >= 0 }) { response.close() }
+            // Cancelling the call closes its socket: a read blocked on it fails at once.
+            DownloadBody(body.byteStream(), body.contentLength().takeIf { it >= 0 }, call::cancel) { response.close() }
         }
 
     private fun request(
@@ -85,18 +88,22 @@ class ForgeUpdateSource(
             .build()
     }
 
-    private fun <T> execute(
+    private suspend fun <T> execute(
         request: Request,
         read: (Response) -> T,
-    ): T =
-        try {
-            http.checks
-                .newCall(request)
-                .execute()
-                .use(read)
+    ): T {
+        val response =
+            try {
+                http.checks.newCall(request).await()
+            } catch (error: IOException) {
+                throw networkFailure(error)
+            }
+        return try {
+            response.use(read)
         } catch (error: IOException) {
             throw networkFailure(error)
         }
+    }
 
     private fun capped(
         response: Response,

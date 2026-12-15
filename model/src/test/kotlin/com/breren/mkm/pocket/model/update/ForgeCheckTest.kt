@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.969125
-+ Revised: 	2026/12/10 16:53:58.085527
++ Revised: 	2026/12/14 22:50:26.642562
 */
 
 /*
@@ -115,6 +115,19 @@ class ForgeCheckTest {
         }
 
     @Test
+    fun `an unbuilt pre-release doesn't hide a wanted release still being uploaded`() =
+        runTest {
+            server.publish("1.0.1", apk, forges = listOf(Forges.GITLAB))
+            server.publish("1.1.0-rc.1", apk, forges = listOf(Forges.GITHUB))
+            listOf("GitLab" to "1.0.1", "GitHub" to "1.1.0-rc.1").forEach { (forge, version) ->
+                val name = ReleaseTarget.assetName(version)
+                server.answers[forge] = server.answers.getValue(forge).replace("$name.minisig", "$name.sig")
+            }
+
+            assertEquals(UpdateStatus.NoBuild(Version(1, 0, 1), clock.now()), check())
+        }
+
+    @Test
     fun `a release without a build that isn't newer is just up to date`() =
         runTest {
             server.publish("1.0.0", apk)
@@ -213,6 +226,13 @@ class ForgeCheckTest {
     fun `a tag that is not a version is refused`() {
         assertThrows<OfferException> {
             ReleaseOfferReader.release(Forges.GITHUB, """{"tag_name":"latest","html_url":"h","assets":[]}""")
+        }
+    }
+
+    @Test
+    fun `a tag with two v's is refused`() {
+        assertThrows<OfferException> {
+            ReleaseOfferReader.release(Forges.GITHUB, """{"tag_name":"vv1.2.3","html_url":"h","assets":[]}""")
         }
     }
 

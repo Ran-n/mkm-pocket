@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/10 13:59:09.956088
++ Revised: 	2026/12/14 22:50:27.166785
 */
 
 /*
@@ -85,11 +85,20 @@ class PackageInstallerAppInstaller(
             } catch (error: IOException) {
                 throw installFailed(error)
             }
+        // Any failure, an IOException or the installer's own (SecurityException, IllegalStateException), abandons
+        // the written session: never left staged until Android expires it.
+        var staged = false
         try {
             installer.openSession(sessionId).use { session -> copyInto(session, apk) }
+            staged = true
         } catch (error: IOException) {
-            installer.abandonSession(sessionId)
             throw installFailed(error)
+        } finally {
+            // An abandon that fails too is logged, so the failure that got here is the one reported.
+            if (!staged) {
+                runCatching { installer.abandonSession(sessionId) }
+                    .onFailure { log.warn("install_session_not_abandoned", "error" to it.javaClass.simpleName) }
+            }
         }
         return sessionId
     }

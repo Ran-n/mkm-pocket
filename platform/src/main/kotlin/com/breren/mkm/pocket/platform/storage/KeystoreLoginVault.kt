@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:10.644595
-+ Revised: 	2026/12/11 18:00:08.530686
++ Revised: 	2026/12/14 22:50:27.385110
 */
 
 /*
@@ -24,13 +24,11 @@ import com.breren.mkm.pocket.model.vault.VaultProblem
 import com.breren.mkm.pocket.platform.keys.BiometricUnlock
 import com.breren.mkm.pocket.platform.keys.UnlockReason
 import com.breren.mkm.pocket.platform.keys.VaultKey
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.security.GeneralSecurityException
-import java.security.ProviderException
 import java.security.UnrecoverableKeyException
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
@@ -62,7 +60,12 @@ class KeystoreLoginVault(
 
     override suspend fun open(): CardmarketLogin {
         val sealed = withContext(Dispatchers.IO) { readSealed() }
-        val unlocked = unlock.unlock(decryptingCipher(sealed), UnlockReason.OPEN)
+        // Any other keystore failure is the vault's own too, so the unlock shows it instead of nothing.
+        val cipher =
+            withContext(Dispatchers.IO) {
+                runCatching { decryptingCipher(sealed) }.getOrElse { error -> throw asVaultFailure(error) }
+            }
+        val unlocked = unlock.unlock(cipher, UnlockReason.OPEN)
         val plain = crypto { unlocked.doFinal(sealed, IV_BYTES, sealed.size - IV_BYTES) }
         return LoginCodec.decode(plain.toString(Charsets.UTF_8))
     }
@@ -126,15 +129,7 @@ class KeystoreLoginVault(
             runCatching { sealingCipher() }.getOrElse { error -> throw asVaultFailure(error) }
         }
 
-    // The keystore fails with these as well as with GeneralSecurityException (as VaultKey also expects).
-    private fun asVaultFailure(error: Throwable): Throwable {
-        // Cancellation is an IllegalStateException too, and must stay one.
-        if (error is CancellationException) return error
-        val keystore = error is GeneralSecurityException || error is ProviderException || error is IllegalStateException
-        if (!keystore) return error
-        log.error("vault_key_unusable", error)
-        return VaultException(VaultProblem.FAILED, error)
-    }
+    private fun asVaultFailure(error: Throwable): Throwable = VaultFailures.of(error, log)
 
     private fun sealingCipher(): Cipher {
         val cipher = Cipher.getInstance(TRANSFORMATION)

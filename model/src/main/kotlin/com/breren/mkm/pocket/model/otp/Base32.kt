@@ -1,13 +1,13 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:04.279400
-+ Revised: 	2026/12/10 13:59:04.279400
++ Revised: 	2026/12/14 22:50:25.529249
 */
 
 /*
  * Base32 (RFC 4648, the alphabet authenticator apps show secrets in) to
- * bytes. Lenient the way people paste secrets: case, spaces, dashes and
- * trailing `=` padding are ignored. Used by TotpSecret.
+ * bytes. Lenient the way people paste secrets: case (of ASCII letters
+ * only), spaces, dashes and trailing `=` padding are ignored. Used by TotpSecret.
  */
 package com.breren.mkm.pocket.model.otp
 
@@ -20,7 +20,13 @@ object Base32 {
 
     /** The bytes [text] encodes, or null when it holds a character outside the alphabet. */
     fun decode(text: String): ByteArray? {
-        val cleaned = text.uppercase().filterNot { it.isWhitespace() || it == '-' }.trimEnd('=')
+        // ASCII letters only: uppercase() would turn a pasted "ı" or "ſ" into I or S and decode a wrong key silently.
+        val cleaned =
+            text
+                .map { if (it in 'a'..'z') it.uppercaseChar() else it }
+                .filterNot { it.isWhitespace() || it == '-' }
+                .joinToString("")
+                .trimEnd('=')
         val out = ArrayList<Byte>(cleaned.length * BITS_PER_CHAR / BITS_PER_BYTE)
         var buffer = 0
         var bits = 0

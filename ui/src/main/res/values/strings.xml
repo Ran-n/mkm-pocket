@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/11 17:28:09.553353
++ Revised: 	2026/12/14 22:50:27.926061
 -->
 
 <!-- Every text the app shows. values-es holds the same keys (ui/src/test/.../StringsTest.kt). -->
@@ -37,6 +37,7 @@
     <string name="field_secret_bad_address">That otpauth:// address isn\'t a time-based code, or has no key in it.</string>
     <string name="field_secret_migration">That\'s a Google Authenticator export of several accounts. Export only the Cardmarket account, or paste its key.</string>
 
+    <string name="page_loading">Loading the page…</string>
     <string name="busy_loading">Opening…</string>
     <string name="busy_saving">Confirm it\'s you to save your sign-in…</string>
     <string name="busy_unlocking">Confirm it\'s you to open Cardmarket…</string>

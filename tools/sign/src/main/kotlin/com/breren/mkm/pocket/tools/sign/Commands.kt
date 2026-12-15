@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.018541
-+ Revised: 	2026/12/10 16:53:58.615621
++ Revised: 	2026/12/14 23:00:39.835990
 */
 
 /*
@@ -31,15 +31,21 @@ object Commands {
         io: ToolIo,
     ): Int {
         val file = File(path)
-        if (file.exists()) throw ToolException("$path exists; refusing to overwrite a key")
         file.absoluteFile.parentFile?.mkdirs()
         val secret = ByteArray(ReleaseKey.KEY_BYTES).also(SecureRandom()::nextBytes)
+        // Empty and owner-only first, so the secret is never in a file others can read, not even for a moment.
+        if (!file.createNewFile()) throw ToolException("$path exists; refusing to overwrite a key")
+        var written = false
         try {
+            OwnerOnly.restrict(file)
             file.outputStream().use { it.write((secret.toHex() + "\n").toByteArray(Charsets.US_ASCII)) }
+            written = true
         } catch (error: IOException) {
-            throw ToolException("couldn't write $path: ${error.message}", error)
+            throw ToolException("couldn't write $path owner-only: ${error.message}", error)
+        } finally {
+            // Whatever failed, no half-made key file is left to block the next try.
+            if (!written) file.delete()
         }
-        ownerOnly(file, io)
         io.err.println("encrypt $path with gpg and delete the plain file once it is backed up")
         printPublic(ReleaseKey.fromSecret(secret), io)
         return 0
@@ -121,17 +127,24 @@ object Commands {
         io: ToolIo,
     ): Boolean =
         try {
-            val text = File(asset.path + ".minisig").readText(Charsets.UTF_8)
             val digests = FileHashes.of(asset)
-            val (sig, key) =
-                Minisign.checkStatement(
-                    text,
-                    Statement(version, asset.name, digests.blake3Hex),
-                    ReleaseKeys.BUILT_IN,
-                )
-            Minisign.checkFile(sig, key, digests.blake2b512)
-            io.out.println("${asset.name}: signed by a release key")
-            true
+            // Phones take the hash from the .b3: a stale one would pass here and be refused by every phone.
+            val listed = B3Line.hash(File(asset.path + ".b3").readText(Charsets.UTF_8))
+            if (listed != digests.blake3Hex) {
+                io.out.println("${asset.name}: its .b3 doesn't hold this file's BLAKE3 hash")
+                false
+            } else {
+                val text = File(asset.path + ".minisig").readText(Charsets.UTF_8)
+                val (sig, key) =
+                    Minisign.checkStatement(
+                        text,
+                        Statement(version, asset.name, digests.blake3Hex),
+                        ReleaseKeys.BUILT_IN,
+                    )
+                Minisign.checkFile(sig, key, digests.blake2b512)
+                io.out.println("${asset.name}: signed by a release key, and its .b3 matches")
+                true
+            }
         } catch (error: SignatureException) {
             io.out.println("${asset.name}: ${error.message}")
             false
@@ -149,17 +162,6 @@ object Commands {
             throw ToolException("${asset.name}: the release of $version is $expected; sign from the release's checkout")
         }
         if (!asset.isFile) throw ToolException("${asset.path} is not a file")
-    }
-
-    // A fresh key is a plain file until it is encrypted (docs/development.md, "Release keys"): owner-only meanwhile.
-    private fun ownerOnly(
-        file: File,
-        io: ToolIo,
-    ) {
-        val done =
-            file.setReadable(false, false) && file.setReadable(true, true) &&
-                file.setWritable(false, false) && file.setWritable(true, true)
-        if (!done) io.err.println("warning: couldn't make ${file.path} readable by its owner only")
     }
 
     private fun printPublic(

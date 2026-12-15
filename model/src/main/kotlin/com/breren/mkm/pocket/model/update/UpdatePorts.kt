@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.417779
-+ Revised: 	2026/12/10 13:59:04.986708
++ Revised: 	2026/12/14 23:00:39.496595
 */
 
 /*
@@ -31,15 +31,25 @@ interface UpdateSource {
     suspend fun download(url: String): DownloadBody
 }
 
-/** A download in progress: the bytes and the length the server declared, if any. */
+/**
+ * A download in progress: the bytes and the length the server declared, if any. [abort] stops the request from
+ * another thread, so a read blocked on the network fails at once (a Cancel).
+ */
 class DownloadBody(
     val stream: InputStream,
     val declaredLength: Long?,
+    private val onAbort: () -> Unit = {},
     private val onClose: () -> Unit,
 ) : Closeable {
+    fun abort() = onAbort()
+
+    // The connection is let go even when the stream fails to close.
     override fun close() {
-        stream.close()
-        onClose()
+        try {
+            stream.close()
+        } finally {
+            onClose()
+        }
     }
 }
 
@@ -72,7 +82,7 @@ interface UpdateSettingsStore {
 
 /** Why an update step failed. */
 sealed interface UpdateFailure {
-    /** The downloaded bytes didn't match the `.b3`. */
+    /** The downloaded bytes didn't match the `.b3`, or the `.b3` holds no hash to match. */
     data object ChecksumMismatch : UpdateFailure
 
     /** The `.minisig` is missing, unreadable, by a stranger, or for another release or other bytes. */

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:27:52.854708
-+ Revised: 	2026/12/11 15:23:53.227372
++ Revised: 	2026/12/14 22:50:26.324973
 */
 
 /*
@@ -65,6 +65,7 @@ class CardGameTest {
             "https://www.cardmarket.com/en/OnePiece/Products",
             "https://www.example.org/",
             "https://shop.cardmarket.com/",
+            "http://www.cardmarket.com/",
             "not a url",
         ],
     )

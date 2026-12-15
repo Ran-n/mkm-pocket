@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:04.452512
-+ Revised: 	2026/12/10 16:53:57.659020
++ Revised: 	2026/12/14 22:50:25.594659
 */
 
 /*
@@ -35,6 +35,12 @@ class TotpSecret(
 ) {
     private val keyBytes = key.copyOf()
 
+    init {
+        // The reader checks these for a paste; a secret built any other way can't divide by a zero period either.
+        require(digits.toLong() in ALLOWED_DIGITS) { "an authenticator code has 6 to 8 digits, not $digits" }
+        require(periodSeconds in ALLOWED_PERIODS) { "an authenticator period is 15 to 120 s, not $periodSeconds" }
+    }
+
     /** A copy of the key. */
     val key: ByteArray
         get() = keyBytes.copyOf()
@@ -44,6 +50,10 @@ class TotpSecret(
     companion object {
         const val DEFAULT_DIGITS = 6
         const val DEFAULT_PERIOD_SECONDS = 30L
+
+        /** The digits and periods authenticator apps use. */
+        val ALLOWED_DIGITS = 6L..8L
+        val ALLOWED_PERIODS = 15L..120L
     }
 }
 
@@ -78,8 +88,6 @@ object TotpSecretReader {
     private const val OTPAUTH = "otpauth://"
     private const val MIGRATION = "otpauth-migration://"
     private const val MIN_KEY_BYTES = 10
-    private val ALLOWED_DIGITS = 6L..8L
-    private val ALLOWED_PERIODS = 15L..120L
     private const val UNREADABLE = -1L
 
     /** Reads [text]: a base32 key or an `otpauth://totp/` address. */
@@ -100,7 +108,7 @@ object TotpSecretReader {
         val digits = setting(query["digits"], TotpSecret.DEFAULT_DIGITS.toLong())
         val period = setting(query["period"], TotpSecret.DEFAULT_PERIOD_SECONDS)
         val algorithm = algorithmOf(query["algorithm"])
-        val settingsUsable = digits in ALLOWED_DIGITS && period in ALLOWED_PERIODS
+        val settingsUsable = digits in TotpSecret.ALLOWED_DIGITS && period in TotpSecret.ALLOWED_PERIODS
         return if (key == null || algorithm == null || !settingsUsable) {
             badAddress()
         } else {

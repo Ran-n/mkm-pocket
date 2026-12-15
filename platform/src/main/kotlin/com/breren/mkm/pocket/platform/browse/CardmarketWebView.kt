@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.339857
-+ Revised: 	2026/12/11 12:34:23.728711
++ Revised: 	2026/12/14 22:50:26.964325
 */
 
 /*
  * Makes the web view Cardmarket opens in: JavaScript and web storage on
  * (the site needs them), cookies kept between runs, third-party ones
  * included as in a browser (Cloudflare's checks and payment pages use
- * them); file and content access, mixed content, extra windows, location
- * and remote debugging off; no JavaScript bridge, so a page can never call
+ * them); file and content access, mixed content, extra windows and location
+ * off, and remote debugging never turned on (the web view's default, off in
+ * a release build); no JavaScript bridge, so a page can never call
  * into the app or read the login (LoginFiller only writes into fields).
  * File upload goes to the app's picker (FileChooser), downloads to the
  * system's download manager (WebDownloads). The navigation rules are

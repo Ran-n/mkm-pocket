@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.685493
-+ Revised: 	2026/12/10 16:53:58.333582
++ Revised: 	2026/12/14 23:00:39.685644
 */
 
 /*
@@ -31,6 +31,7 @@ import androidx.core.net.toUri
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.model.network.TransportPolicy
 import com.breren.mkm.pocket.platform.R
+import com.breren.mkm.pocket.platform.network.CleartextRefused
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -63,6 +64,10 @@ class WebDownloads(
             val resolved =
                 try {
                     address.resolve(download.url, download.userAgent)
+                } catch (error: CleartextRefused) {
+                    // A redirect to plain http: told as such, not as an address that can't be reached.
+                    log.warn("download_unresolved", "reason" to error.javaClass.simpleName)
+                    return@launch refuse(download.url, DownloadVerdict.NOT_HTTPS)
                 } catch (error: IOException) {
                     log.warn("download_unresolved", "reason" to error.javaClass.simpleName)
                     return@launch refuse(download.url, DownloadVerdict.UNREACHABLE)

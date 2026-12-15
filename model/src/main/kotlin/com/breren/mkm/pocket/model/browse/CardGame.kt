@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:25:48.121105
-+ Revised: 	2026/12/11 15:23:52.855134
++ Revised: 	2026/12/14 22:50:25.408242
 */
 
 /*
@@ -78,6 +78,7 @@ class CardmarketPages(
     private val base: String = CardmarketSite.HOME,
 ) {
     private val baseHost = URI(base).host
+    private val baseScheme = URI(base).scheme
 
     /** Where the app opens for [choice]. */
     fun home(choice: GameChoice): String =
@@ -109,7 +110,12 @@ class CardmarketPages(
     }
 
     private fun segmentsOf(url: String): List<String>? {
-        val uri = LinkPolicy.parse(url)?.takeIf { it.host.equals(baseHost, ignoreCase = true) } ?: return null
+        // Cardmarket's own first page only: its host (the chooser lives on www, not on other subdomains) and
+        // its scheme, so a plain-http address is never taken for it.
+        val uri =
+            LinkPolicy.parse(url)?.takeIf {
+                it.host.equals(baseHost, ignoreCase = true) && it.scheme.equals(baseScheme, ignoreCase = true)
+            } ?: return null
         return uri.path
             .orEmpty()
             .split('/')

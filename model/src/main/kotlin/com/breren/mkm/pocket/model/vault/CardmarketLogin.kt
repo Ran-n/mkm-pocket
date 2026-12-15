@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:05.921252
-+ Revised: 	2026/12/11 12:23:37.372117
++ Revised: 	2026/12/14 22:50:26.200079
 */
 
 /*
@@ -30,11 +30,15 @@ data class CardmarketLogin(
     val authenticatorSecret: String,
     val email: String = "",
 ) {
-    /** The secret to make codes with; null when none was given (an account without two-step sign-in). */
+    /**
+     * The secret to make codes with; null when none was given (an account without two-step sign-in) or the stored
+     * one can't be read (the form refuses such a secret, so only a damaged record has one).
+     */
     val totp: TotpSecret?
         get() = (TotpSecretReader.read(authenticatorSecret) as? SecretReading.Valid)?.secret
 
-    override fun toString(): String = "CardmarketLogin(username=$username, <password, secret and e-mail hidden>)"
+    // The username too: logs never hold it (logcat can be read over USB debugging).
+    override fun toString(): String = "CardmarketLogin(<username, password, secret and e-mail hidden>)"
 }
 
 /** What is wrong with one field of the form. */

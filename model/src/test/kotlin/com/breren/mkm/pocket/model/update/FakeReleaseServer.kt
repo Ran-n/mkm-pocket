@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.940668
-+ Revised: 	2026/12/11 15:23:53.308974
++ Revised: 	2026/12/14 23:00:39.570906
 */
 
 /*
@@ -69,8 +69,49 @@ class FakeReleaseServer(
 
     override suspend fun download(url: String): DownloadBody {
         requests += url
-        val stream: InputStream = breakAfter?.let { BreakingStream(apk, it) } ?: ByteArrayInputStream(apk)
-        return DownloadBody(stream, declaredLength) { closedBodies++ }
+        val stalling = stallAfter?.let { StallingStream(apk, it, stalled) }
+        val plain: InputStream =
+            stalling ?: breakAfter?.let { BreakingStream(apk, it) } ?: ByteArrayInputStream(apk)
+        val stream = if (failClose) FailingClose(plain) else plain
+        return DownloadBody(stream, declaredLength, { stalling?.abort() }) { closedBodies++ }
+    }
+
+    /** After this many bytes the download hangs, as a dead connection does, until it is aborted. */
+    var stallAfter: Int? = null
+
+    /** Counted down when the download hangs. */
+    val stalled = java.util.concurrent.CountDownLatch(1)
+
+    private class StallingStream(
+        bytes: ByteArray,
+        private val limit: Int,
+        private val stalled: java.util.concurrent.CountDownLatch,
+    ) : InputStream() {
+        private val inner = ByteArrayInputStream(bytes)
+        private val aborted = java.util.concurrent.CountDownLatch(1)
+        private var sent = 0
+
+        fun abort() = aborted.countDown()
+
+        override fun read(): Int {
+            if (sent >= limit) {
+                stalled.countDown()
+                // A minute without the abort fails the test's own time limit instead of hanging the build.
+                aborted.await(1, java.util.concurrent.TimeUnit.MINUTES)
+                throw IOException("socket closed")
+            }
+            sent++
+            return inner.read()
+        }
+    }
+
+    /** The download's stream fails to close (after all its bytes were read). */
+    var failClose = false
+
+    private class FailingClose(
+        input: InputStream,
+    ) : java.io.FilterInputStream(input) {
+        override fun close(): Unit = throw java.io.IOException("close failed")
     }
 
     /** Bodies the download closed: every one it opened, on every path. */

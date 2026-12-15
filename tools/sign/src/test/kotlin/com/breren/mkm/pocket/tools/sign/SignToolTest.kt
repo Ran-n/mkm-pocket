@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.112953
-+ Revised: 	2026/12/10 16:53:58.716478
++ Revised: 	2026/12/14 22:50:27.773239
 */
 
 /*
@@ -29,6 +29,10 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
+import java.nio.file.Files
+import java.nio.file.attribute.AclFileAttributeView
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermissions
 import java.security.SecureRandom
 
 class SignToolTest {
@@ -87,9 +91,47 @@ class SignToolTest {
         ).writeText(
             Minisign.sign(signer, digests.blake2b512, Minisign.trustedComment("1.2.3", asset.name, digests.blake3Hex)),
         )
+        File(asset.path + ".b3").writeText(B3Line.line(digests.blake3Hex, asset.name))
 
         assertEquals(EXIT_FAILED, run(listOf("verify", asset.path), io()))
         assertTrue(out.toString().contains("NOT_SIGNED"))
+    }
+
+    @Test
+    fun `verify refuses a b3 that doesn't hold the file's hash`() {
+        checkout()
+        val asset = File(dir, ReleaseTarget.assetName("1.2.3")).apply { writeBytes(ByteArray(1000) { it.toByte() }) }
+        File(asset.path + ".b3").writeText(B3Line.line(FileHashes.of(asset).blake3Hex, asset.name))
+        asset.writeBytes(ByteArray(1000) { (it + 1).toByte() })
+
+        assertEquals(EXIT_FAILED, run(listOf("verify", asset.path), io()))
+        assertTrue(out.toString().contains("its .b3 doesn't hold this file's BLAKE3 hash"))
+    }
+
+    @Test
+    fun `verify refuses an asset without its b3`() {
+        checkout()
+        val asset = File(dir, ReleaseTarget.assetName("1.2.3")).apply { writeBytes(byteArrayOf(1, 2, 3)) }
+
+        assertEquals(EXIT_FAILED, run(listOf("verify", asset.path), io()))
+        assertTrue(out.toString().contains(".b3"))
+    }
+
+    @Test
+    fun `a new key file is readable by its owner only`() {
+        val key = File(dir, "owned.key")
+
+        assertEquals(0, run(listOf("keygen", key.path), io()))
+
+        val path = key.toPath()
+        val posix = Files.getFileAttributeView(path, PosixFileAttributeView::class.java)
+        if (posix != null) {
+            assertEquals(PosixFilePermissions.fromString("rw-------"), Files.getPosixFilePermissions(path))
+        } else {
+            val acl = Files.getFileAttributeView(path, AclFileAttributeView::class.java)
+            assertEquals(listOf(acl.owner), acl.acl.map { it.principal() })
+        }
+        assertTrue(!err.toString().contains("warning"))
     }
 
     @Test

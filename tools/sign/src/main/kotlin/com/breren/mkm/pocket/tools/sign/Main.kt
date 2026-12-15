@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.051679
-+ Revised: 	2026/12/10 16:53:58.645536
++ Revised: 	2026/12/14 22:50:27.695361
 */
 
 /*
@@ -11,7 +11,7 @@
  *   mkm-pocket-sign keygen <secret-file>       new secret key (hex), prints its public key; never overwrites
  *   mkm-pocket-sign public <secret-file>       the public key, in hex and in minisign's form
  *   mkm-pocket-sign sign <secret-file> <apk>…  writes <apk>.minisig, signed as this checkout's version
- *   mkm-pocket-sign verify <apk>…              checks each <apk>.minisig against the built-in keys
+ *   mkm-pocket-sign verify <apk>…              checks each <apk>.minisig against the built-in keys, and its .b3
  *   mkm-pocket-sign keys                       the built-in keys in minisign's form, signing key first
  *   mkm-pocket-sign asset-name [<version>]     the release APK's file name (this checkout's version by default)
  *   mkm-pocket-sign b3 <file>…                 writes <file>.b3 (one b3sum line)
