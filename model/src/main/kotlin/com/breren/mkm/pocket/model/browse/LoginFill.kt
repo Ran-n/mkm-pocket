@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.935586
-+ Revised: 	2026/12/14 22:50:25.468803
++ Revised: 	2026/12/15 10:19:38.898901
 */
 
 /*
  * What the app types into Cardmarket's sign-in forms: the saved username and
  * password, and the authenticator code of this moment. Made fresh for each
- * fill, so the code is never stale; the web view side (which fields, never
- * pressing the button) is :platform's LoginFiller.
+ * fill, so the code is never stale; the web view side (which fields, and
+ * pressing the button as SignInPresses allows) is :platform's LoginFiller.
  */
 package com.breren.mkm.pocket.model.browse
 

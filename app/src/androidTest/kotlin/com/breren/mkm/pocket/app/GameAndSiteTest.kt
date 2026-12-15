@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 12:23:35.020383
-+ Revised: 	2026/12/11 19:12:08.930974
++ Revised: 	2026/12/15 11:52:29.990536
 */
 
 /*
@@ -10,7 +10,10 @@
  * is where Cardmarket opens; Settings changes it and opens the new game's
  * page; Cardmarket's own game chooser gives way to the chosen game's page;
  * with "Another game" the game picked on that chooser is remembered; the
- * bar's Desktop site switch changes the web view's user agent and is kept;
+ * bar's Desktop site switch lays Cardmarket's pages out at a desktop's
+ * width, never changes the web view's user agent (Cloudflare's robot check
+ * refuses a phone that claims to be a desktop) and is kept; the Settings
+ * switch for pressing Log in is kept;
  * Back leaves the picker for Settings and Settings for Cardmarket; a lock
  * closes Settings;
  * Forget leaves both settings.
@@ -35,6 +38,7 @@ import com.breren.mkm.pocket.ui.workspace.Overlay
 import com.breren.mkm.pocket.ui.workspace.Question
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -167,21 +171,51 @@ class GameAndSiteTest {
     }
 
     @Test
-    fun theDesktopSiteSwitchChangesTheUserAgentAndIsKept() {
+    fun theDesktopSiteSwitchWidensCardmarketsPagesKeepsTheAgentAndIsKept() {
         harness.setUpAndOpen()
         val mobile = userAgent()
 
         compose.onNodeWithTag(TestTags.DESKTOP).performClick()
+        harness.waitFor("the desktop site") { harness.settings().view == SiteView.DESKTOP }
+        harness.showPage(FakeCardmarket.LOGIN_URL, PHONE_PAGE)
 
-        harness.waitFor("the desktop agent") { userAgent().contains("X11; Linux x86_64") }
-        assertFalse(userAgent().contains("Mobile"))
-        assertEquals(SiteView.DESKTOP, harness.settings().view)
+        waitForWidth { it == DESKTOP_WIDTH }
+        assertEquals(mobile, userAgent())
         assertEquals("desktop", preferences().getString("site_view", null))
 
         compose.onNodeWithTag(TestTags.DESKTOP).performClick()
+        harness.waitFor("the phone site") { harness.settings().view == SiteView.MOBILE }
+        harness.showPage(FakeCardmarket.LOGIN_URL, PHONE_PAGE)
 
-        harness.waitFor("the phone agent again") { userAgent() == mobile }
+        waitForWidth { it != DESKTOP_WIDTH }
+        assertEquals(mobile, userAgent())
         assertEquals("mobile", preferences().getString("site_view", null))
+    }
+
+    @Test
+    fun anotherSitesPageKeepsItsPhoneLayoutOnTheDesktopSite() {
+        harness.setUpAndOpen()
+        compose.onNodeWithTag(TestTags.DESKTOP).performClick()
+        harness.waitFor("the desktop site") { harness.settings().view == SiteView.DESKTOP }
+
+        harness.showPage(FakeCardmarket.OTHER_SITE_URL, PHONE_PAGE)
+
+        // Give a wrongly widened page the time to lay out, then check it didn't.
+        Thread.sleep(SETTLE_MILLIS)
+        assertNotEquals(DESKTOP_WIDTH, harness.runScript("window.innerWidth"))
+    }
+
+    @Test
+    fun thePressLogInSwitchIsKept() {
+        harness.setUpAndOpen()
+        assertTrue(harness.settings().pressLogIn)
+        compose.onNodeWithTag(TestTags.MENU).performClick()
+        compose.onNodeWithText("Settings and About").performClick()
+
+        compose.onNodeWithTag(TestTags.SETTINGS_PRESS).performScrollTo().performClick()
+
+        harness.waitFor("pressing off") { !harness.settings().pressLogIn }
+        assertFalse(preferences().getBoolean("press_log_in", true))
     }
 
     @Test
@@ -197,6 +231,18 @@ class GameAndSiteTest {
         assertEquals(GameChoice.Game(TEST_GAME), harness.settings().game)
         assertEquals(SiteView.DESKTOP, harness.settings().view)
         assertTrue(preferences().contains("card_game"))
+    }
+
+    // Polled from the test thread: the page answers a script on the main thread, which waitFor would hold.
+    private fun waitForWidth(matches: (String) -> Boolean) {
+        val end = System.currentTimeMillis() + WIDTH_TIMEOUT_MILLIS
+        var width = ""
+        while (System.currentTimeMillis() < end) {
+            width = harness.runScript("window.innerWidth")
+            if (matches(width)) return
+            Thread.sleep(POLL_MILLIS)
+        }
+        throw AssertionError("the page is $width wide")
     }
 
     private fun openUrl(): String? = (harness.state as? AccessState.Open)?.url
@@ -224,5 +270,14 @@ class GameAndSiteTest {
 
     private companion object {
         const val PAGE = "<html><body><p>A page.</p></body></html>"
+
+        // A page that asks for the phone's width, as a site with a phone layout does.
+        const val PHONE_PAGE =
+            "<html><head><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"></head>" +
+                "<body><p>A page.</p></body></html>"
+        const val DESKTOP_WIDTH = "1280"
+        const val SETTLE_MILLIS = 1_500L
+        const val WIDTH_TIMEOUT_MILLIS = 10_000L
+        const val POLL_MILLIS = 200L
     }
 }

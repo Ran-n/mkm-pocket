@@ -1,18 +1,20 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 12:23:35.344506
-+ Revised: 	2026/12/11 12:23:35.344506
++ Revised: 	2026/12/15 10:16:43.169047
 */
 
 /*
  * Settings: the card game Cardmarket opens on (with a button to the
- * picker), the desktop site switch (the same as the bar's), a note that
- * Forget leaves both, and then About (ui/about). Kept in shared
+ * picker), the desktop site switch (the same as the bar's), the switch for
+ * pressing Log in after the fill, a note that Forget leaves them, and then
+ * About (ui/about). Kept in shared
  * preferences, not the vault (model BrowserSettings). Actions go to the app
  * (dispatched by app/AppActions.kt).
  */
 package com.breren.mkm.pocket.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,6 +59,12 @@ interface SettingsActions {
     fun desktopSite()
 
     fun mobileSite()
+
+    /** The app presses Log in after filling the sign-in. */
+    fun pressLogIn()
+
+    /** The app only fills the sign-in. */
+    fun leaveLogInToMe()
 }
 
 /** What Settings shows: the browser settings, then About's app and update details. */
@@ -86,7 +94,17 @@ fun SettingsScreen(
         TextButton(onClick = aboutActions::back) { Text(stringResource(R.string.action_back)) }
         Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
         GameSetting(view.settings.game, actions)
-        DesktopSetting(view.settings.view, actions)
+        val settings = view.settings
+        SwitchSetting(
+            Toggle(settings.view == SiteView.DESKTOP, actions::desktopSite, actions::mobileSite),
+            SwitchText(R.string.settings_desktop, R.string.settings_desktop_help),
+            TestTags.SETTINGS_DESKTOP,
+        )
+        SwitchSetting(
+            Toggle(settings.pressLogIn, actions::pressLogIn, actions::leaveLogInToMe),
+            SwitchText(R.string.settings_press, R.string.settings_press_help),
+            TestTags.SETTINGS_PRESS,
+        )
         Text(
             stringResource(R.string.settings_kept),
             style = MaterialTheme.typography.bodySmall,
@@ -116,32 +134,45 @@ private fun GameSetting(
     ) { Text(stringResource(R.string.settings_game_change)) }
 }
 
+/** A switch's state, and what turning it on or off does. */
+private class Toggle(
+    val checked: Boolean,
+    val turnOn: () -> Unit,
+    val turnOff: () -> Unit,
+)
+
+/** A switch's title and the line under it. */
+private class SwitchText(
+    @param:StringRes val title: Int,
+    @param:StringRes val help: Int,
+)
+
 /** The whole row toggles the switch, so it is one control for TalkBack. */
 @Composable
-private fun DesktopSetting(
-    site: SiteView,
-    actions: SettingsActions,
+private fun SwitchSetting(
+    toggle: Toggle,
+    text: SwitchText,
+    tag: String,
 ) {
-    val desktop = site == SiteView.DESKTOP
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier =
             Modifier
                 .fillMaxWidth()
-                .toggleable(value = desktop, role = Role.Switch) { on ->
-                    if (on) actions.desktopSite() else actions.mobileSite()
-                }.testTag(TestTags.SETTINGS_DESKTOP),
+                .toggleable(value = toggle.checked, role = Role.Switch) { on ->
+                    if (on) toggle.turnOn() else toggle.turnOff()
+                }.testTag(tag),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.settings_desktop), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(text.title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(R.string.settings_desktop_help),
+                stringResource(text.help),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = desktop, onCheckedChange = null)
+        Switch(checked = toggle.checked, onCheckedChange = null)
     }
 }
 

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.903270
-+ Revised: 	2026/12/11 19:12:08.873343
++ Revised: 	2026/12/15 10:16:43.089651
 */
 
 /*
@@ -41,6 +41,7 @@ import com.breren.mkm.pocket.model.browse.GameChoice
 import com.breren.mkm.pocket.platform.browse.BrowserHost
 import com.breren.mkm.pocket.platform.browse.FileCount
 import com.breren.mkm.pocket.platform.browse.FileRequest
+import com.breren.mkm.pocket.platform.browse.SignInHost
 import com.breren.mkm.pocket.ui.settings.SettingsView
 import com.breren.mkm.pocket.ui.shared.PocketTheme
 import com.breren.mkm.pocket.ui.workspace.BarView
@@ -83,7 +84,8 @@ class MainActivity : FragmentActivity() {
         }
         val actions = AppActions(this, container)
         bridge = BrowserBridge(this, container) { webViews.renew() }
-        val host = BrowserHost(bridge, ::chooseFiles, container::fillValues, container.network)
+        val sign = SignInHost(container::fillValues, container.signInPresses)
+        val host = BrowserHost(bridge, ::chooseFiles, sign, container.network)
         webViews = WebViewHolder(this, container.browsers, host)
         setContent { PocketTheme { Screen(actions) } }
     }

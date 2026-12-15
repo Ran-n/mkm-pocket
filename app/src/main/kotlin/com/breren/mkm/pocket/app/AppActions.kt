@@ -1,16 +1,18 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.694788
-+ Revised: 	2026/12/11 15:23:52.133471
++ Revised: 	2026/12/15 10:16:43.050390
 */
 
 /*
  * Every action of :ui's screens, dispatched: access actions to
  * AccessController, update actions to UpdateController (UpdateDispatch),
- * the card game and desktop site to BrowserSettingsController (a new game
- * opens its page), page and question changes to the activity's view state,
- * the fill, the code and reload to the web view, the code to the clipboard
- * on request, links to the browser.
+ * the card game, desktop site and pressing Log in to
+ * BrowserSettingsController (a new game opens its page), page and question
+ * changes to the activity's view state, the fill, the code and reload to
+ * the web view, the code to the clipboard on request, links to the browser.
+ * Saving a sign-in or asking for the fill lets the next form be pressed
+ * again (SignInPresses).
  */
 package com.breren.mkm.pocket.app
 
@@ -45,7 +47,11 @@ class AppActions(
     private val access = container.access
     private val log = container.log.child("actions")
 
-    override fun save(draft: CardmarketLogin) = access.save(draft)
+    // A saved sign-in (a corrected password, say) gets its press on the next form.
+    override fun save(draft: CardmarketLogin) {
+        container.signInPresses.allowAgain()
+        access.save(draft)
+    }
 
     override fun cancelEdit() = access.cancelEdit()
 
@@ -53,7 +59,7 @@ class AppActions(
 
     override fun fillSignIn() {
         val browser = activity.webViews.current ?: return
-        browser.filler.fill(browser.view, browser.view.url.orEmpty())
+        browser.filler.fillAsked(browser.view, browser.view.url.orEmpty())
     }
 
     override fun enterCode() {
@@ -153,6 +159,10 @@ class SettingsDispatch(
     override fun desktopSite() = settings.desktopSite()
 
     override fun mobileSite() = settings.mobileSite()
+
+    override fun pressLogIn() = settings.pressLogIn()
+
+    override fun leaveLogInToMe() = settings.leaveLogInToMe()
 
     // Chosen from Settings: back to Settings. Either way Cardmarket opens the game's page.
     override fun chooseGame(choice: GameChoice) {

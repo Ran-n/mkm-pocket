@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/11 19:12:09.174343
++ Revised: 	2026/12/15 10:18:44.735142
 -->
 
 # TODO
@@ -149,13 +149,15 @@ in a plain file.
 matches the fill script's field guesses, whether Cloudflare's bot check lets
 the WebView through, and whether Cardmarket really keeps the session about
 30 days (the owner's experience on the desktop) are only known on a phone.
-**Goal:** on the owner's phone the app fills the real sign-in form, the owner
-taps **Log in** and stays signed in across restarts.
+**Goal:** on the owner's phone the app fills the real sign-in form, presses
+**Log in** once by itself, and stays signed in across restarts.
 
 ### Behaviour
 - After setup and a fingerprint, Cardmarket opens; its sign-in page gets the
   username, password and current code in the right fields and ticks
-  "remember me"; nothing is submitted.
+  "remember me", then the app presses **Log in** once (after the robot
+  check, when there is one) and the code step's button once. A wrong
+  password brings the form back filled, and it is not pressed again.
 - Closing and reopening the app (fingerprint again) shows Cardmarket still
   signed in.
 - Adding a new fingerprint in Android settings makes the next unlock say the
@@ -165,8 +167,10 @@ taps **Log in** and stays signed in across restarts.
 - The chosen game's page (`/en/<Game>`) opens without Cardmarket asking for
   a game, and Cardmarket keeps the account's own language there (if it
   switches to English, the address needs the account's language: note it).
-- **Desktop site** shows Cardmarket's full site, and Cloudflare lets it
-  through as it does the phone site.
+- **Desktop site** shows Cardmarket's full site (laid out 1280 pixels wide,
+  same browser identity), and Cloudflare lets it through as it does the
+  phone site. If the pages stay in their phone layout, Cardmarket picks its
+  layout by user agent, not width: note it.
 - A page that changes its address without loading (a step drawn by script)
   is filled and is the page unlocking returns to; Back passes over
   Cardmarket's game chooser once a game is chosen. The emulator can't show
@@ -178,8 +182,13 @@ taps **Log in** and stays signed in across restarts.
    authenticator key from the authenticator app's export or Cardmarket's
    2FA setup page).
 2. Sign in, close the app, reopen it next day; note how long the session
-   lasts (if Cardmarket still asks after ~30 days, the fill makes that one tap).
-3. If a field isn't filled, save the form's HTML (Chrome's remote devtools,
+   lasts (if Cardmarket still asks after ~30 days, the app signs in again by itself).
+3. If **Log in** isn't pressed by itself, read the reason in logcat
+   (`adb logcat | grep sign_in_not_pressed`: `unsure` = not exactly one
+   submit button, `waiting` = a robot check or a disabled button,
+   `changed` = the fields don't hold the saved sign-in) and fix the `PRESS`
+   script in `FillScripts.kt` against the saved form, with a `PressLogInTest`
+   case. If a field isn't filled, save the form's HTML (Chrome's remote devtools,
    `chrome://inspect`) into `app/src/androidTest/assets/` as a fake page and
    fix `platform/.../browse/FillScripts.kt` against it, with a `FillTest` case.
 4. Add a fingerprint, open the app, check the re-enter screen, remove it.
@@ -190,7 +199,8 @@ taps **Log in** and stays signed in across restarts.
    and off.
 
 ### Done when
-- [ ] The real form is filled in one tap and the owner signs in.
+- [ ] The real form is filled and pressed once by itself, and the owner is signed in.
+- [ ] A wrong password brings the form back filled and not pressed again.
 - [ ] The session survives an app restart.
 - [ ] A new fingerprint asks for the login again.
 - [ ] The code step gets the code by itself or with one tap of **Enter code**.

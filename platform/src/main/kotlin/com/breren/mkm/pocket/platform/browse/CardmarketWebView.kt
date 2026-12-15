@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.339857
-+ Revised: 	2026/12/14 22:50:26.964325
++ Revised: 	2026/12/15 10:16:43.245670
 */
 
 /*
@@ -16,11 +16,10 @@
  * system's download manager (WebDownloads). The navigation rules are
  * CardmarketWebViewClient's.
  *
- * The desktop site (CardmarketBrowser.show): the user agent Chrome sends
- * for "Desktop site" (DesktopAgent, from the web view's own), client hints
- * saying "not mobile, Linux" where the web view supports changing them, and
- * a wide page fitted to the screen, which can be zoomed. The mobile site
- * puts the web view's own agent and hints back.
+ * The desktop site (CardmarketBrowser.show): the web view's own user agent
+ * and client hints, untouched, and Cardmarket's pages laid out at a
+ * desktop's width (DesktopLayout), fitted to the screen and zoomable. The
+ * mobile site takes the layout script away again.
  */
 package com.breren.mkm.pocket.platform.browse
 
@@ -33,10 +32,8 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
-import androidx.webkit.UserAgentMetadata
-import androidx.webkit.WebSettingsCompat
-import androidx.webkit.WebViewFeature
-import com.breren.mkm.pocket.model.browse.DesktopAgent
+import androidx.webkit.ScriptHandler
+import com.breren.mkm.pocket.model.browse.SignInPresses
 import com.breren.mkm.pocket.model.browse.SiteView
 import com.breren.mkm.pocket.model.logging.Logger
 import com.breren.mkm.pocket.platform.network.NetworkStatus
@@ -54,55 +51,35 @@ fun interface FileChooser {
 class BrowserHost(
     val events: BrowserEvents,
     val fileChooser: FileChooser,
-    val fillSource: FillSource,
+    val sign: SignInHost,
     val network: NetworkStatus,
+)
+
+/** The sign-in a web view fills, and what decides whether it presses Log in. */
+class SignInHost(
+    val values: FillSource,
+    val presses: SignInPresses,
 )
 
 /** A web view and the filler that runs in it (stopped when the view goes away). */
 class CardmarketBrowser(
     val view: WebView,
     val filler: LoginFiller,
+    private val log: Logger,
 ) {
-    private val mobileAgent = view.settings.userAgentString
-    private val mobileHints = if (hintsSupported()) WebSettingsCompat.getUserAgentMetadata(view.settings) else null
+    private var site = SiteView.MOBILE
+    private var desktopLayout: ScriptHandler? = null
 
-    /** The site [site] asks for; true when that changed what the view sends (the page should be reloaded). */
+    /** The site [site] asks for; true when that changed how pages are laid out (the page should be reloaded). */
     fun show(site: SiteView): Boolean {
-        val agent = if (site == SiteView.DESKTOP) DesktopAgent.from(mobileAgent) else mobileAgent
-        if (view.settings.userAgentString == agent) return false
-        view.settings.userAgentString = agent
-        view.settings.useWideViewPort = site == SiteView.DESKTOP
-        view.settings.loadWithOverviewMode = site == SiteView.DESKTOP
-        val hints = mobileHints
-        if (hints != null && hintsSupported()) {
-            WebSettingsCompat.setUserAgentMetadata(
-                view.settings,
-                if (site ==
-                    SiteView.DESKTOP
-                ) {
-                    desktopHints(hints)
-                } else {
-                    hints
-                },
-            )
-        }
+        if (site == this.site) return false
+        this.site = site
+        val desktop = site == SiteView.DESKTOP
+        view.settings.useWideViewPort = desktop
+        view.settings.loadWithOverviewMode = desktop
+        desktopLayout?.let(DesktopLayout::remove)
+        desktopLayout = if (desktop) DesktopLayout.add(view, log) else null
         return true
-    }
-
-    // Client hints can be set only by web views new enough to have them (lint checks the call sits under this test).
-    private fun hintsSupported(): Boolean = WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)
-
-    private fun desktopHints(mobile: UserAgentMetadata): UserAgentMetadata =
-        UserAgentMetadata
-            .Builder(mobile)
-            .setMobile(false)
-            .setPlatform(DESKTOP_PLATFORM)
-            .setPlatformVersion("")
-            .setModel("")
-            .build()
-
-    private companion object {
-        const val DESKTOP_PLATFORM = "Linux"
     }
 }
 
@@ -116,7 +93,7 @@ class CardmarketWebViewFactory(
         context: Context,
         host: BrowserHost,
     ): CardmarketBrowser {
-        val filler = LoginFiller(host.fillSource, host.events::codeField, log.child("fill"))
+        val filler = LoginFiller(host.sign.values, host.sign.presses, host.events::codeField, log.child("fill"))
         val view =
             WebView(context).apply {
                 configure(settings)
@@ -128,7 +105,7 @@ class CardmarketWebViewFactory(
                     downloads.start(WebDownload(url, userAgent, disposition, mimeType))
                 }
             }
-        return CardmarketBrowser(view, filler)
+        return CardmarketBrowser(view, filler, log)
     }
 
     @SuppressLint("SetJavaScriptEnabled") // Cardmarket's pages need JavaScript; no bridge is added

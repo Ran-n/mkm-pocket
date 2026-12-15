@@ -1,19 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:27:52.881768
-+ Revised: 	2026/12/11 09:27:52.881768
++ Revised: 	2026/12/15 10:09:55.462273
 */
 
 /*
  * The browser settings: each change is saved, a game is learned only while
- * Cardmarket is left to ask, and the desktop user agent keeps the web
- * view's own Chrome version.
+ * Cardmarket is left to ask, and pressing Log in is on until switched off.
  */
 package com.breren.mkm.pocket.model.browse
 
 import com.breren.mkm.pocket.model.RecordingSink
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class BrowserSettingsTest {
@@ -61,25 +61,14 @@ class BrowserSettingsTest {
     }
 
     @Test
-    fun `the desktop agent keeps the web view's Chrome version and drops every mobile mark`() {
-        val mobile =
-            "Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Version/4.0 Chrome/138.0.7204.179 Mobile Safari/537.36"
+    fun `pressing Log in is on by default and each choice is saved`() {
+        assertTrue(controller.settings.value.pressLogIn)
 
-        val desktop = DesktopAgent.from(mobile)
+        controller.leaveLogInToMe()
+        assertFalse(store.saved!!.pressLogIn)
 
-        // The version is built from parts: written whole it has an IP address's shape, which the leak scans refuse.
-        val version = "138" + ".0.0.0"
-        assertEquals(
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$version Safari/537.36",
-            desktop,
-        )
-        listOf("Android", "Mobile", "wv", "Version/").forEach { assertFalse(desktop.contains(it), it) }
-    }
-
-    @Test
-    fun `an agent without a Chrome version still gets a desktop one`() {
-        assertFalse(DesktopAgent.from("something else").contains("Android"))
+        controller.pressLogIn()
+        assertTrue(store.saved!!.pressLogIn)
     }
 
     private class MemorySettingsStore : BrowserSettingsStore {

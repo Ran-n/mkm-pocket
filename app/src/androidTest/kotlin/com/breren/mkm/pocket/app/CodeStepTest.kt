@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 12:23:34.986945
-+ Revised: 	2026/12/11 16:32:34.764385
++ Revised: 	2026/12/15 10:19:38.866584
 */
 
 /*
@@ -10,7 +10,8 @@
  * this moment into a field nothing marks as a code field for sure, into a
  * shown sure one, and into the field the person is in when there are
  * several; never into a hidden one; a page with no such field shows no
- * button, and nothing is ever submitted.
+ * button, and a code typed by Enter code into a field that isn't surely a
+ * code field is never submitted (only a sure one is pressed).
  */
 package com.breren.mkm.pocket.app
 

@@ -2,7 +2,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.709480
-+ Revised: 	2026/12/14 22:50:27.848176
++ Revised: 	2026/12/15 12:36:40.586953
 -->
 
 <!-- Todos los textos de la app en español; las mismas claves que values/strings.xml. -->
@@ -13,7 +13,7 @@
     <string name="setup_title_first">Tu inicio de sesión en Cardmarket</string>
     <string name="setup_title_edit">Cambiar tu inicio de sesión</string>
     <string name="setup_title_reenter">Vuelve a escribir tu inicio de sesión</string>
-    <string name="setup_body">mkm pocket los guarda solo en este móvil, protegidos con tu huella. Cuando Cardmarket te pida iniciar sesión, los rellena y tú pulsas Iniciar sesión.</string>
+    <string name="setup_body">mkm pocket los guarda solo en este móvil, protegidos con tu huella. Cuando Cardmarket te pida iniciar sesión, los rellena y pulsa Iniciar sesión por ti (puedes desactivarlo en Ajustes).</string>
     <string name="setup_username">Usuario de Cardmarket</string>
     <string name="setup_username_help">El nombre con el que entras en Cardmarket, no tu correo.</string>
     <string name="setup_email">Correo (opcional)</string>
@@ -139,6 +139,8 @@
     <string name="settings_game_change">Cambiar el juego de cartas</string>
     <string name="settings_desktop">Mostrar la versión PC de Cardmarket</string>
     <string name="settings_desktop_help">La web completa, como en un PC, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
+    <string name="settings_press">Pulsar Iniciar sesión por mí</string>
+    <string name="settings_press_help">Tras rellenar tu inicio de sesión, la app pulsa Iniciar sesión, y el botón del paso del código, una vez. Si Cardmarket vuelve a pedirlo, lo pulsas tú.</string>
     <string name="settings_kept">Olvidar mi inicio de sesión deja estos ajustes como están.</string>
 
     <string name="about_title">Acerca de mkm pocket</string>

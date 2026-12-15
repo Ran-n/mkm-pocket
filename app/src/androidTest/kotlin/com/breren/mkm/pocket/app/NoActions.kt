@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.897025
-+ Revised: 	2026/12/11 12:23:36.930926
++ Revised: 	2026/12/15 10:16:43.013754
 */
 
 /*
@@ -40,6 +40,10 @@ object NoActions : PocketActions {
     override fun desktopSite() = Unit
 
     override fun mobileSite() = Unit
+
+    override fun pressLogIn() = Unit
+
+    override fun leaveLogInToMe() = Unit
 
     override fun chooseGame(choice: GameChoice) = Unit
 

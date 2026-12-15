@@ -1,15 +1,16 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.428071
-+ Revised: 	2026/12/14 23:00:39.347980
++ Revised: 	2026/12/15 10:16:42.973235
 */
 
 /*
  * Stand-ins for Cardmarket's sign-in pages, loaded into the app's web view
  * with loadDataWithBaseURL: the page believes it is at the address given
  * (so the filler's checks see Cardmarket, or not), and nothing is fetched,
- * so no test ever reaches the real site. Each page records a submit in
- * `window.submitted`, so a test can prove the app never presses Log in. The
+ * so no test ever reaches the real site. Each page stops every submit and
+ * records it in `window.submitted` and counts it in `window.submits`, so a
+ * test can prove the app pressed Log in once, or never. The
  * forms copy what sign-in forms commonly hold; Cardmarket's own markup may
  * differ, which is why the filler matches field kinds, not names.
  */
@@ -22,8 +23,9 @@ object FakeCardmarket {
     const val OTHER_SITE_URL = "https://phishing.example/en/OnePiece/Login"
 
     private const val SUBMIT_GUARD =
-        "<script>document.addEventListener('submit', function (e) { e.preventDefault(); window.submitted = true; });" +
-            "window.submitted = false;</script>"
+        "<script>document.addEventListener('submit', function (e) {" +
+            " e.preventDefault(); window.submitted = true; window.submits++; });" +
+            "window.submitted = false; window.submits = 0;</script>"
 
     /** A page with a search box, then the sign-in form with a "stay signed in" box. */
     val LOGIN =
@@ -410,4 +412,46 @@ object FakeCardmarket {
 
     /** A page with no field to type a code into. */
     val NO_FIELDS = "<html><body><p>Nothing to fill.</p>$SUBMIT_GUARD</body></html>"
+
+    /** The sign-in form with two submit buttons: which one signs in is a guess, so it is never pressed. */
+    val LOGIN_TWO_BUTTONS =
+        """
+        <html><body>
+        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
+          <input type="text" name="username" id="username">
+          <input type="password" name="userPassword" id="password">
+          <button type="submit" name="login">Log in</button>
+          <button type="submit" name="register">Create an account</button>
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** The sign-in form with a robot check (Turnstile) that solves itself after two seconds. */
+    val LOGIN_WITH_CHECK =
+        """
+        <html><body>
+        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
+          <input type="text" name="username" id="username">
+          <input type="password" name="userPassword" id="password">
+          <input type="hidden" name="cf-turnstile-response" id="check" value="">
+          <button type="submit">Log in</button>
+        </form>
+        <script>setTimeout(function () { document.getElementById('check').value = 'solved'; }, 2000);</script>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
+
+    /** The sign-in form with another username already typed in: the app's password goes in, nothing is pressed. */
+    val LOGIN_SOMEONE_ELSE =
+        """
+        <html><body>
+        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
+          <input type="text" name="username" id="username" value="someone-else">
+          <input type="password" name="userPassword" id="password">
+          <button type="submit">Log in</button>
+        </form>
+        $SUBMIT_GUARD
+        </body></html>
+        """.trimIndent()
 }

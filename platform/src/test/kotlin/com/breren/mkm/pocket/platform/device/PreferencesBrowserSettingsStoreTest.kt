@@ -1,12 +1,12 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:32:54.292498
-+ Revised: 	2026/12/11 09:32:54.292498
++ Revised: 	2026/12/15 10:11:20.651145
 */
 
 /*
  * The browser settings survive a restart as they were saved, start with no
- * game and the mobile site, and a stored game that isn't a usable address
+ * game, the mobile site and pressing Log in on, and a stored game that isn't a usable address
  * (edited or damaged preferences) reads as never chosen.
  */
 package com.breren.mkm.pocket.platform.device
@@ -34,6 +34,15 @@ class PreferencesBrowserSettingsStoreTest {
         store.save(saved)
 
         assertEquals(saved, PreferencesBrowserSettingsStore(preferences).load())
+    }
+
+    @Test
+    fun `pressing Log in starts on and its switch comes back off once turned off`() {
+        assertEquals(true, store.load().pressLogIn)
+
+        store.save(BrowserSettings(pressLogIn = false))
+
+        assertEquals(false, PreferencesBrowserSettingsStore(preferences).load().pressLogIn)
     }
 
     @Test

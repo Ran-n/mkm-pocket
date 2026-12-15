@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:09.419874
-+ Revised: 	2026/12/11 12:23:37.728036
++ Revised: 	2026/12/15 10:16:43.208040
 */
 
 /*
@@ -35,6 +35,7 @@ object TestTags {
     const val SETTINGS = "settings"
     const val SETTINGS_GAME = "settings_game"
     const val SETTINGS_DESKTOP = "settings_desktop"
+    const val SETTINGS_PRESS = "settings_press"
     const val GAMES = "games"
     const val GAME_OTHER = "game_other"
 

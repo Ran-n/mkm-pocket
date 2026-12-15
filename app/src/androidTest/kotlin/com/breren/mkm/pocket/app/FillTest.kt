@@ -1,16 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.608079
-+ Revised: 	2026/12/14 23:00:39.383200
++ Revised: 	2026/12/15 10:16:42.932430
 */
 
 /*
  * The filler in the real web view, on stand-in pages (FakeCardmarket.kt):
  * Cardmarket's sign-in form gets the username, password and the "stay
  * signed in" tick, its code page the authenticator code of this moment
- * (also a code field known only by its label), and nothing is ever
- * submitted; a code the person typed, or a code field they emptied and are
- * typing in, is left alone when the page is filled again. The same form on another site, or with the app
+ * (also a code field known only by its label), and with pressing switched
+ * off nothing is ever submitted (pressing is PressLogInTest's); a code the
+ * person typed, or a code field they emptied and are typing in, is left
+ * alone when the page is filled again. The same form on another site, or with the app
  * locked, gets nothing. Fields that aren't the sign-in's (search, postcode)
  * stay empty.
  */
@@ -35,8 +36,9 @@ class FillTest {
     val harness = AppHarness()
 
     @Test
-    fun cardmarketsSignInFormIsFilledAndNeverSubmitted() {
+    fun withPressingOffTheSignInFormIsFilledAndNeverSubmitted() {
         harness.setUpAndOpen()
+        AppHarness.onMain { harness.container.browserSettings.leaveLogInToMe() }
 
         harness.showPage(FakeCardmarket.LOGIN_URL, FakeCardmarket.LOGIN)
 
@@ -60,6 +62,8 @@ class FillTest {
     @Test
     fun theCodePageGetsTheCodeOfThisMoment() {
         harness.setUpAndOpen()
+        // Pressing the code step is PressLogInTest's: here, only what is filled.
+        AppHarness.onMain { harness.container.browserSettings.leaveLogInToMe() }
 
         harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE)
 
@@ -72,6 +76,7 @@ class FillTest {
     @Test
     fun aCodeFieldKnownOnlyByItsLabelIsFilledByItself() {
         harness.setUpAndOpen()
+        AppHarness.onMain { harness.container.browserSettings.leaveLogInToMe() }
 
         harness.showPage(FakeCardmarket.CODE_URL, FakeCardmarket.CODE_LABELLED)
 

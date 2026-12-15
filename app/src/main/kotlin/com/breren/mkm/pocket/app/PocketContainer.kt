@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/11 16:48:46.993434
++ Revised: 	2026/12/15 10:16:43.130944
 */
 
 /*
@@ -23,6 +23,7 @@ import com.breren.mkm.pocket.model.browse.CardmarketPages
 import com.breren.mkm.pocket.model.browse.CardmarketSite
 import com.breren.mkm.pocket.model.browse.FillValues
 import com.breren.mkm.pocket.model.browse.LoginFill
+import com.breren.mkm.pocket.model.browse.SignInPresses
 import com.breren.mkm.pocket.model.lock.LockPolicy
 import com.breren.mkm.pocket.model.logging.LogLevel
 import com.breren.mkm.pocket.model.logging.Logger
@@ -47,6 +48,7 @@ import com.breren.mkm.pocket.platform.browse.WebDownloads
 import com.breren.mkm.pocket.platform.browse.WebViewBrowserData
 import com.breren.mkm.pocket.platform.device.MonotonicClock
 import com.breren.mkm.pocket.platform.device.PreferencesBrowserSettingsStore
+import com.breren.mkm.pocket.platform.device.PreferencesPressedStepStore
 import com.breren.mkm.pocket.platform.device.PreferencesUpdateSettingsStore
 import com.breren.mkm.pocket.platform.device.WallClock
 import com.breren.mkm.pocket.platform.install.PackageInstallerAppInstaller
@@ -113,6 +115,14 @@ class PocketContainer(
             log.child("settings"),
         )
     val pages = CardmarketPages(config.site)
+
+    /** Whether the app presses Log in after the fill: once per step until a sign-in is seen to work. */
+    val signInPresses =
+        SignInPresses(
+            PreferencesPressedStepStore(app.getSharedPreferences("browser", Context.MODE_PRIVATE)),
+            { browserSettings.settings.value.pressLogIn },
+            log.child("sign_in"),
+        )
 
     /** Cookies, storage and cache of the web views: Forget clears them. */
     val browserData = WebViewBrowserData(app, log.child("browser"))

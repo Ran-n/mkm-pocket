@@ -1,16 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:26:03.317331
-+ Revised: 	2026/12/14 22:50:25.348510
++ Revised: 	2026/12/15 10:09:55.429953
 */
 
 /*
  * The browser's own settings, kept between runs (not in the vault: they
  * hold nothing secret, and Forget leaves them): the card game Cardmarket
- * opens on, and whether it shows Cardmarket's desktop site. The store is
- * :platform's (shared preferences). DesktopAgent turns the web view's own
- * user agent into the desktop one Chrome sends for "Desktop site", so the
- * engine version stays the real one.
+ * opens on, whether it shows Cardmarket's desktop site, and whether the app
+ * presses Log in after filling the sign-in (SignInPresses). The store is
+ * :platform's (shared preferences).
  */
 package com.breren.mkm.pocket.model.browse
 
@@ -27,6 +26,7 @@ enum class SiteView { MOBILE, DESKTOP }
 data class BrowserSettings(
     val game: GameChoice = GameChoice.Unset,
     val view: SiteView = SiteView.MOBILE,
+    val pressLogIn: Boolean = true,
 )
 
 /** Where [BrowserSettings] are kept. */
@@ -61,6 +61,18 @@ class BrowserSettingsController(
 
     fun mobileSite() = showSite(SiteView.MOBILE)
 
+    /** The app presses Log in (and the code step's button) after filling them. */
+    fun pressLogIn() {
+        change { it.copy(pressLogIn = true) }
+        log.info("press_log_in", "on" to true)
+    }
+
+    /** The app only fills the sign-in; the person presses Log in. */
+    fun leaveLogInToMe() {
+        change { it.copy(pressLogIn = false) }
+        log.info("press_log_in", "on" to false)
+    }
+
     private fun showSite(view: SiteView) {
         change { it.copy(view = view) }
         log.info("site_view", "view" to view)
@@ -77,23 +89,4 @@ class BrowserSettingsController(
             GameChoice.AskCardmarket -> "ask"
             GameChoice.Unset -> "unset"
         }
-}
-
-/** The user agent of Cardmarket's desktop site. */
-object DesktopAgent {
-    private val CHROME = Regex("""Chrome/(\d+)""")
-
-    // Only for a web view whose own agent names no Chrome version (none seen so far): a recent major, so the
-    // site serves its current desktop page. The real version is used whenever there is one.
-    private const val FALLBACK_MAJOR = "131"
-
-    /**
-     * What Chrome sends for "Desktop site", with the major version of the web view's own [mobileAgent]:
-     * `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<major>.0.0.0 Safari/537.36`.
-     */
-    fun from(mobileAgent: String): String {
-        val major = CHROME.find(mobileAgent)?.groupValues?.get(1) ?: FALLBACK_MAJOR
-        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) " +
-            "Chrome/$major.0.0.0 Safari/537.36"
-    }
 }

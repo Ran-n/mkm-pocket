@@ -1,15 +1,25 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:32:54.345928
-+ Revised: 	2026/12/14 23:00:39.642986
++ Revised: 	2026/12/15 10:16:43.324108
 */
 
 /*
  * The scripts LoginFiller runs in Cardmarket's pages, in plain ES5 so every
- * web view runs them. Neither ever calls submit() or click(), and both stop
- * unless the page is Cardmarket over https and the field's form sends to
- * Cardmarket over https (the action attribute, not form.action, which an
- * input named "action" would stand in for).
+ * web view runs them. Each stops unless the page is Cardmarket over https
+ * and the field's form sends to Cardmarket over https (the action
+ * attribute, not form.action, which an input named "action" would stand in
+ * for). Only PRESS ever clicks a button, and only:
+ * - a sign-in form (a real form, not loose fields) whose username and
+ *   password fields hold the saved ones, or a shown code field holding the
+ *   code the app put in;
+ * - whose only submit button it is (two buttons: which one signs in is a
+ *   guess, so the person presses);
+ * - once no robot check (Cloudflare Turnstile, reCAPTCHA, hCaptcha) on the
+ *   page waits unsolved and the button is enabled: until then it answers
+ *   "waiting".
+ * It clicks rather than submits, so the page's own button handlers run as
+ * on a tap.
  *
  * Fields, the way a password manager finds them:
  * - sign-in: the password field of a form with one password field and no
@@ -97,9 +107,42 @@ internal object FillScripts {
           return /code|c[oó]digo|codice/i.test(label) || (max >= 6 && max <= 8 && digits);
         }
         function codeFields(test) { return inputsOf(document).filter(test); }
+        // A sign-in form: the password field, the text or e-mail field before it and the inputs of its own form
+        // (inside it, or bound to it with form="…"), or of no form when it has none: a field of another form would
+        // send what it gets wherever that form sends. Null for a form with two password fields (a change of
+        // password) or one sending elsewhere.
+        function signInOf(field) {
+          if (lower(field.type) !== 'password' || lower(field.autocomplete) === 'new-password') return null;
+          if (!sendsToCardmarket(field.form)) return null;
+          var inputs = inputsOf(document).filter(function (i) { return i.form === field.form; });
+          if (inputs.filter(function (i) { return lower(i.type) === 'password'; }).length > 1) return null;
+          var before = inputs.slice(0, inputs.indexOf(field)).filter(function (i) {
+            var t = lower(i.type);
+            return t === 'text' || t === 'email';
+          });
+          return { form: field.form, user: before[before.length - 1], password: field, inputs: inputs };
+        }
+        function signIns() { return inputsOf(document).map(signInOf).filter(Boolean); }
+        // What could be pressed now: a shown sign-in form holding the saved login, or a shown code field holding
+        // the code the app put in, each in a real form.
+        function loginReady(v) {
+          return signIns().filter(function (s) {
+            return s.form && s.user && visible(s.password) && s.user.value === v.u && s.password.value === v.p;
+          })[0] || null;
+        }
+        function codeReady(v) {
+          if (v.c === null) return null;
+          return codeFields(sureCode).filter(function (i) {
+            return i.form && visible(i) && i.value === v.c && i.mkmCode === v.c;
+          })[0] || null;
+        }
         """.trimIndent()
 
-    /** Fills the sign-in and sure code fields; answers `{"filled": "login"|"code"|"none", "codeField": bool}`. */
+    /**
+     * Fills the sign-in and sure code fields; answers `{"filled": "login"|"code"|"none", "codeField": bool,
+     * "asks": bool, "ready": "login"|"code"|"none"}`: [asks] when the page holds a sign-in form or a sure code
+     * field at all, [ready] what PRESS could press now.
+     */
     val FILL =
         """
         (function (v) {
@@ -108,22 +151,11 @@ internal object FillScripts {
           }
           $COMMON
           var filled = 'none';
-          inputsOf(document).forEach(function (field) {
-            if (lower(field.type) !== 'password' || lower(field.autocomplete) === 'new-password') return;
-            if (!sendsToCardmarket(field.form)) return;
-            // The page's fields of the password field's own form, wherever they sit (inside it, or bound to it with
-            // form="…"), or of no form when it has none: a field of another form would send what it gets
-            // wherever that form sends.
-            var inputs = inputsOf(document).filter(function (i) { return i.form === field.form; });
-            if (inputs.filter(function (i) { return lower(i.type) === 'password'; }).length > 1) return;
-            var before = inputs.slice(0, inputs.indexOf(field)).filter(function (i) {
-              var t = lower(i.type);
-              return t === 'text' || t === 'email';
-            });
-            var user = before[before.length - 1];
-            if (user && user.value === '') { put(user, v.u); filled = 'login'; }
-            if (field.value === '') { put(field, v.p); filled = 'login'; }
-            inputs.forEach(function (i) {
+          var forms = signIns();
+          forms.forEach(function (s) {
+            if (s.user && s.user.value === '') { put(s.user, v.u); filled = 'login'; }
+            if (s.password.value === '') { put(s.password, v.p); filled = 'login'; }
+            s.inputs.forEach(function (i) {
               if (i.type !== 'checkbox' || i.checked || !/remember|stay|keep|persist/i.test(i.name + ' ' + i.id)) return;
               i.checked = true;
               i.dispatchEvent(new Event('change', { bubbles: true }));
@@ -147,7 +179,13 @@ internal object FillScripts {
               }
             });
           }
-          return { filled: filled, codeField: sure.some(visible) || codeFields(likelyCode).length > 0 };
+          var ready = loginReady(v) ? 'login' : (codeReady(v) ? 'code' : 'none');
+          return {
+            filled: filled,
+            codeField: sure.some(visible) || codeFields(likelyCode).length > 0,
+            asks: forms.length > 0 || sure.length > 0,
+            ready: ready
+          };
         })
         """.trimIndent()
 
@@ -165,6 +203,36 @@ internal object FillScripts {
           put(target, v.c);
           target.mkmCode = v.c;
           return true;
+        })
+        """.trimIndent()
+
+    /**
+     * Presses the button of the step named in `v.step` ("login" or "code") when it is ready; answers "pressed",
+     * "waiting" (a robot check unsolved, or the button still disabled), "changed" (the fields no longer hold the
+     * app's values, or the page went elsewhere) or "unsure" (not exactly one submit button).
+     */
+    val PRESS =
+        """
+        (function (v) {
+          if (location.protocol !== 'https:' || !/(^|\.)cardmarket\.com$/i.test(location.hostname)) return 'changed';
+          $COMMON
+          var target = v.step === 'login' ? loginReady(v) : codeReady(v);
+          if (!target) return 'changed';
+          var form = target.form;
+          var checks = 'input[name="cf-turnstile-response"], [name="g-recaptcha-response"], [name="h-captcha-response"]';
+          var unsolved = Array.prototype.slice.call(document.querySelectorAll(checks)).some(function (c) {
+            return (!c.form || c.form === form) && c.value === '';
+          });
+          if (unsolved) return 'waiting';
+          var buttons = Array.prototype.slice.call(document.querySelectorAll('button, input')).filter(function (b) {
+            if (b.form !== form) return false;
+            var t = lower(b.type);
+            return b.tagName === 'BUTTON' ? t === 'submit' : t === 'submit' || t === 'image';
+          });
+          if (buttons.length !== 1) return 'unsure';
+          if (buttons[0].disabled) return 'waiting';
+          buttons[0].click();
+          return 'pressed';
         })
         """.trimIndent()
 }

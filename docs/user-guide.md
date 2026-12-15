@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/14 22:50:25.278285
++ Revised: 	2026/12/15 10:18:44.576584
 -->
 
 # User guide
@@ -65,10 +65,15 @@ purpose, and the app asks for your sign-in again.
 
 When Cardmarket shows its sign-in page, the app fills in your username and
 password and ticks "remember me" as soon as the page has loaded; on the code
-page it puts in the current code, and a new one each time it expires. You
-press **Log in** yourself; the app never sends the form. If a field stays
-empty (the page changed after loading), open the menu (top right) and press
-**Fill in my sign-in** to fill it again.
+page it puts in the current code, and a new one each time it expires. Then
+it presses **Log in** (and the code page's button) for you, once. If
+Cardmarket shows its "I'm not a robot" check, tick it: the app waits for it,
+then presses. If Cardmarket asks again after that (a wrong password, say),
+the form is filled but you press it yourself, so a wrong password never
+loops into a locked account. If a field stays empty (the page changed after
+loading), open the menu (top right) and press **Fill in my sign-in**: it
+fills the form again and presses it once more. **Settings › Press Log in for
+me** turns the pressing off.
 
 The code isn't shown all the time: only while Cardmarket's page asks for a
 code, the bar shows **Enter code**. Tap it and the current code goes into
@@ -76,8 +81,8 @@ the field you are in (or the page's code field). If the code didn't land,
 tap the field first, then **Enter code**; **Menu › Copy the code** copies it
 to paste yourself.
 
-Cardmarket asks for the password and code again about every 30 days; with the
-fill that is one tap.
+Cardmarket asks for the password and code again about every 30 days; the app
+signs you back in by itself.
 
 Secure (`https`) pages open inside the app, so a payment page comes back to
 Cardmarket by itself; mail and phone links open in their apps. Your sign-in
@@ -87,19 +92,20 @@ is only ever filled into Cardmarket's own pages.
 
 The bar above Cardmarket holds **Enter code** (only on the code step),
 **Desktop site** and the **Menu**. **Desktop site** switches between
-Cardmarket's phone version and the full site as on a computer (zoom with two
-fingers); the choice is kept.
+Cardmarket's phone layout and the full site as on a computer (zoom with two
+fingers); the choice is kept. The phone still says it is a phone, so
+Cardmarket's robot check lets it through as on the phone layout.
 
 | Item | What it does |
 |---|---|
-| **Fill in my sign-in** | Fills in Cardmarket's sign-in form again (it is filled when the page loads) |
+| **Fill in my sign-in** | Fills in Cardmarket's sign-in form again and presses it once more (it is filled when the page loads) |
 | **Enter the code** | Types the current code into the field you are in, or the page's code field |
 | **Copy the code** | Copies the current code (hidden from the clipboard preview) |
 | **Reload the page** | Reloads the page |
 | **Change my sign-in** | Edits the saved username, password, key or e-mail |
 | **Lock now** | Locks at once |
 | **Forget my sign-in** | Deletes the saved sign-in from this phone and signs you out of Cardmarket here. Your account isn't touched. |
-| **Settings and About** | The card game, the desktop site, then About (version, license, updates) |
+| **Settings and About** | The card game, the desktop site, pressing Log in, then About (version, license, updates) |
 
 ## Back
 
@@ -120,6 +126,8 @@ The phone's Back goes, in order:
   shows the list again; picking one opens that game's pages.
 - **Show Cardmarket's desktop site**: the same switch as the bar's
   **Desktop site**.
+- **Press Log in for me**: on at first. Off, the app only fills in the
+  sign-in and you press **Log in** yourself.
 
 **Forget my sign-in** leaves these settings as they are. About follows
 below them.

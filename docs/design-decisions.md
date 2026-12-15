@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/14 22:50:25.142157
++ Revised: 	2026/12/15 10:18:44.616992
 -->
 
 # Design decisions
@@ -41,11 +41,45 @@ authenticator code again. A home-screen web page can't hold those safely or
 type them. The app keeps them encrypted under a key only a fingerprint (or
 the screen lock) opens, and fills the form when Cardmarket asks.
 
-## Filling, never submitting
+## Filling, then pressing Log in once
 
-The person taps **Log in** themselves. Submitting automatically would look
-like a bot to Cardmarket's protection, could loop on a wrong password and
-lock the account, and would hide a changed sign-in page. The fill script
+Until 0.2.1 the person pressed **Log in** themselves: pressing it
+automatically could look like a bot to Cardmarket's protection, loop on a
+wrong password and lock the account, and hide a changed sign-in page. On
+2026-12-15 the owner asked for no taps at all, so the app now presses, with
+guards that answer each of those reasons:
+
+- **Once per step until a sign-in works** (`SignInPresses` in :model). The
+  sign-in form is pressed once; its code step once after it. The same form
+  back (a wrong password or code) is filled, never pressed: the person
+  presses it, so nothing loops. The step pressed is kept in preferences, so
+  a restart doesn't buy another try. It is cleared when a Cardmarket page,
+  three seconds after loading, holds no sign-in form and no code field (the
+  sign-in got through, or this is browsing), when the person saves a
+  sign-in (a corrected password) and when they ask for **Fill in my
+  sign-in** (they want it pressed now).
+- **Only what is surely the sign-in** (the `PRESS` script in
+  `FillScripts.kt`). A real form (not loose fields) whose username and
+  password fields hold exactly the saved ones, or a shown code field
+  holding the code the app put in; that form's only submit button (two:
+  which one signs in is a guess); Cardmarket over https, checked again at
+  the moment of the press. A username someone else typed is never pressed.
+  It clicks the button rather than submitting the form, so the page's own
+  handlers run as on a tap.
+- **Robot checks are the person's.** While a Cloudflare Turnstile,
+  reCAPTCHA or hCaptcha answer on the page is empty, or the button is
+  disabled, the press waits (up to about 30 seconds, then the person
+  presses). The app never touches the check itself.
+- **A code close to its end isn't pressed** (under 5 seconds left): the next
+  code is put in when it expires, and that one is pressed.
+- **The switch.** Settings' **Press Log in for me** (on by default, in the
+  browser preferences) turns pressing off; the fill stays.
+
+Whether Cardmarket's real form matches these rules is only known on a phone
+(TODO 2). If its form has two submit buttons, or none, the app fills and the
+person presses, as before.
+
+The fill script
 (`LoginFiller.kt`, its JavaScript in `FillScripts.kt`) runs when a page
 finishes loading, when a page changes its address without loading
 (`doUpdateVisitedHistory`: a sign-in step drawn by script), checks again
@@ -155,11 +189,18 @@ counts, so a game the app doesn't list yet is learned too, except the footer
 and account pages it knows (Imprint, Terms, Contact…); another page taken
 for a game by mistake is changed in Settings.
 
-**Desktop site** sends the user agent Chrome sends for its own "Desktop
-site" (`DesktopAgent`: `X11; Linux x86_64`, with the web view's real Chrome
-major version), the matching client hints (`setUserAgentMetadata`, not
-mobile), and a wide viewport with zoom. It is applied to each new web view,
-also after its renderer died.
+**Desktop site** lays Cardmarket's pages out at a desktop's width and
+nothing more (`DesktopLayout.kt`): a script run at the start of every
+Cardmarket page (`addDocumentStartJavaScript`, Cardmarket's origins only)
+sets the page's viewport to 1280 pixels wide, and the web view fits that
+to the screen, with zoom. The user agent and client hints stay the web
+view's own. Up to 0.2.1 it sent Chrome's desktop user agent (`X11; Linux
+x86_64`) and "not mobile" client hints instead; on the owner's phone
+Cloudflare's "I'm not a robot" check then never let it through (the phone
+site passed), as the page's scripts still saw a phone behind a desktop's
+name. It is applied to each new web view, also after its renderer died. A
+web view too old for document-start scripts gets only the wide viewport,
+where a page that asks for the device's width keeps its phone layout.
 
 Both settings are kept in shared preferences (`browser`), not the vault:
 they hold nothing secret, and a locked app still needs the game to know its
@@ -189,10 +230,9 @@ home page.
 - The copied code is marked sensitive (hidden from the clipboard preview on
   Android 13 and up) and cleared once it expires, if the clipboard still
   holds it.
-- The web view keeps its own user agent on the phone site. The desktop site
-  (above) sends Chrome's own desktop one, built from the web view's real
-  version, so it reads as Chrome's **Desktop site**, not as a made-up
-  browser.
+- The web view keeps its own user agent and client hints, on the desktop
+  site too (above): a phone claiming to be a desktop fails Cloudflare's
+  robot check.
 
 ## Logging
 
