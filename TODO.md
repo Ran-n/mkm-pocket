@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/15 19:58:27.339505
++ Revised: 	2026/12/19 22:39:20.603202
 -->
 
 # TODO
@@ -21,7 +21,7 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **4** |
+| **4** | **8** |
 
 Next item number: 5
 
@@ -30,7 +30,7 @@ Next item number: 5
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
 - [2. Check the Cardmarket sign-in on a real phone](#2-check-the-cardmarket-sign-in-on-a-real-phone)
 - [3. Update a phone from 0.1.0 to the next release](#3-update-a-phone-from-010-to-the-next-release)
-- [4. Check every push and merge request in CI, with pinned actions](#4-check-every-push-and-merge-request-in-ci-with-pinned-actions)
+- [4. Check every push and merge request on GitLab too](#4-check-every-push-and-merge-request-on-gitlab-too)
 
 ## Adding an item
 
@@ -233,61 +233,52 @@ checks its signature and checksum, and installs it itself.
 - [ ] After the update, the saved sign-in still opens with the fingerprint.
 - [ ] The picker shows once after the update and the chosen game's page opens.
 
-## 4. Check every push and merge request in CI, with pinned actions
+## 4. Check every push and merge request on GitLab too
 
 [Blocking for 1.0]
 
-**Why:** CI runs only on a `v*` tag (`.github/workflows/release.yml`,
-`.gitlab-ci.yml`), so a push to `main` or a merge request that breaks the
-build, lint or a test is found only when a release is tagged. The GitHub
-workflow also names its actions by a moving tag (`actions/checkout@v4`,
-`actions/setup-java@v4`, `actions/attest-build-provenance@v2`,
-`actions/upload-artifact@v4`, `actions/download-artifact@v4`): whoever
-controls those tags controls code that runs with the release job's
-`id-token: write` and `attestations: write`.
-**Goal:** every push and merge request on GitHub and GitLab runs the same
-checks and JVM tests as a release; every action is pinned to a full commit
-SHA with its version in a comment.
+**Why:** GitHub checks every push and pull request
+(`.github/workflows/check.yml`) and pins its actions, but `.gitlab-ci.yml`
+still runs only on a `v*` tag and names its image by a moving tag. It could
+not be changed and proven on 2026-12-19: the account's free GitLab compute
+minutes were used up, so the pipelines of v0.2.0, v0.2.1 and v0.3.0 failed
+with `ci_quota_exceeded` before starting (GitHub built those releases). The
+minutes are shared by all the owner's projects and come back on the first of
+the month; they are never bought.
+**Goal:** GitLab runs the same checks as GitHub without using up the month's
+minutes, on an image pinned by digest.
 
 ### Behaviour
-- A push to any branch and every pull/merge request runs `./gradlew --no-daemon build`
-  (ktlint, detekt, source size, Android lint, every JVM test).
-- No signing, no APK upload, no release on those runs; tags keep the release jobs as today.
+- A push to `main` and every merge request runs `./gradlew --no-daemon build`
+  (ktlint, detekt, source size, Android lint, every JVM test). Other branches
+  are checked on GitHub only, to save minutes.
+- No signing, no APK upload, no release on those runs; a tag keeps `release-build`.
 - Codeberg gets no CI (its runners are FLOSS-only and time-limited).
 
 ### Out of scope
 - Instrumented tests in CI (they need an emulator with a screen lock).
-- Changing the release jobs beyond the pinning.
+- Paid minutes.
 
 ### Implementation
-1. `.github/workflows/check.yml`: `on: push` (branches `**`) and
-   `pull_request`; `permissions: contents: read`; one job on
-   `ubuntu-24.04`: checkout, setup-java (temurin 21, gradle cache),
-   `./gradlew --no-daemon build`.
-2. `.github/workflows/release.yml` and `check.yml`: move every action to its
-   current major first (`actions/setup-java@v5`, and the newest majors of
-   checkout, upload-artifact, download-artifact and attest-build-provenance:
-   the 0.1.0 run warned that `setup-java@v4` is deprecated and that the others
-   still target Node.js 20), then replace every `uses: x@vN`
-   by `uses: x@<40-char SHA> # vN.M.K`, the SHA of the release the tag points
-   to today (`gh api repos/actions/checkout/git/ref/tags/v4.2.2` and so on;
-   follow an annotated tag to its commit).
-3. `.gitlab-ci.yml`: a `check` job on the same image with
+1. Look that minutes are back: GitLab, the user's Usage Quotas page, Pipelines.
+2. `.gitlab-ci.yml`: a `check` job on the same image with
    `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and
-   `- if: $CI_COMMIT_BRANCH`, running `./gradlew --no-daemon build`; pin the
-   image by digest (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`) in both jobs,
+   `- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH`, running
+   `./gradlew --no-daemon build`.
+3. Pin the image by digest in both jobs
+   (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`; the tag's digest on
+   2026-12-19 was `f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31`),
    and make both jobs fail unless `java -version` reports 21 (GitHub pins
    temurin 21; GitLab uses whatever JDK the image brings).
-4. Push a throwaway branch to see both checks go green, then delete it.
+4. Prove it on a throwaway branch with a merge request, then delete the branch.
 
 ### Tests
-- The new workflows themselves: one green run on GitHub and on GitLab for a push and for a merge request.
+- `WorkflowPinTest` (`app/src/test`): every image in `.gitlab-ci.yml` carries a digest.
+- One green GitLab run for a merge request and one for `main`.
 
 ### Docs
-- `docs/development.md`, "Releases": the checks on every push and merge
-  request, and how to bump a pinned SHA. No changelog line (CI only).
+- `docs/development.md`, "Checks on every push": GitLab's part. No changelog line (CI only).
 
 ### Done when
-- [ ] A push to a branch runs `build` on GitHub and GitLab, and it passes.
-- [ ] `grep -rn "uses:" .github/workflows` shows only 40-character SHAs, and a run shows no deprecation warning.
+- [ ] A merge request and a push to `main` run `build` on GitLab, and it passes.
 - [ ] The GitLab image is pinned by digest, and both jobs check for JDK 21.
