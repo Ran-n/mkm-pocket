@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/15 14:12:08.235000
++ Revised: 	2026/12/19 22:39:20.931051
 -->
 
 # Development guide
@@ -99,6 +99,7 @@ network.
 | Unit (app) | `app/src/test` `OverlayBackTest`, `BackHistoryTest` | Back from the license and the picker to Settings, from Settings to Cardmarket; Back in the page history passing over Cardmarket's game chooser |
 | Unit (app) | `app/src/test` `LauncherIconTest` | The manifest uses the adaptive icon, whose background, foreground and themed layers are the app's own drawables (never the template's green robot) |
 | Unit (app) | `app/src/test` `ScriptModeTest` | Every shell script and `gradlew` is executable in git (the release workflows run them) |
+| Unit (app) | `app/src/test` `WorkflowPinTest` | Every GitHub workflow names its actions by a full commit, with the version in a comment |
 | Unit (app) | `app/src/test` `ReleaseNotesTest` | The release scripts' awk program finds the notes of the version in `gradle.properties` in CHANGELOG.md (needs `awk` on the PATH) |
 | Unit (app) | `app/src/test` `SignScriptSdkTest` | `sign-release.sh` reads the SDK path from `local.properties` in every form Android Studio writes (needs `bash` on the PATH) |
 | Instrumented flows | `app/src/androidTest` `BrowserFlowTest`, `FillTest`, `PressLogInTest`, `CodeStepTest`, `GameAndSiteTest` (with `FirstGameTest`), `NetworkProblemTest`, `UpdateTest` | Setup (e-mail as username refused, e-mail kept apart), unlock, lock, forget, the username form after an unlock, Back, renderer crash, the sign-in fill on fake pages (with pressing off never submits; other sites, change-password and sign-up forms and forms posting elsewhere stay empty; a code field known by its label or a camelCase name filled by itself; a form whose Log in button sends elsewhere stays empty; a password field outside any form taking only a field outside any form; fields bound to the form with `form="…"` filled), pressing Log in (once; the same form back not pressed; pressed again on the menu's Fill in my sign-in; the code step right after it, never a code page on its own; a robot check waited for, also one still loading; the switch turned off during the wait gives the claimed press back; a hidden trap field never gets the username; never two buttons, a hidden button, loose fields or someone else's username; nothing with the switch off), Enter code only on a code step (into a likely field, into the focused one; never for a quantity box), the game picker first and the home following the game, Settings changing it, Back from the picker and Settings, a lock closing Settings, Cardmarket's chooser replaced, a game learned from it, Desktop site laying Cardmarket out 1280 pixels wide with the user agent untouched, another site keeping its phone layout, both switches kept, Forget keeping both, no-network and site-down cards, updates from fake forges (the banner also over the first picker and Settings) |
@@ -129,6 +130,26 @@ The backup minisign key (key id `9e7b75b4bc3e580b`) is only in KeePass. The
 public keys are built into the app (`model/.../ReleaseKeys.kt`) and printed
 in the README; `SignToolTest` keeps the two equal. The Android
 certificate's SHA-256 is in the README too. Never delete the `.gpg` files.
+
+## Checks on every push
+
+`.github/workflows/check.yml` runs `./gradlew build` on GitHub for every push
+to a branch and every pull request: ktlint, detekt, source sizes, Android
+lint, every JVM test and the release build. The instrumented tests stay on
+the dev PC. GitLab builds tags only for now (TODO 4), and a tag's GitLab
+pipeline fails with `ci_quota_exceeded` when the month's free minutes are
+used up; releases don't depend on it.
+
+Workflows name every action by its full commit, never by a tag its owner can
+move. To update one, take its latest release and that release's commit:
+
+```sh
+tag=$(gh api repos/actions/checkout/releases/latest --jq .tag_name)
+gh api "repos/actions/checkout/commits/$tag" --jq .sha
+```
+
+Write it as `uses: actions/checkout@<commit> # <tag>`, the same in every
+workflow, after reading the release notes of any new major version.
 
 ## Releases
 
