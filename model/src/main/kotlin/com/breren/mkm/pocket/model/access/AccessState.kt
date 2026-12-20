@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.580764
-+ Revised: 	2026/12/10 13:59:03.580764
++ Revised: 	2026/12/19 23:56:53.612161
 */
 
 /*
@@ -21,7 +21,7 @@ enum class SetupKind {
     /** The person chose to change what is saved; Cancel returns to Cardmarket. */
     EDIT,
 
-    /** What was saved can't be opened any more (a new fingerprint, a damaged file): enter it again. */
+    /** What was saved can't be opened any more (a key Android invalidated, a damaged file): enter it again. */
     REENTER,
 }
 

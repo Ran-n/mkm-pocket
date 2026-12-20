@@ -1,14 +1,14 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:16:42.885363
-+ Revised: 	2026/12/15 14:51:31.780780
++ Revised: 	2026/12/19 23:56:50.731010
 */
 
 /*
  * Pressing Log in after the fill, in the real web view on stand-in pages
  * (FakeCardmarket.kt, PressPages.kt; every submit is stopped and counted):
  * the sign-in form is pressed once; the same form back (a failed sign-in)
- * is filled but left to the person (Log in by itself at most once a day);
+ * is filled but left to the person (Log in by itself never twice in half an hour);
  * the person asking for the fill from the menu presses at once; the code
  * step after it is pressed, a code page reached any other way never is; a
  * robot check is waited for (also one still loading, without its answer
@@ -123,7 +123,7 @@ class PressLogInTest {
 
         harness.showPage(FakeCardmarket.CODE_URL, PressPages.LOGIN_AND_CODE)
 
-        // Log in waits out its day; the code step right after it is pressed.
+        // Log in waits out its half hour; the code step right after it is pressed.
         waitForSubmits("the code pressed", 1)
         assertEquals(SignInStep.CODE, PressedSteps.of())
     }

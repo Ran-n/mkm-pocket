@@ -1,14 +1,15 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/19 22:37:34.642906
-+ Revised: 	2026/12/19 22:37:34.642906
++ Revised: 	2026/12/19 23:56:53.306612
 */
 
 /*
  * A workflow action named by a tag runs whatever its owner points the tag
  * at, with the release job's rights. This test reads every GitHub workflow
  * and fails on an action that isn't pinned to a full commit, with the
- * version it belongs to in a comment.
+ * version it belongs to in a comment. GitLab's build image is the same
+ * risk, so it must name its digest.
  */
 package com.breren.mkm.pocket.app
 
@@ -43,12 +44,22 @@ class WorkflowPinTest {
         }
     }
 
+    @Test
+    fun everyGitLabImageIsPinnedToADigest() {
+        val images = File(root, ".gitlab-ci.yml").readLines().map { it.trim() }.filter { it.startsWith(IMAGE) }
+
+        assertTrue("no image found in .gitlab-ci.yml", images.isNotEmpty())
+        assertEquals(emptyList<String>(), images.filterNot(DIGEST::containsMatchIn))
+    }
+
     private fun isPinned(line: String): Boolean = PINNED.containsMatchIn(line)
 
     private companion object {
         const val REPO_ROOT = "mkmPocket.repoRoot"
         const val USES = "uses:"
+        const val IMAGE = "image:"
         val YAML = setOf("yml", "yaml")
         val PINNED = Regex("""uses: [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$""")
+        val DIGEST = Regex("""^image: [\w./-]+:[\w.-]+@sha256:[0-9a-f]{64}$""")
     }
 }

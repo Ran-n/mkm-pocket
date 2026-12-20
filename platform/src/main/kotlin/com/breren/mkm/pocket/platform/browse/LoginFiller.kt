@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.599920
-+ Revised: 	2026/12/15 14:51:32.097868
++ Revised: 	2026/12/19 23:56:54.594351
 */
 
 /*
@@ -292,7 +292,11 @@ class LoginFiller(
         view.evaluateJavascript("${FillScripts.FILL}($payload)") { text ->
             if (started != generation) return@evaluateJavascript
             val answer = answerOf(text)
-            if (answer.filled != FillResult.NOTHING) log.info("form_filled", "what" to answer.filled)
+            if (answer.filled !=
+                FillResult.NOTHING
+            ) {
+                log.info("form_filled", "what" to answer.filled, "stay_signed_in_box" to answer.stay)
+            }
             done(answer)
         }
     }
@@ -302,6 +306,7 @@ class LoginFiller(
         val filled: FillResult,
         val codeField: CodeField,
         val ready: List<SignInStep> = emptyList(),
+        val stay: String = "none",
     )
 
     // A page that broke the script answers null: nothing filled, no code asked.
@@ -323,6 +328,7 @@ class LoginFiller(
                 filled,
                 if (json.optBoolean("codeField")) CodeField.ASKED else CodeField.NOT_ASKED,
                 ready,
+                if (json.optString("stay") == "ticked") "ticked" else "none",
             )
         } catch (_: JSONException) {
             log.warn("fill_unanswered")

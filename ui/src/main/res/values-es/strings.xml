@@ -52,7 +52,7 @@
     <string name="problem_no_network">El móvil no tiene conexión. Revisa el wifi o los datos y vuelve a intentarlo.</string>
     <string name="problem_site_down">No se puede llegar a Cardmarket ahora mismo. Vuelve a intentarlo en un momento.</string>
     <string name="problem_certificate">El certificado de Cardmarket no es de confianza, así que no se ha abierto la página. No se puede saltar. Revisa la fecha del móvil y la red y vuelve a intentarlo.</string>
-    <string name="problem_key_invalidated">El inicio de sesión guardado ya no se puede abrir: se ha añadido una huella nueva a este móvil o su almacén de claves perdió la clave. Vuelve a escribirlo.</string>
+    <string name="problem_key_invalidated">El inicio de sesión guardado ya no se puede abrir: ha cambiado el bloqueo de pantalla o las huellas del móvil, o su almacén de claves perdió la clave. Vuelve a escribirlo.</string>
     <string name="problem_vault_unreadable">No se puede leer el inicio de sesión guardado. Vuelve a escribirlo.</string>
     <string name="problem_no_screen_lock">Configura primero un bloqueo de pantalla en este móvil (en Android 9 y 10, también una huella o la cara) y vuelve a intentarlo.</string>
     <string name="problem_locked_out">Demasiados intentos. Desbloquea el móvil con su bloqueo de pantalla y vuelve a intentarlo.</string>
@@ -140,7 +140,7 @@
     <string name="settings_desktop">Mostrar la versión PC de Cardmarket</string>
     <string name="settings_desktop_help">La web completa, como en un PC, en lugar de la versión para móvil. También en la barra sobre Cardmarket.</string>
     <string name="settings_press">Pulsar Iniciar sesión por mí</string>
-    <string name="settings_press_help">Tras rellenar tu inicio de sesión, la app pulsa Iniciar sesión, y justo después el botón del paso del código. Por sí sola pulsa Iniciar sesión como mucho una vez al día: si Cardmarket vuelve a pedirlo ese mismo día, lo pulsas tú.</string>
+    <string name="settings_press_help">Tras rellenar tu inicio de sesión, la app pulsa Iniciar sesión, y justo después el botón del paso del código. Si Cardmarket vuelve a pedirlo en menos de media hora, o más de 4 veces en un día, lo pulsas tú.</string>
     <string name="settings_kept">Olvidar mi inicio de sesión deja estos ajustes como están.</string>
 
     <string name="about_title">Acerca de mkm pocket</string>

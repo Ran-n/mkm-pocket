@@ -1,16 +1,17 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:09:55.384479
-+ Revised: 	2026/12/15 14:59:04.053779
++ Revised: 	2026/12/19 23:56:54.254186
 */
 
 /*
- * Pressing Log in for the person: Log in by itself at most once a day, the
+ * Pressing Log in for the person: Log in by itself a few times a day, half
+ * an hour apart, the
  * code step once and only within minutes of a pressed Log in, each press
  * recorded before the click (a lost answer still counts) and given back
  * when the page wasn't pressed (only the claim still open), kept across
  * restarts, lifted when a sign-in is saved or the fill asked for, never
- * when the switch is off; a clock set back starts the day over.
+ * when the switch is off; a clock set back starts the wait over.
  */
 package com.breren.mkm.pocket.model.browse
 
@@ -52,14 +53,37 @@ class SignInPressesTest {
     }
 
     @Test
-    fun `Log in is pressed by itself at most once a day`() {
+    fun `Log in isn't pressed again within half an hour, and is when a session ended after that`() {
         presses.claim(SignInStep.LOGIN)
 
-        clock.advance(SignInPresses.LOGIN_SPACING.minusMinutes(1))
+        clock.advance(SignInPresses.LOGIN_SPACING.minusSeconds(1))
         assertNull(presses.claim(SignInStep.LOGIN), "a wrong password brings the form back: the person presses")
 
-        clock.advance(Duration.ofMinutes(1))
-        assertNotNull(presses.claim(SignInStep.LOGIN), "a day later, as when Cardmarket asks again after 30 days")
+        clock.advance(Duration.ofSeconds(1))
+        assertNotNull(presses.claim(SignInStep.LOGIN), "Cardmarket ended the session")
+    }
+
+    @Test
+    fun `Log in is pressed at most four times in any 24 hours, over restarts too`() {
+        repeat(SignInPresses.LOGINS_A_DAY) {
+            assertNotNull(make().claim(SignInStep.LOGIN))
+            clock.advance(Duration.ofHours(2))
+        }
+        assertNull(make().claim(SignInStep.LOGIN), "the day's presses are used up")
+
+        // 8 hours have passed since the first: it leaves the last 24 hours in 16 more.
+        clock.advance(Duration.ofHours(16).minusSeconds(1))
+        assertNull(make().claim(SignInStep.LOGIN))
+        clock.advance(Duration.ofSeconds(1))
+        assertNotNull(make().claim(SignInStep.LOGIN))
+        assertEquals(SignInPresses.LOGINS_A_DAY, store.record.logins.size, "older presses are dropped")
+    }
+
+    @Test
+    fun `a Log in given back doesn't count towards the day`() {
+        repeat(SignInPresses.LOGINS_A_DAY * 2) { presses.claim(SignInStep.LOGIN)?.let(presses::release) }
+
+        assertEquals(SignInPresses.NOTHING, store.record)
     }
 
     @Test
@@ -118,14 +142,14 @@ class SignInPressesTest {
     }
 
     @Test
-    fun `a restart keeps the day, and a clock set back starts it over from now`() {
+    fun `a restart keeps the wait, and a clock set back starts it over from now`() {
         presses.claim(SignInStep.LOGIN)
         assertFalse(make().mayPress(SignInStep.LOGIN))
 
         clock.advance(Duration.ofDays(-2))
         val restarted = make()
         assertFalse(restarted.mayPress(SignInStep.LOGIN), "the press time ahead of the clock is moved to now")
-        assertEquals(clock.now(), store.record.loginPressedAt)
+        assertEquals(listOf(clock.now()), store.record.logins)
         assertFalse(restarted.mayPress(SignInStep.CODE), "no code page is pressed on a guessed time")
 
         clock.advance(SignInPresses.LOGIN_SPACING)
@@ -141,11 +165,11 @@ class SignInPressesTest {
 
         assertFalse(restarted.mayPress(SignInStep.CODE), "no code page is pressed on a guessed time")
         assertEquals(SignInStep.CODE, store.record.step)
-        assertEquals(clock.now(), store.record.loginPressedAt)
+        assertEquals(listOf(clock.now()), store.record.logins)
     }
 
     @Test
-    fun `a saved sign-in or a fill asked for lifts the day at once`() {
+    fun `a saved sign-in or a fill asked for lifts the wait at once`() {
         presses.claim(SignInStep.LOGIN)
         presses.claim(SignInStep.CODE)
 

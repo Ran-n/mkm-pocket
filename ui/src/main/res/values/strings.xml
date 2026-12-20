@@ -52,7 +52,7 @@
     <string name="problem_no_network">The phone has no connection. Check Wi-Fi or mobile data and try again.</string>
     <string name="problem_site_down">Cardmarket can\'t be reached right now. Try again in a moment.</string>
     <string name="problem_certificate">Cardmarket\'s certificate isn\'t trusted, so the page wasn\'t opened. This can\'t be skipped. Check the phone\'s date and network, then try again.</string>
-    <string name="problem_key_invalidated">The saved sign-in can\'t be opened any more: a new fingerprint was added to this phone, or its keystore lost the key. Enter it again.</string>
+    <string name="problem_key_invalidated">The saved sign-in can\'t be opened any more: the phone\'s screen lock or fingerprints changed, or its keystore lost the key. Enter it again.</string>
     <string name="problem_vault_unreadable">The saved sign-in can\'t be read. Enter it again.</string>
     <string name="problem_no_screen_lock">Set up a screen lock on this phone first (on Android 9 and 10, also a fingerprint or face), then try again.</string>
     <string name="problem_locked_out">Too many tries. Unlock the phone with its screen lock, then try again.</string>
@@ -140,7 +140,7 @@
     <string name="settings_desktop">Show Cardmarket\'s desktop site</string>
     <string name="settings_desktop_help">The full site as on a computer, instead of the phone version. Also in the bar above Cardmarket.</string>
     <string name="settings_press">Press Log in for me</string>
-    <string name="settings_press_help">After filling in your sign-in, the app presses Log in, and the code step\'s button right after it. By itself it presses Log in at most once a day: if Cardmarket asks again the same day, you press it.</string>
+    <string name="settings_press_help">After filling in your sign-in, the app presses Log in, and the code step\'s button right after it. If Cardmarket asks again within half an hour, or more than 4 times in a day, you press it.</string>
     <string name="settings_kept">Forget my sign-in leaves these settings as they are.</string>
 
     <string name="about_title">About mkm pocket</string>

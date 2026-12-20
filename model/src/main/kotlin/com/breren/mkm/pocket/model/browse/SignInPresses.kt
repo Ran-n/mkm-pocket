@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:09:50.181581
-+ Revised: 	2026/12/15 14:51:31.913991
++ Revised: 	2026/12/19 23:56:53.779660
 */
 
 /*
@@ -12,11 +12,11 @@
  *
  * Two rules, needing no guess about what Cardmarket's pages mean (they
  * can't be checked from here):
- * - Log in is pressed by itself at most once a day (LOGIN_SPACING). A wrong
- *   password brings the form back and the person presses it from then on;
- *   left alone it gets one more try a day, never a stream of tries that
- *   could lock the account. Cardmarket asks again about every 30 days, so
- *   the real re-sign-in is always pressed.
+ * - Log in is pressed by itself at most LOGINS_A_DAY times in 24 hours, and
+ *   never twice within LOGIN_SPACING. A wrong password brings the form back
+ *   at once, so the person presses it; left alone it gets a few tries a
+ *   day, never a stream of them that could lock the account. Cardmarket
+ *   ends a session after some hours or days, so its real re-sign-ins fit.
  * - The code step is pressed once, and only within a few minutes of a Log
  *   in the app pressed (CODE_WINDOW): a code page reached any other way (a
  *   payout or a 2FA change asking to confirm) is the person's.
@@ -28,7 +28,7 @@
  * that turns out not to be pressable gives that claim back (release), and
  * only that claim: a later one stays. The record is kept between runs, so
  * a restart buys no try. A press time ahead of the clock (the clock set
- * back) is moved to now: the day counts from there, and its code step
+ * back) is moved to now: the wait counts from there, and its code step
  * counts as done, so no code page is pressed on a guessed time. The Settings switch
  * turns pressing off altogether.
  */
@@ -42,10 +42,10 @@ import java.time.Instant
 /** A step of Cardmarket's sign-in whose button the app may press. */
 enum class SignInStep { LOGIN, CODE }
 
-/** What is kept between runs: the step pressed last, and when Log in last was. */
+/** What is kept between runs: the step pressed last, and when Log in was pressed (the last day's, oldest first). */
 data class PressRecord(
     val step: SignInStep?,
-    val loginPressedAt: Instant?,
+    val logins: List<Instant>,
 )
 
 /** Where the [PressRecord] is kept between runs. */
@@ -89,7 +89,7 @@ class SignInPresses(
         if (!rules.enabled()) return false
         val sinceLogin = sinceLogin()
         return when (step) {
-            SignInStep.LOGIN -> sinceLogin == null || sinceLogin >= LOGIN_SPACING
+            SignInStep.LOGIN -> sinceLogin == null || (sinceLogin >= LOGIN_SPACING && lastDay().size < LOGINS_A_DAY)
             SignInStep.CODE -> record.step == SignInStep.LOGIN && sinceLogin != null && sinceLogin < CODE_WINDOW
         }
     }
@@ -101,8 +101,8 @@ class SignInPresses(
     fun claim(step: SignInStep): PressClaim? {
         if (!mayPress(step)) return null
         val claim = PressClaim(step, record)
-        val at = if (step == SignInStep.LOGIN) rules.clock.now() else record.loginPressedAt
-        remember(PressRecord(step, at))
+        val logins = if (step == SignInStep.LOGIN) lastDay() + rules.clock.now() else record.logins
+        remember(PressRecord(step, logins))
         open = claim
         return claim
     }
@@ -136,16 +136,20 @@ class SignInPresses(
         log.info("sign_in_try_allowed")
     }
 
-    // Since the last Log in press; a time ahead of the clock (set back) is moved to now and counts from there.
+    // Since the last Log in press; times ahead of the clock (set back) are moved to now and count from there.
     private fun sinceLogin(): Duration? {
-        val last = record.loginPressedAt ?: return null
         val now = rules.clock.now()
-        if (last.isAfter(now)) {
+        if (record.logins.any { it.isAfter(now) }) {
             // A guessed time: the code step counts as done too, so no code page is pressed on it.
-            remember(PressRecord(if (record.step == null) null else SignInStep.CODE, now))
-            return Duration.ZERO
+            val step = if (record.step == null) null else SignInStep.CODE
+            remember(PressRecord(step, record.logins.map { minOf(it, now) }))
         }
-        return Duration.between(last, now)
+        return record.logins.lastOrNull()?.let { Duration.between(it, now) }
+    }
+
+    private fun lastDay(): List<Instant> {
+        val dayAgo = rules.clock.now().minus(DAY)
+        return record.logins.filter { it.isAfter(dayAgo) }
     }
 
     private fun remember(next: PressRecord) {
@@ -155,12 +159,17 @@ class SignInPresses(
 
     companion object {
         /** The least time between two Log in presses the app makes by itself. */
-        val LOGIN_SPACING: Duration = Duration.ofDays(1)
+        val LOGIN_SPACING: Duration = Duration.ofMinutes(30)
+
+        /** The most Log in presses the app makes by itself in 24 hours. */
+        const val LOGINS_A_DAY = 4
+
+        private val DAY: Duration = Duration.ofDays(1)
 
         /** How long after a pressed Log in its code step may be pressed. */
         val CODE_WINDOW: Duration = Duration.ofMinutes(5)
 
         /** Nothing pressed, ever. */
-        val NOTHING = PressRecord(null, null)
+        val NOTHING = PressRecord(null, emptyList())
     }
 }

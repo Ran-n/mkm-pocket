@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:10.236598
-+ Revised: 	2026/12/14 23:00:39.724976
++ Revised: 	2026/12/19 23:56:54.793349
 */
 
 /*
@@ -10,7 +10,9 @@
  * (where a phone has neither, Android keeps it in software; the app doesn't
  * refuse such phones), usable only right after the person unlocks with a
  * fingerprint, face or (Android 11 and up) the phone's screen lock, and
- * invalidated by Android when a new fingerprint is enrolled. Used by
+ * invalidated by Android when the screen lock is removed (before Android 11
+ * also when a fingerprint is enrolled; from then on that changes nothing for
+ * a key the screen lock opens too). Used by
  * storage/KeystoreLoginVault.kt.
  */
 package com.breren.mkm.pocket.platform.keys

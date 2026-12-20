@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.012778
-+ Revised: 	2026/12/10 13:59:06.012778
++ Revised: 	2026/12/19 23:56:53.986314
 */
 
 /*
@@ -33,7 +33,7 @@ interface LoginVault {
 
 /** Why the vault couldn't do what was asked. */
 enum class VaultProblem {
-    /** The key is gone or Android invalidated it (a new fingerprint was enrolled): the login must be entered again. */
+    /** The key is gone or Android invalidated it (see Problem): the login must be entered again. */
     KEY_INVALIDATED,
 
     /** The person closed the prompt. */

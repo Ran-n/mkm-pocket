@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:03.666441
-+ Revised: 	2026/12/11 17:25:33.260450
++ Revised: 	2026/12/19 23:56:53.709398
 */
 
 /*
@@ -24,7 +24,7 @@ enum class Problem(
     /** The site's certificate wasn't trusted; never skippable. */
     CERTIFICATE(Remedy.RETRY),
 
-    /** The vault's key is gone or was invalidated by a new fingerprint (Android's rule). */
+    /** The vault's key is gone, or Android invalidated it: no screen lock, or a new fingerprint before Android 11. */
     KEY_INVALIDATED(Remedy.ENTER_AGAIN),
 
     /** The saved login can't be read. */

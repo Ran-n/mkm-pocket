@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:11:20.444854
-+ Revised: 	2026/12/15 14:59:12.223667
++ Revised: 	2026/12/19 23:56:54.865498
 */
 
 /*
@@ -39,18 +39,18 @@ class PreferencesPressedStepStoreTest {
     @Test
     fun `each step and the Log in time come back after a restart`() {
         SignInStep.entries.forEach { step ->
-            store.save(PressRecord(step, at))
+            store.save(PressRecord(step, listOf(at)))
 
-            assertEquals(PressRecord(step, at), PreferencesPressedStepStore(preferences, log).load())
+            assertEquals(PressRecord(step, listOf(at)), PreferencesPressedStepStore(preferences, log).load())
         }
     }
 
     @Test
     fun `a cleared step keeps the Log in time, and clearing both leaves nothing`() {
-        store.save(PressRecord(SignInStep.LOGIN, at))
+        store.save(PressRecord(SignInStep.LOGIN, listOf(at)))
 
-        store.save(PressRecord(null, at))
-        assertEquals(PressRecord(null, at), store.load())
+        store.save(PressRecord(null, listOf(at)))
+        assertEquals(PressRecord(null, listOf(at)), store.load())
 
         store.save(SignInPresses.NOTHING)
         assertEquals(SignInPresses.NOTHING, store.load())
@@ -64,10 +64,16 @@ class PreferencesPressedStepStoreTest {
         val record = store.load()
 
         assertEquals(SignInStep.CODE, record.step)
-        assertTrue(!record.loginPressedAt!!.isBefore(before))
+        assertTrue(!record.logins.single().isBefore(before))
         assertEquals(listOf("pressed_time_unreadable"), events)
         assertEquals("CODE", preferences.getString("sign_in_pressed", null))
-        assertEquals(record.loginPressedAt!!.toEpochMilli(), preferences.getLong("log_in_pressed_at", -1))
+        assertEquals(
+            record.logins
+                .single()
+                .toEpochMilli()
+                .toString(),
+            preferences.getString("log_in_presses", null),
+        )
     }
 
     @Test
@@ -86,10 +92,16 @@ class PreferencesPressedStepStoreTest {
         val repaired = store.load()
 
         assertEquals("no code page is pressed on a guessed time", SignInStep.CODE, repaired.step)
-        assertTrue(!repaired.loginPressedAt!!.isBefore(before))
+        assertTrue(!repaired.logins.single().isBefore(before))
         assertEquals(listOf("pressed_time_missing"), events)
         assertEquals("CODE", preferences.getString("sign_in_pressed", null))
-        assertEquals(repaired.loginPressedAt!!.toEpochMilli(), preferences.getLong("log_in_pressed_at", -1))
+        assertEquals(
+            repaired.logins
+                .single()
+                .toEpochMilli()
+                .toString(),
+            preferences.getString("log_in_presses", null),
+        )
     }
 
     @Test
@@ -101,10 +113,55 @@ class PreferencesPressedStepStoreTest {
         val first = store.load()
 
         assertEquals(SignInStep.CODE, first.step)
-        assertTrue(!first.loginPressedAt!!.isBefore(before))
-        assertTrue(!first.loginPressedAt!!.isAfter(Instant.now()))
+        assertTrue(!first.logins.single().isBefore(before))
+        assertTrue(!first.logins.single().isAfter(Instant.now()))
         assertEquals("CODE", preferences.getString("sign_in_pressed", null))
-        assertEquals(first.loginPressedAt!!.toEpochMilli(), preferences.getLong("log_in_pressed_at", -1))
+        assertEquals(
+            first.logins
+                .single()
+                .toEpochMilli()
+                .toString(),
+            preferences.getString("log_in_presses", null),
+        )
+    }
+
+    @Test
+    fun `several Log in times come back in order`() {
+        val record = PressRecord(SignInStep.LOGIN, listOf(at, at.plusSeconds(3_600), at.plusSeconds(7_200)))
+
+        store.save(record)
+
+        assertEquals(record, PreferencesPressedStepStore(preferences, log).load())
+    }
+
+    @Test
+    fun `the single time 0_3_0 kept is read, and replaced at the next save`() {
+        preferences.edit().putString("sign_in_pressed", "CODE").apply()
+        preferences.edit().putLong("log_in_pressed_at", at.toEpochMilli()).apply()
+
+        val record = store.load()
+        assertEquals(PressRecord(SignInStep.CODE, listOf(at)), record)
+
+        store.save(record)
+        assertEquals(false, preferences.contains("log_in_pressed_at"))
+        assertEquals(record, store.load())
+        assertEquals(emptyList<String>(), events)
+    }
+
+    @Test
+    fun `a list holding anything but times reads as Log in pressed just now`() {
+        preferences.edit().putString("sign_in_pressed", "LOGIN").apply()
+        preferences.edit().putString("log_in_presses", "${at.toEpochMilli()},soon").apply()
+
+        assertEquals(SignInStep.CODE, store.load().step)
+        assertEquals(listOf("pressed_time_unreadable"), events)
+        assertTrue(
+            !store
+                .load()
+                .logins
+                .single()
+                .isBefore(at),
+        )
     }
 
     @Test

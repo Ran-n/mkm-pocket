@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:06.328577
-+ Revised: 	2026/12/11 18:13:19.445975
++ Revised: 	2026/12/19 23:56:54.143976
 */
 
 /*
@@ -55,7 +55,7 @@ class AccessLockTest {
     }
 
     @Test
-    fun `a key a new fingerprint invalidated asks for the login again`() {
+    fun `a key Android invalidated asks for the login again`() {
         harness.vault.saved = Samples.login
         harness.vault.nextProblem = VaultProblem.KEY_INVALIDATED
 

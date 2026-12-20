@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:07.177244
-+ Revised: 	2026/12/14 22:50:25.655402
++ Revised: 	2026/12/19 23:56:53.822984
 */
 
 /*
@@ -10,7 +10,7 @@
  * lock and the download limits use the monotonic clock
  * (app/PocketContainer.kt), so changing the phone's date can't unlock the
  * app or stretch a download; the code and the update schedule use the wall
- * clock, as an authenticator code and "once a day" are about the date.
+ * clock, as an authenticator code and a day's count of presses are about the date.
  */
 package com.breren.mkm.pocket.model.time
 

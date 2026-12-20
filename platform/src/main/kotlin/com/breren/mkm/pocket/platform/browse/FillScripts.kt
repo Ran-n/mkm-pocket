@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/11 09:32:54.345928
-+ Revised: 	2026/12/15 14:51:32.053014
++ Revised: 	2026/12/19 23:56:54.525252
 */
 
 /*
@@ -29,7 +29,8 @@
  * Fields, the way a password manager finds them:
  * - sign-in: the password field of a form with one password field and no
  *   "new-password" one, the text or e-mail field before it, and a "stay
- *   signed in" box, all of that same form (or all of none: a field of
+ *   signed in" box (known by its name or its visible label), all of that
+ *   same form (or all of none: a field of
  *   another form never gets the username);
  * - code, sure: a field with autocomplete="one-time-code", or a name
  *   (camelCase split), id, placeholder, aria-label or label naming a
@@ -130,6 +131,14 @@ internal object FillScripts {
           var user = shown[shown.length - 1] || before[before.length - 1];
           return { form: field.form, user: user, password: field, inputs: inputs };
         }
+        // "Stay signed in", by its name or its label in the languages Cardmarket has; never a newsletter's box.
+        var stayName = /remember|stay|keep|persist/i;
+        var stayLabel = new RegExp('remember me|(stay|keep me|remain).{0,12}(signed|logged).?in|' +
+          '(angemeldet|eingeloggt).{0,3}bleiben|(mantener|permanecer|seguir).{0,20}(sesi|conectad)|recu.rdame|' +
+          'recordarme|rest(er|ez).{0,3}connect|se souvenir de moi|ricordami|(resta|rimani).{0,3}(conness|collegat)', 'i');
+        function staysSignedIn(i) {
+          return i.type === 'checkbox' && (stayName.test(i.name + ' ' + i.id) || stayLabel.test(labelOf(i)));
+        }
         function signIns() { return inputsOf(document).map(signInOf).filter(Boolean); }
         // A robot check on the page (Cloudflare's challenge page or Turnstile, reCAPTCHA, hCaptcha).
         var robotCheck = '#challenge-form, #challenge-stage, .cf-turnstile, [name="cf-turnstile-response"], ' +
@@ -171,7 +180,8 @@ internal object FillScripts {
 
     /**
      * Fills the sign-in and sure code fields; answers `{"filled": "login"|"code"|"none", "codeField": bool,
-     * "ready": ["login", "code"]}`: [ready] lists what PRESS could press now (none, either or both).
+     * "ready": ["login", "code"], "stay": "ticked"|"none"}`: [ready] lists what PRESS could press now (none,
+     * either or both), [stay] whether the form has a "stay signed in" box (ticked by now).
      */
     val FILL =
         """
@@ -181,13 +191,15 @@ internal object FillScripts {
           }
           $COMMON
           var filled = 'none';
+          var stay = 'none';
           var forms = signIns();
           forms.forEach(function (s) {
             if (s.user && replaceable(s.user, v.u)) { putOwn(s.user, v.u); filled = 'login'; }
             if (replaceable(s.password, v.p)) { putOwn(s.password, v.p); filled = 'login'; }
             s.inputs.forEach(function (i) {
-              var remember = /remember|stay|keep|persist/i.test(i.name + ' ' + i.id);
-              if (i.type !== 'checkbox' || i.checked || !remember) return;
+              if (!staysSignedIn(i)) return;
+              stay = 'ticked';
+              if (i.checked) return;
               i.checked = true;
               i.dispatchEvent(new Event('change', { bubbles: true }));
             });
@@ -217,7 +229,8 @@ internal object FillScripts {
           return {
             filled: filled,
             codeField: sure.some(visible) || codeFields(likelyCode).length > 0,
-            ready: ready
+            ready: ready,
+            stay: stay
           };
         })
         """.trimIndent()

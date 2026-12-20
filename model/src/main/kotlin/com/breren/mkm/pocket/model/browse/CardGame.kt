@@ -7,8 +7,8 @@
 /*
  * The card game Cardmarket opens on. Cardmarket's own first page asks for a
  * game; the app opens the chosen game's pages instead (`/en/<Game>`: only
- * English addresses could be checked; TODO item 2 checks whether Cardmarket
- * then keeps the account's own language),
+ * English addresses could be checked; on the owner's phone Cardmarket then
+ * keeps the account's own language),
  * and sends a visit to that first page on to them too. KNOWN is one data
  * table: each address was checked against Cardmarket's own URLs in search
  * results on 2026-12-11 (Cardmarket refuses scripted visits, and its

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:02.900971
-+ Revised: 	2026/12/10 16:53:57.213735
++ Revised: 	2026/12/20 01:01:28.382346
 */
 
 // :app — the Android application: the entry Activity, the wiring of every
@@ -70,6 +70,21 @@ tasks.withType<Test>().configureEach {
     systemProperty("mkmPocket.releaseApkDir", releaseApkDir.get().asFile.absolutePath)
     // The repository is its input, which Gradle doesn't track here: always run.
     outputs.upToDateWhen { false }
+}
+
+// The device tests install, wipe and at the end uninstall the app on every device Gradle sees, and the uninstall runs
+// even where the install was refused: a phone plugged in meanwhile loses the real app and its saved sign-in. So they
+// only run pinned to emulators; Gradle itself keeps to the devices ANDROID_SERIAL names.
+val testDevices = providers.environmentVariable("ANDROID_SERIAL").orElse("")
+tasks.matching { it.name.startsWith("connected") || it.name == "uninstallAll" }.configureEach {
+    val devices = testDevices
+    doFirst {
+        val serials = devices.get().split(',').map(String::trim)
+        check(serials.all { it.matches(Regex("""emulator-\d+""")) }) {
+            "Set ANDROID_SERIAL to the emulator (ANDROID_SERIAL=emulator-5554): these tasks uninstall the app, " +
+                "with its saved sign-in, from every connected phone."
+        }
+    }
 }
 
 val licenseAsset =

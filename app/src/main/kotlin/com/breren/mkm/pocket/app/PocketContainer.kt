@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:00.089611
-+ Revised: 	2026/12/15 14:51:31.848359
++ Revised: 	2026/12/19 23:56:53.119318
 */
 
 /*
@@ -118,7 +118,7 @@ class PocketContainer(
         )
     val pages = CardmarketPages(config.site)
 
-    /** Whether the app presses Log in after the fill: by itself once a day, its code step once within 5 minutes. */
+    /** Whether the app presses Log in after the fill (at most 4 times a day) and its code step (within 5 minutes). */
     val signInPresses =
         SignInPresses(
             PreferencesPressedStepStore(

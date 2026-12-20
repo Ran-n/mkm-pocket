@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/15 14:12:08.177599
++ Revised: 	2026/12/20 01:10:25.966133
 -->
 
 # User guide
@@ -58,8 +58,10 @@ Opening mkm pocket asks for your fingerprint, face or screen lock (on Android
 after **Close**, it locks again. Locking doesn't sign you out of Cardmarket:
 the page you had open comes back after unlocking.
 
-If you add a new fingerprint to the phone, Android disables the old key on
-purpose, and the app asks for your sign-in again.
+If you remove the phone's screen lock, Android destroys the key on purpose,
+and the app asks for your sign-in again. On Android 9 and 10 adding a
+fingerprint does the same; from Android 11 a new fingerprint just opens the
+app too, as adding one takes the screen lock, which opens it already.
 
 ## Signing in to Cardmarket
 
@@ -68,9 +70,9 @@ password and ticks "remember me" as soon as the page has loaded; on the code
 page it puts in the current code, and a new one each time it expires. Then
 it presses **Log in** for you, and the code page's button right after it.
 If Cardmarket shows its "I'm not a robot" check, tick it: the app waits for
-it, then presses. By itself the app presses **Log in** at most once a day:
-if Cardmarket asks again the same day (a wrong password, say), the form is
-filled but you press it yourself, so a wrong password never loops into a
+it, then presses. By itself the app presses **Log in** at most 4 times a day,
+and not twice within half an hour: if Cardmarket asks again sooner (a wrong
+password, say), the form is filled but you press it yourself, so a wrong password never loops into a
 locked account. A code page that doesn't come right after a Log in the app
 pressed (confirming a payout, say) is always yours to press. If a field
 stays empty (the page changed after loading), open the menu (top right) and
@@ -84,7 +86,7 @@ the field you are in (or the page's code field). If the code didn't land,
 tap the field first, then **Enter code**; **Menu › Copy the code** copies it
 to paste yourself.
 
-Cardmarket asks for the password and code again about every 30 days; the app
+Cardmarket asks for the password and code again from time to time (after some hours, or up to about 30 days); the app
 signs you back in by itself.
 
 Secure (`https`) pages open inside the app, so a payment page comes back to
@@ -141,7 +143,8 @@ When GitHub or GitLab has a newer version, a banner says so above every screen,
 the card game picker and Settings included: **Install update**, **Skip this
 version** or **Hide** (Settings' Updates part also offers **Install update**). The download is checked against
 its signature and checksum; the banner then says it is installing, and Android
-asks to install it (the first time, also to allow installs from mkm pocket).
+asks to install it. The first time it also asks to allow installs from mkm
+pocket: allow it, go back, and the update carries on.
 Android closes the app to replace it: press **Open** in its window to come back.
 **Settings › Check now** checks right away; **Check for updates automatically**
 turns the automatic checks on or off.
@@ -158,7 +161,7 @@ third-party code and links.
 | The phone has no connection | Turn on Wi-Fi or mobile data, then **Try again**. |
 | Cardmarket can't be reached right now | Cardmarket is down or busy; **Try again** in a moment. |
 | Cardmarket's certificate isn't trusted | Check the phone's date and the network (a public Wi-Fi login page can cause it), then **Try again**. It can't be skipped. |
-| The saved sign-in can't be opened any more | A new fingerprint was added (Android disabled the key on purpose) or the phone's keystore lost it; **Enter it again**. |
+| The saved sign-in can't be opened any more | The phone's screen lock was removed (or, on Android 9 and 10, a fingerprint added), so Android destroyed the key on purpose, or its keystore lost it; **Enter it again**. |
 | The saved sign-in can't be read | **Enter it again**. |
 | Set up a screen lock on this phone first | Add one in Android's settings (on Android 9 and 10, also a fingerprint or face), then **Try again**. |
 | Too many tries | Unlock the phone with its screen lock, then **Try again**. |

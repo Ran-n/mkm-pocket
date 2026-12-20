@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.903270
-+ Revised: 	2026/12/15 10:16:43.089651
++ Revised: 	2026/12/19 23:56:52.736958
 */
 
 /*
@@ -98,6 +98,11 @@ class MainActivity : FragmentActivity() {
     override fun onPause() {
         container.activities.front.paused(this)
         super.onPause()
+    }
+
+    override fun onStop() {
+        webViews.current?.keepSession()
+        super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/15 14:12:08.350297
++ Revised: 	2026/12/20 01:10:25.135580
 -->
 
 # Changelog
@@ -11,6 +11,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.3.1] - 2026-12-20
+
+### Changed
+- Log in is pressed for you up to 4 times a day, at least half an hour apart (it was once a day): Cardmarket can end its session after some hours, and the form was then filled but left to you
+- "Stay signed in" is ticked also when only its label says what it is, and Cardmarket's session is saved whenever you leave the app
+
+### Fixed
+- A new page no longer puts you in Cardmarket's search box: it gets the focus only when you tap it
+- The first update from inside the app carries on by itself after you allow installs from mkm pocket; Android ended it there, and **Install update** had to be tapped again
+- The guide and the app said that adding a fingerprint to the phone always means entering the sign-in again: from Android 11, where the screen lock opens the app too, it doesn't
 
 ## [0.3.0] - 2026-12-15
 

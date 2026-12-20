@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:02.866932
-#+ Revised: 	2026/12/10 16:53:56.992525
+#+ Revised: 	2026/12/19 23:56:47.696507
 # ------------------------------------------------------------------------------
 
 # Tag-driven release build on GitLab: the same checks, tests and unsigned
@@ -9,14 +9,19 @@
 # as job artifacts. GitLab has no draft releases, so the release itself is
 # created by the maintainer with the signed files (docs/development.md, "Releases").
 # No key ever reaches CI.
+#
+# The image is pinned by digest: its tag can be moved by its owner. The image
+# brings its own JDK, so the job stops unless that is the 21 GitHub uses.
 release-build:
-  image: ghcr.io/cirruslabs/android-sdk:36
+  image: ghcr.io/cirruslabs/android-sdk:36@sha256:f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31
   rules:
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
   # GRADLE_USER_HOME stays at the image's default (~/.gradle), outside the
   # checkout: PublicSourceTest reads every file under $CI_PROJECT_DIR and fails
   # on Gradle's caches, so a Gradle home inside the checkout breaks the tag.
   # Nothing here uses a GitLab cache: that would need a path inside the project.
+  before_script:
+    - java -version 2>&1 | grep -q 'version "21\.' || { java -version; echo "the image's JDK isn't 21" >&2; exit 1; }
   script:
     - packaging/ci/release-build.sh "$CI_COMMIT_TAG"
   artifacts:

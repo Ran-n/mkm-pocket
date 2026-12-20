@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:13:14.260939
-+ Revised: 	2026/12/15 10:13:14.260939
++ Revised: 	2026/12/19 23:56:54.464391
 */
 
 /*
@@ -30,9 +30,6 @@ import com.breren.mkm.pocket.model.logging.Logger
 internal object DesktopLayout {
     const val WIDTH = 1280
 
-    // The site and every subdomain (www): the rules are origins, and *. covers only subdomains.
-    private val ORIGINS = setOf("https://cardmarket.com", "https://*.cardmarket.com")
-
     // Rewrites the viewport tags as the page's head is parsed, then stops watching once the document is read.
     val SCRIPT =
         """
@@ -55,7 +52,7 @@ internal object DesktopLayout {
     ): ScriptHandler? =
         // Lint checks each call sits under this test, so it is repeated in remove().
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, ORIGINS)
+            WebViewCompat.addDocumentStartJavaScript(view, SCRIPT, CardmarketOrigins.ALL)
         } else {
             log.warn("desktop_layout_unsupported")
             null

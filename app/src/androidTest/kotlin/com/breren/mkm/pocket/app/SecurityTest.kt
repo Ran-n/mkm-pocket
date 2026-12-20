@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:59.137404
-+ Revised: 	2026/12/10 13:58:59.137404
++ Revised: 	2026/12/19 23:56:52.086732
 */
 
 /*
@@ -97,8 +97,8 @@ class SecurityTest {
             val factory = SecretKeyFactory.getInstance(secret.algorithm, KEYSTORE)
             val info = factory.getKeySpec(secret, KeyInfo::class.java) as KeyInfo
             assertTrue(info.isUserAuthenticationRequired)
-            // Android binds the key to the enrolled fingerprints only when there are some; the
-            // emulator has none, so this part is the owner's check on a real phone (TODO.md).
+            // Only says the flag was asked for: from Android 11 it changes nothing for a key the screen lock opens
+            // too (docs/design-decisions.md, "The vault"). The emulator has no fingerprint, so it is skipped there.
             if (hasStrongBiometric()) assertTrue(info.isInvalidatedByBiometricEnrollment)
             assertEquals(KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT, info.purposes)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

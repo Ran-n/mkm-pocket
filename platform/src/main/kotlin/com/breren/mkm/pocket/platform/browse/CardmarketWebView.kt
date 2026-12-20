@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:59:09.339857
-+ Revised: 	2026/12/15 10:16:43.245670
++ Revised: 	2026/12/19 23:56:54.379616
 */
 
 /*
@@ -70,6 +70,12 @@ class CardmarketBrowser(
     private var site = SiteView.MOBILE
     private var desktopLayout: ScriptHandler? = null
 
+    /**
+     * Writes Cardmarket's cookies to the phone now: a page can renew the session without loading (so no page end
+     * writes it), and Android may end the app in the background before it gets to it by itself.
+     */
+    fun keepSession() = CookieManager.getInstance().flush()
+
     /** The site [site] asks for; true when that changed how pages are laid out (the page should be reloaded). */
     fun show(site: SiteView): Boolean {
         if (site == this.site) return false
@@ -97,6 +103,7 @@ class CardmarketWebViewFactory(
         val view =
             WebView(context).apply {
                 configure(settings)
+                SearchFocus.leaveToThePerson(this, log)
                 CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 webViewClient = CardmarketWebViewClient(host.events, filler, host.network, log)

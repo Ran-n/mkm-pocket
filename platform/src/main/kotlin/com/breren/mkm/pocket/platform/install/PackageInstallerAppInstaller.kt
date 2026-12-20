@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:08.390492
-+ Revised: 	2026/12/14 22:50:27.166785
++ Revised: 	2026/12/19 23:56:54.726753
 */
 
 /*
@@ -9,7 +9,8 @@
  * written into an install session (and synced), the session committed, and
  * the system's confirmation shown when Android asks for it (it always does
  * for an app that isn't a store; the first time it also asks to allow
- * installs from mkm pocket). Android itself checks the APK is signed with
+ * installs from mkm pocket, and then ends that install: it is started again
+ * by itself, InstallPermission.kt). Android itself checks the APK is signed with
  * the same certificate as the installed app. On success Android replaces
  * the app and shows "Open". Verification happens before this (model's
  * Updater); nothing unverified reaches here.
@@ -56,6 +57,16 @@ class PackageInstallerAppInstaller(
     override suspend fun install(apk: File) {
         // Read here, on the caller's thread: a quit from now on is this install's, whatever thread it waits on.
         val ticket = quits.begin()
+        InstallPermission(
+            context.packageManager::canRequestPackageInstalls,
+            log,
+        ).installing { installOnce(apk, ticket) }
+    }
+
+    private suspend fun installOnce(
+        apk: File,
+        ticket: InstallQuits.Ticket,
+    ) {
         val installer = context.packageManager.packageInstaller
         val sessionId = withContext(Dispatchers.IO) { writeSession(installer, apk) }
         log.info("install_session_written", "bytes" to apk.length())

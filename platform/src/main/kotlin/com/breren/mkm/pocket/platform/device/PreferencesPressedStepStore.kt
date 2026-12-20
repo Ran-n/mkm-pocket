@@ -1,18 +1,19 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 10:11:20.608536
-+ Revised: 	2026/12/15 14:59:03.984558
++ Revised: 	2026/12/19 23:56:54.661709
 */
 
 /*
  * What the app last pressed (SignInPresses' PressRecord) in shared
- * preferences: the step pressed last, and when Log in last was, so a
- * restart buys a failed sign-in no other try. A
- * step that isn't one (edited or damaged preferences) reads as a step
- * pressed, and a time that isn't one (or a step without its time) as Log
- * in and its code step pressed just now, each with a warning: the person
- * presses the next form, rather than the app pressing one that may have
- * failed, and no code page is pressed on a guessed time. Written at once (commit): the
+ * preferences: the step pressed last, and when Log in was pressed in the
+ * last day, so a restart buys a failed sign-in no other try. 0.3.0 kept
+ * only the last time, under its own name: it is read until the first save.
+ * A step that isn't one (edited or damaged preferences) reads as a step
+ * pressed, and times that aren't (or a step without any) as Log in and its
+ * code step pressed just now, each with a warning: the person presses the
+ * next form, rather than the app pressing one that may have failed, and no
+ * code page is pressed on a guessed time. Written at once (commit): the
  * click it records may start a navigation that ends the process.
  */
 package com.breren.mkm.pocket.platform.device
@@ -32,35 +33,44 @@ class PreferencesPressedStepStore(
 ) : PressedStepStore {
     override fun load(): PressRecord {
         val step = stepOf()
-        val at = loginTime()
-        // A step without its time, or a time that couldn't be read (damaged preferences): Log in counts as pressed
+        val logins = loginTimes()
+        if (logins != null && (step == null || logins.isNotEmpty())) return PressRecord(step, logins)
+        // A step without its time, or times that couldn't be read (damaged preferences): Log in counts as pressed
         // just now, and its code step as done too, so no code page is pressed on a guessed time. The repair is kept.
-        if (at == GUESSED || (step != null && at == null)) {
-            if (at == null) log.warn("pressed_time_missing")
-            return PressRecord(SignInStep.CODE, nowInMillis()).also(::save)
-        }
-        return PressRecord(step, at)
+        if (logins != null) log.warn("pressed_time_missing")
+        return PressRecord(SignInStep.CODE, listOf(nowInMillis())).also(::save)
     }
 
     override fun save(record: PressRecord) {
         preferences.edit(commit = true) {
             val step = record.step
             if (step == null) remove(PRESSED) else putString(PRESSED, step.name)
-            val at = record.loginPressedAt
-            if (at == null) remove(LOGIN_AT) else putLong(LOGIN_AT, at.toEpochMilli())
+            remove(LAST_LOGIN_0_3_0)
+            if (record.logins.isEmpty()) {
+                remove(LOGINS)
+            } else {
+                putString(LOGINS, record.logins.joinToString(SEPARATOR) { it.toEpochMilli().toString() })
+            }
         }
     }
 
-    // A time stored as something else (damaged preferences) is GUESSED: load() replaces it.
-    private fun loginTime(): Instant? {
-        val millis =
-            try {
-                preferences.getLong(LOGIN_AT, NONE)
-            } catch (_: ClassCastException) {
-                log.warn("pressed_time_unreadable")
-                return GUESSED
-            }
-        return millis.takeIf { it != NONE }?.let(Instant::ofEpochMilli)
+    /** When Log in was pressed, or null when what is stored can't be read (damaged preferences). */
+    private fun loginTimes(): List<Instant>? =
+        try {
+            val stored = preferences.getString(LOGINS, null)
+            stored?.split(SEPARATOR)?.map { Instant.ofEpochMilli(it.toLong()) } ?: lastLoginOf030()
+        } catch (_: ClassCastException) {
+            unreadable()
+        } catch (_: NumberFormatException) {
+            unreadable()
+        }
+
+    private fun lastLoginOf030(): List<Instant> =
+        listOf(preferences.getLong(LAST_LOGIN_0_3_0, NONE)).filter { it != NONE }.map(Instant::ofEpochMilli)
+
+    private fun unreadable(): List<Instant>? {
+        log.warn("pressed_time_unreadable")
+        return null
     }
 
     // A step stored as anything else (damaged preferences) reads as a step pressed.
@@ -80,8 +90,9 @@ class PreferencesPressedStepStore(
 
     private companion object {
         const val PRESSED = "sign_in_pressed"
-        const val LOGIN_AT = "log_in_pressed_at"
+        const val LOGINS = "log_in_presses"
+        const val LAST_LOGIN_0_3_0 = "log_in_pressed_at"
+        const val SEPARATOR = ","
         const val NONE = -1L
-        val GUESSED: Instant = Instant.MIN
     }
 }

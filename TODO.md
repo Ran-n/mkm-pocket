@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/19 22:46:53.569675
++ Revised: 	2026/12/20 01:10:24.996175
 -->
 
 # TODO
@@ -21,15 +21,14 @@ lives in git, `CHANGELOG.md` and `docs/design-decisions.md`.
 
 | To do | Backlog |
 |:-----:|:-------:|
-| **4** | **8** |
+| **3** | **8** |
 
 Next item number: 5
 
 ## Index
 
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
-- [2. Check the Cardmarket sign-in on a real phone](#2-check-the-cardmarket-sign-in-on-a-real-phone)
-- [3. Update a phone from 0.1.0 to the next release](#3-update-a-phone-from-010-to-the-next-release)
+- [2. Find out how long Cardmarket keeps the app signed in](#2-find-out-how-long-cardmarket-keeps-the-app-signed-in)
 - [4. Check every push and merge request on GitLab too](#4-check-every-push-and-merge-request-on-gitlab-too)
 
 ## Adding an item
@@ -61,7 +60,7 @@ Next item number: 5
 3. Do the Implementation steps in order.
 4. Write the listed tests, plus any others the change needs.
 5. Lint, format, update file headers and run every test group until clean
-   (`./gradlew build`, then `./gradlew connectedDebugAndroidTest` on an
+   (`./gradlew build`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest` on an
    emulator).
 6. For visible changes, run the app and check it in the states the item names.
 7. Update the listed docs; write the changelog line when committing.
@@ -140,114 +139,56 @@ in a plain file.
 - [ ] KeePass holds all four entries and opens each.
 - [ ] `ls ~/.release-keys/mkm-pocket-*` shows only `.key.gpg`, `.p12` and `.pass.gpg` files.
 
-## 2. Check the Cardmarket sign-in on a real phone
+## 2. Find out how long Cardmarket keeps the app signed in
 
 `[Pending manual review]`
 
-**Why:** every test runs against fake Cardmarket pages on a `.invalid` host
-(no test may reach Cardmarket from the dev PC). Whether the real sign-in form
-matches the fill script's field guesses, whether Cloudflare's bot check lets
-the WebView through, and whether Cardmarket really keeps the session about
-30 days (the owner's experience on the desktop) are only known on a phone.
-**Goal:** on the owner's phone the app fills the real sign-in form, presses
-**Log in** once by itself, and stays signed in across restarts.
-
-### Behaviour
-- After setup and a fingerprint, Cardmarket opens; its sign-in page gets the
-  username, password and current code in the right fields and ticks
-  "remember me", then the app presses **Log in** (at most once a day by
-  itself, after the robot check when there is one) and the code step's
-  button right after it. A wrong
-  password brings the form back filled, and it is not pressed again that
-  day.
-- Closing and reopening the app (fingerprint again) shows Cardmarket still
-  signed in.
-- Adding a new fingerprint in Android settings makes the next unlock say the
-  login must be entered again.
-- On the code step the code is typed in by itself; if not, the bar shows
-  **Enter code** and one tap (after tapping the field, if needed) puts it in.
-- The chosen game's page (`/en/<Game>`) opens without Cardmarket asking for
-  a game, and Cardmarket keeps the account's own language there (if it
-  switches to English, the address needs the account's language: note it).
-- **Desktop site** shows Cardmarket's full site (laid out 1280 pixels wide,
-  same browser identity), and Cloudflare lets it through as it does the
-  phone site. If the pages stay in their phone layout, Cardmarket picks its
-  layout by user agent, not width: note it.
-- A page that changes its address without loading (a step drawn by script)
-  is filled and is the page unlocking returns to; Back passes over
-  Cardmarket's game chooser once a game is chosen. The emulator can't show
-  either: its fake pages (`loadDataWithBaseURL`) give the web view no
-  address change and `data:` history entries.
+**Why:** on the owner's phone Cardmarket ends the app's session after some
+hours or a day (2026-12-19), while a desktop browser keeps it about 30 days.
+The version after 0.3.0 changes three things that could be behind it or hide
+it: it ticks a "stay signed in" box known only by its label, saves the
+session's cookies whenever the app is left, and presses **Log in** again up
+to 4 times a day. Cardmarket can't be opened from the dev PC, so only the
+phone shows which one it was.
+**Goal:** the owner opens the app and Cardmarket is signed in, every time,
+without pressing anything.
 
 ### Implementation
-1. Install the debug APK on the phone, set up the login (username, password,
-   authenticator key from the authenticator app's export or Cardmarket's
-   2FA setup page).
-2. Sign in, close the app, reopen it next day; note how long the session
-   lasts (if Cardmarket still asks after ~30 days, the app signs in again by itself).
-3. If **Log in** isn't pressed by itself, read the reason in logcat
-   (`adb logcat | grep sign_in_not_pressed`: `unsure` = not exactly one
-   submit button, `waiting` = a robot check or a disabled button,
-   `changed` = the fields don't hold the saved sign-in) and fix the `PRESS`
-   script in `FillScripts.kt` against the saved form, with a `PressLogInTest`
-   case. If a field isn't filled, save the form's HTML (Chrome's remote devtools,
-   `chrome://inspect`) into `app/src/androidTest/assets/` as a fake page and
-   fix `platform/.../browse/FillScripts.kt` against it, with a `FillTest` case.
-4. Add a fingerprint, open the app, check the re-enter screen, remove it.
-5. Sign out on Cardmarket and sign in again to reach the code step: check the
-   code is typed in by itself, else that **Enter code** shows and works; if
-   neither, save the code page's HTML as in step 3 and fix `FillScripts.kt`.
-6. Pick a game, check the page and its language; turn **Desktop site** on
-   and off.
+1. On the phone, update to the version after 0.3.0 and use it for a few days.
+2. With the phone on USB after a sign-in: `adb logcat -d | grep form_filled`.
+   `stay_signed_in_box=ticked` means Cardmarket's form has the box and it is
+   ticked: a session that still ends is Cardmarket's own limit, and signing
+   in again by itself is the answer. `none` means the form has no such box,
+   or one the script doesn't know: save the form's HTML (Chrome's
+   `chrome://inspect`) and teach `stayName` or `stayLabel` in
+   `platform/.../browse/FillScripts.kt` its name or label, with a `FillTest` case.
+3. If the form is filled but not pressed, read why:
+   `adb logcat -d | grep sign_in_not_pressed` (`unsure` = not exactly one
+   submit button, `waiting` = a robot check or a disabled button, `changed` =
+   the fields don't hold the saved sign-in). No such line: the limit of 4 a
+   day, half an hour apart, held it back.
+4. Once, with a wrong password saved: the form comes back filled and isn't
+   pressed again. Save the right one after.
 
 ### Done when
-- [x] The real form is filled and pressed once by itself, and the owner is signed in (0.3.0, 2026-12-15).
-- [ ] A wrong password brings the form back filled and not pressed again that day.
-- [ ] The session survives an app restart.
-- [ ] A new fingerprint asks for the login again.
-- [ ] The code step gets the code by itself or with one tap of **Enter code**.
-- [ ] The chosen game opens in the account's language.
-- [x] The desktop site loads, past the robot check (0.3.0, 2026-12-15).
-
-## 3. Update a phone from 0.1.0 to the next release
-
-`[Pending manual review]`
-
-**Why:** 0.1.0 is the first published release; the in-app update from one
-real release to the next has only been tested against fake forges
-(`UpdateTest`, `FakeForges`).
-**Goal:** a phone with 0.1.0 finds the next release on GitHub or GitLab,
-checks its signature and checksum, and installs it itself.
-
-### Implementation
-1. On the phone, uninstall any debug or test build (it is signed with another
-   key) and install `mkm-pocket-0.1.0-android-universal-portable.apk` from a
-   release page.
-2. Publish the next release the usual way (`docs/development.md`, "Releases").
-3. On the phone: **About › Check now** (0.1.0's menu), then **Install update**.
-4. After the update the card game picker shows once; pick a game, then
-   unlock as usual.
-
-### Done when
-- [ ] The phone updates itself from 0.1.0 to the next release.
-- [ ] After the update, the saved sign-in still opens with the fingerprint.
-- [ ] The picker shows once after the update and the chosen game's page opens.
+- [ ] Opening the app shows Cardmarket signed in for several days running, with nothing pressed.
+- [ ] A wrong password brings the form back filled and not pressed again within half an hour.
 
 ## 4. Check every push and merge request on GitLab too
 
 [Blocking for 1.0]
 
 **Why:** GitHub checks every push and pull request
-(`.github/workflows/check.yml`) and pins its actions, but `.gitlab-ci.yml`
-still runs only on a `v*` tag and names its image by a moving tag. It could
-not be changed and proven on 2026-12-19: the account's free GitLab compute
+(`.github/workflows/check.yml`), but GitLab runs only on a `v*` tag. A
+`check` job could not be run on 2026-12-19: the account's free GitLab compute
 minutes were used up, so the pipelines of v0.2.0, v0.2.1 and v0.3.0 failed
 with `ci_quota_exceeded` before starting (GitHub built those releases). The
 minutes are shared by all the owner's projects and come back on the first of
 the month; they are never bought. One build took about 15 minutes on GitLab
-(v0.1.0).
+(v0.1.0). The image is already pinned by digest and checked for JDK 21, and
+the release build was proven in it on GitHub's runner.
 **Goal:** GitLab runs the same checks as GitHub without using up the month's
-minutes, on an image pinned by digest.
+minutes.
 
 ### Behaviour
 - A push to `main` and every merge request runs `./gradlew --no-daemon build`
@@ -261,20 +202,16 @@ minutes, on an image pinned by digest.
 - Paid minutes.
 
 ### Implementation
-1. Look that minutes are back: GitLab, the user's Usage Quotas page, Pipelines.
-2. `.gitlab-ci.yml`: a `check` job on the same image with
+1. From 2027-01-01, look that minutes are back: GitLab, the user's Usage
+   Quotas page, Pipelines.
+2. `.gitlab-ci.yml`: move the image and the JDK check to a hidden `.jdk21`
+   job both jobs extend, and add a `check` job with
    `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and
    `- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH`, running
    `./gradlew --no-daemon build`.
-3. Pin the image by digest in both jobs
-   (`ghcr.io/cirruslabs/android-sdk:36@sha256:…`; the tag's digest on
-   2026-12-19 was `f9b3ea9ed2b5fc9522adae82c7b4622ab7aa54207ef532c8e615a347dca08f31`),
-   and make both jobs fail unless `java -version` reports 21 (GitHub pins
-   temurin 21; GitLab uses whatever JDK the image brings).
-4. Prove it on a throwaway branch with a merge request, then delete the branch.
+3. Prove it on a throwaway branch with a merge request, then delete the branch.
 
 ### Tests
-- `WorkflowPinTest` (`app/src/test`): every image in `.gitlab-ci.yml` carries a digest.
 - One green GitLab run for a merge request and one for `main`.
 
 ### Docs
@@ -282,4 +219,3 @@ minutes, on an image pinned by digest.
 
 ### Done when
 - [ ] A merge request and a push to `main` run `build` on GitLab, and it passes.
-- [ ] The GitLab image is pinned by digest, and both jobs check for JDK 21.

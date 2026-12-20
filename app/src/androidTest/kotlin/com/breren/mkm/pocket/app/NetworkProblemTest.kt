@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.809651
-+ Revised: 	2026/12/11 16:58:22.600299
++ Revised: 	2026/12/19 23:56:50.105185
 */
 
 /*
@@ -9,7 +9,7 @@
  * certificate the phone doesn't trust (a real HTTPS server with a
  * self-signed certificate; the app never lets it through), a page that
  * can't load, a page engine that crashes, a cancelled unlock (Try again) and
- * a key a new fingerprint invalidated (the form, to enter the login again).
+ * a key Android invalidated (the form, to enter the login again).
  */
 package com.breren.mkm.pocket.app
 
@@ -162,7 +162,7 @@ class NetworkProblemTest {
                 AccessState.Setup(SetupKind.REENTER, problem = Problem.KEY_INVALIDATED)
         }
         compose.onNodeWithText("Enter your sign-in again").assertIsDisplayed()
-        compose.onNodeWithText("a new fingerprint was added", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("screen lock or fingerprints changed", substring = true).assertIsDisplayed()
     }
 
     private companion object {

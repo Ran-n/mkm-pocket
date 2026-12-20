@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/15 13:42:37.985638
-+ Revised: 	2026/12/15 14:51:32.352528
++ Revised: 	2026/12/19 23:56:51.128319
 */
 
 /*
@@ -116,6 +116,22 @@ object PressPages {
         <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
           <input type="text" name="username" id="username" value="someone-else">
           <input type="password" name="userPassword" id="password">
+          <button type="submit">Log in</button>
+        </form>
+        ${FakeCardmarket.SUBMIT_GUARD}
+        </body></html>
+        """.trimIndent()
+
+    /** The sign-in form with "stay signed in" boxes known only by their labels, and a newsletter's box. */
+    val LOGIN_STAY_LABELLED =
+        """
+        <html><body>
+        <form id="login" method="post" action="/en/OnePiece/PostGetAction/User_Login">
+          <input type="text" name="username" id="username">
+          <input type="password" name="userPassword" id="password">
+          <input type="checkbox" name="x1" id="c1"><label for="c1">Keep me logged in</label>
+          <label><input type="checkbox" name="x2" id="c2"> Mantener la sesión iniciada</label>
+          <label><input type="checkbox" name="x3" id="c3"> Send me news by e-mail</label>
           <button type="submit">Log in</button>
         </form>
         ${FakeCardmarket.SUBMIT_GUARD}

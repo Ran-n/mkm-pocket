@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/15 19:58:27.482426
++ Revised: 	2026/12/20 01:10:24.936263
 -->
 
 <div align="center">
@@ -49,9 +49,9 @@ session runs out, and then you need your password and your authenticator app
 at the same time. mkm pocket removes that step.
 
 - **Stays signed in.** Cardmarket's own session is kept between runs, as in a browser; locking the app never signs you out.
-- **Signs you back in by itself.** When Cardmarket asks again, the app fills in your username, password and the current authenticator code and presses **Log in**, at most once a day by itself.
+- **Signs you back in by itself.** When Cardmarket asks again, the app fills in your username, password and the current authenticator code and presses **Log in**. A session that ends after a few hours costs you nothing.
 - **Locked with your fingerprint.** Your sign-in is sealed with a key in the phone's secure hardware that only your fingerprint, face or screen lock opens.
-- **Never loops on a wrong password.** By itself it presses Log in at most once a day; if Cardmarket asks again sooner, you press it, so a wrong password can't lock your account. Settings can turn the pressing off.
+- **Never loops on a wrong password.** By itself it presses Log in at most 4 times a day, half an hour apart; if Cardmarket asks again sooner, you press it, so a wrong password can't lock your account. Settings can turn the pressing off.
 - **Only on Cardmarket.** The sign-in is typed into Cardmarket's own pages over HTTPS, never anywhere else.
 - **Updates itself.** A new version is checked against its signature before Android installs it.
 
@@ -62,7 +62,7 @@ at the same time. mkm pocket removes that step.
 1. You open the app and touch the fingerprint sensor. Cardmarket is there, signed in, on the page you left, in your card game.
 2. You buy a few cards. Payment pages open inside the app and come back to Cardmarket when they're done.
 3. Five minutes after you leave, the app locks. Opening it asks for your fingerprint again; Cardmarket stays signed in.
-4. A month later Cardmarket has signed you out. The app fills in the sign-in form and presses **Log in**, then puts the code in and presses **Confirm**. If Cardmarket shows its robot check, you tick it and the app goes on.
+4. Later Cardmarket has signed you out. The app fills in the sign-in form and presses **Log in**, then puts the code in and presses **Confirm**. If Cardmarket shows its robot check, you tick it and the app goes on.
 5. The code didn't land in a field? On that page the bar shows **Enter code**: tap the field, then the button.
 6. Want the full site? **Desktop site** in the bar lays Cardmarket out as on a computer, and stays on.
 
@@ -130,9 +130,11 @@ message means.
 - **Forget it any time.** **Menu › Forget my sign-in** deletes the saved sign-in and its key and signs you out of Cardmarket on this phone.
 
 > [!WARNING]
-> When a new fingerprint is added to the phone, Android destroys the key that
-> seals your sign-in. The app then asks you to type it in again; nothing else
-> is lost.
+> Removing the phone's screen lock destroys the key that seals your sign-in;
+> on Android 9 and 10, adding a fingerprint does too. The app then asks you to
+> type it in again; nothing else is lost. From Android 11 a fingerprint added
+> later opens the app like the others: adding one takes the screen lock, which
+> opens the app as well.
 
 ---
 
@@ -162,8 +164,9 @@ If your account doesn't use codes, leave the field empty.
 
 It does: once the form holds your sign-in, it presses **Log in** once, and
 the code page's button once. If Cardmarket asks again (a wrong password, a
-changed page) the same day, you press it yourself: by itself the app presses
-Log in at most once a day, so it never loops into a locked account. A robot check is left to you; the app waits for it. **Settings ›
+changed page) within half an hour, you press it yourself, and by itself the
+app presses Log in at most 4 times a day, so it never loops into a locked
+account. A robot check is left to you; the app waits for it. **Settings ›
 Press Log in for me** turns the pressing off.
 
 </details>
@@ -213,7 +216,8 @@ cd mkm-pocket
 ```
 
 **Test it:** `./gradlew build` (lint, style, size checks and unit tests), then
-`./gradlew connectedDebugAndroidTest` with an emulator running.
+`ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest` with an emulator running
+(they uninstall the app at the end, so they refuse to run on a phone).
 
 **Build it:** `./gradlew assembleRelease`. A release for the forges is signed
 with `packaging/android/sign-release.sh` (see the [development guide](docs/development.md#releases)).

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/10 13:58:58.608079
-+ Revised: 	2026/12/15 10:16:42.932430
++ Revised: 	2026/12/19 23:56:49.246495
 */
 
 /*
@@ -46,6 +46,18 @@ class FillTest {
         assertEquals(quoted(TEST_LOGIN.username), harness.field("username"))
         assertEquals("true", harness.runScript("document.getElementById('remember').checked"))
         assertEquals("false", harness.runScript("window.submitted"))
+    }
+
+    @Test
+    fun aStaySignedInBoxKnownOnlyByItsLabelIsTickedAndANewslettersIsnt() {
+        harness.setUpAndOpen()
+
+        harness.showPage(FakeCardmarket.LOGIN_URL, PressPages.LOGIN_STAY_LABELLED)
+
+        waitForField("password", quoted(TEST_LOGIN.password))
+        assertEquals("true", harness.runScript("document.getElementById('c1').checked"))
+        assertEquals("true", harness.runScript("document.getElementById('c2').checked"))
+        assertEquals("false", harness.runScript("document.getElementById('c3').checked"))
     }
 
     @Test

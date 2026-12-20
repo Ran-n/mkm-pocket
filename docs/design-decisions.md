@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.663183
-+ Revised: 	2026/12/15 19:58:27.401951
++ Revised: 	2026/12/20 01:10:25.527721
 -->
 
 # Design decisions
@@ -35,8 +35,8 @@ The approved Kotlin + Android layout: Gradle modules `app`, `model`,
 ## Why an app, not a saved web page
 
 Cardmarket has no API for a person's own account, and its "remember me"
-lasts about 30 days (the owner's experience; checked on a phone in TODO item
-2), after which it asks for the password and an
+lasts about 30 days on a desktop browser (the owner's experience; in the app
+it ended after some hours or a day, TODO item 2), after which it asks for the password and an
 authenticator code again. A home-screen web page can't hold those safely or
 type them. The app keeps them encrypted under a key only a fingerprint (or
 the screen lock) opens, and fills the form when Cardmarket asks.
@@ -51,11 +51,13 @@ guards that answer each of those reasons:
 
 - **Two rules that need no guess about Cardmarket's pages** (`SignInPresses`
   in :model; the real pages can't be checked from the dev PC, so "no form"
-  can't prove a sign-in worked). **Log in** is pressed by itself at most
-  once a day: a wrong password brings the form back filled and the person
-  presses it; left alone it gets one more try a day, never a stream of
-  tries that could lock the account, while Cardmarket's own re-sign-in
-  (about every 30 days) is always pressed. **The code step** is pressed
+  can't prove a sign-in worked). **Log in** is pressed by itself at most 4
+  times in 24 hours and never twice within half an hour: a wrong password
+  brings the form back at once, filled, and the person presses it; left
+  alone it gets a few tries a day, never a stream of them that could lock
+  the account. 0.3.0 pressed once a day, for sessions of 30 days; on the
+  owner's phone Cardmarket ended them after some hours or a day, so the
+  form was often filled and left there (2026-12-19). **The code step** is pressed
   once, and only within 5 minutes of a Log in the app pressed: a code page
   reached any other way (a payout or a 2FA change asking to confirm) is the
   person's. Saving a sign-in (only once the vault has it:
@@ -65,8 +67,8 @@ guards that answer each of those reasons:
   (commit): a click whose answer is lost to the navigation it starts, or to
   the app dying, still counts; a page that turns out not to be pressable
   gives the claim back, and only that claim (a late answer from an earlier
-  page never gives back a newer one). The record (the step, and when Log in
-  last was) is kept in preferences, so a restart buys no try; a press time
+  page never gives back a newer one). The record (the step, and the last
+  day's Log in times) is kept in preferences, so a restart buys no try; a press time
   ahead of the clock (set back), one that can't be read, or a step kept
   without its time is moved to now, with the code step counted as done, and
   a step that can't be read counts as the code step pressed: no code page is
@@ -98,8 +100,8 @@ guards that answer each of those reasons:
   browser preferences) turns pressing off; the fill stays.
 
 On the owner's phone (0.3.0, 2026-12-15) the real sign-in was filled and
-pressed by itself and the owner was signed in; the rest of the phone check
-(a wrong password, the code step, a restart) is TODO 2. If Cardmarket's form
+pressed by itself, the code step too, and the owner was signed in. How long
+the session then lasts is TODO 2. If Cardmarket's form
 ever has two submit buttons, or none, the app fills and the person presses,
 as before.
 
@@ -165,8 +167,14 @@ then the ciphertext), replaced atomically. The key:
   biometrics unlock there (`BACKLOG.md` B2);
 - is opened through `BiometricPrompt` with a `CryptoObject`, so the
   fingerprint really unlocks the key, not only a yes/no;
-- is invalidated by Android when a new fingerprint is enrolled. The app then
-  asks for the sign-in again (and makes a new key on save).
+- is destroyed by Android when the screen lock is removed. The app then asks
+  for the sign-in again (and makes a new key on save). On Android 9 and 10,
+  where only biometrics open it, enrolling a new fingerprint invalidates it
+  too. From Android 11 that does nothing: a key the screen lock also opens
+  is tied to the lock's own id, which enrolment doesn't change
+  (`KeyStore2ParameterUtils.addSids`; seen on Android 14, 2026-12-19). The
+  owner chose to keep it so: enrolling takes the screen lock, and whoever
+  has that opens the app with it anyway.
 
 The setup form never goes into saved instance state (`remember`, not
 `rememberSaveable`), and the screen is `FLAG_SECURE` while it shows. Backups
@@ -203,7 +211,7 @@ Sorcery, Grand Archive and others) are left out; **Another game
 (Cardmarket asks)** keeps Cardmarket's own first page, and the game picked
 there is remembered (`CardmarketPages.learnedGame`). Only `/en/` addresses
 could be checked; whether Cardmarket then keeps the account's own language
-is checked on a phone (TODO item 2). The chooser is sent on once per load
+is so on the owner's phone (2026-12-19). The chooser is sent on once per load
 (`GameRedirect`): if Cardmarket answered the game's page with the chooser
 again, the chooser shows instead of a loop (a page that sends itself back by
 script after it finished isn't caught: the person sees it flick and can pick
@@ -227,6 +235,13 @@ full site on the owner's phone (2026-12-15). It is applied to each new web
 view, also after its renderer died. A
 web view too old for document-start scripts gets only the wide viewport,
 where a page that asks for the device's width keeps its phone layout.
+
+**The search box** never gets the focus by itself (`SearchFocus.kt`): a new
+page pulled the person into it, with the keyboard over the page. Android's
+web view gives a page's first field the focus when the view gets it
+(`setNeedInitialFocus(false)` stops that), and a page can focus the box
+itself, so a document-start script on Cardmarket's pages takes the focus
+off a search field until the person has touched the page or pressed a key.
 
 Both settings are kept in shared preferences (`browser`), not the vault:
 they hold nothing secret, and a locked app still needs the game to know its
@@ -309,7 +324,10 @@ is there: that one is offered meanwhile.
   and the signature, before Android's installer is shown.
 - A build from source never updates itself.
 - Android installs through a PackageInstaller session; it checks the APK is
-  signed with the same certificate. After the update, Android's own "Open"
+  signed with the same certificate. The first time it sends the person to
+  its settings to allow installs, then ends the session as refused (seen on
+  Android 14 updating 0.1.0 to 0.3.0): when installs weren't allowed before
+  and are now, the app starts the install again (`InstallPermission.kt`). After the update, Android's own "Open"
   button starts the new version.
 
 ## Release keys

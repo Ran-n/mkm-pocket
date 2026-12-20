@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:03.222165
-+ Revised: 	2026/12/11 17:36:59.728871
++ Revised: 	2026/12/19 23:56:51.541942
 */
 
 /*
@@ -82,7 +82,7 @@ class ScreenshotTest {
             SetupScreen(AccessState.Setup(SetupKind.FIRST, draft, problems), NoActions)
         }
 
-    /** Entering the login again after a new fingerprint: the reason on top, no button of its own. */
+    /** Entering the login again after Android invalidated the key: the reason on top, no button of its own. */
     @Test
     fun setupReenter() =
         everyLook("setup-reenter") {
