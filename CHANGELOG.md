@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/20 01:10:25.135580
++ Revised: 	2026/12/22 12:37:31.563404
 -->
 
 # Changelog
@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+### Changed
+- The check workflow runs `packaging/ci/ci.sh`, the same script the dev PC runs before pushing, so the local checks and GitHub's can't drift apart
 
 ## [0.3.1] - 2026-12-20
 

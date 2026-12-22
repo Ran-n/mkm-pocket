@@ -1,14 +1,15 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/19 22:37:34.472560
-#+ Revised: 	2026/12/19 22:37:34.472560
+#+ Revised: 	2026/12/22 12:37:01.005433
 # ------------------------------------------------------------------------------
 
-# Every push to a branch and every pull request runs what a release runs:
-# ktlint, detekt, source sizes, Android lint, every JVM test and the
-# release build. Nothing is signed, uploaded or released here; tags have
-# their own workflow (release.yml). The instrumented tests need an emulator
-# with a screen lock and stay on the dev PC (docs/development.md).
+# Every push to a branch and every pull request runs packaging/ci/ci.sh, the
+# same script the dev PC runs before pushing: ktlint, detekt, source sizes,
+# Android lint, every JVM test and the release build. Nothing is signed,
+# uploaded or released here; tags have their own workflow (release.yml).
+# The instrumented tests need an emulator with a screen lock and stay on the
+# dev PC (docs/development.md).
 name: check
 
 on:
@@ -38,4 +39,4 @@ jobs:
           java-version: "21"
           cache: gradle
       - name: Check, test and build
-        run: ./gradlew --no-daemon build
+        run: packaging/ci/ci.sh

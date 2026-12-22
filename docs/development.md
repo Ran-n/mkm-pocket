@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/20 01:10:25.375836
++ Revised: 	2026/12/22 12:37:31.097629
 -->
 
 # Development guide
@@ -38,6 +38,7 @@ Windows).
 | `config/` | detekt and Android lint settings |
 | `gradle/libs.versions.toml` | Every dependency and tool version |
 | `packaging/android/sign-release.sh` | Signs a release on the dev PC |
+| `packaging/ci/ci.sh` | The checks every push runs (the check workflow and the dev PC) |
 | `packaging/ci/release-build.sh` | The release workflow's build step |
 | `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
 | `assets/mkm-pocket-icon.svg` | The app icon for the README |
@@ -68,7 +69,9 @@ set up a login and check that the browser opens.
 ## Checks and tests
 
 ```sh
-./gradlew build                        # ktlint, detekt, size checks, lint, unit tests, release build
+bash packaging/ci/ci.sh                # the checks every push runs: run it before pushing (same script as GitHub's check workflow)
+./gradlew build                        # the same as ci.sh, by hand: ktlint, detekt, size checks, lint, unit tests, release build
+./gradlew --stop                       # stops the Gradle daemon that ci.sh leaves warm on the dev PC
 ./gradlew ktlintFormat                 # fix formatting
 ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest    # instrumented tests, on that emulator
 ```
@@ -138,9 +141,10 @@ certificate's SHA-256 is in the README too. Never delete the `.gpg` files.
 
 ## Checks on every push
 
-`.github/workflows/check.yml` runs `./gradlew build` on GitHub for every push
+`.github/workflows/check.yml` runs `packaging/ci/ci.sh` on GitHub for every push
 to a branch and every pull request: ktlint, detekt, source sizes, Android
-lint, every JVM test and the release build. The instrumented tests stay on
+lint, every JVM test and the release build. Run `bash packaging/ci/ci.sh` on the
+dev PC before pushing: it is the same script, and faster there with warm caches. The instrumented tests stay on
 the dev PC. GitLab builds tags only for now (TODO 4), and a tag's GitLab
 pipeline fails with `ci_quota_exceeded` when the month's free minutes are
 used up; releases don't depend on it.
