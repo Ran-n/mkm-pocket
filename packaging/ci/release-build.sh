@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 #+ Authors: 	Ran# <ran.hash@proton.me>
 #+ Created: 	2026/12/01 11:18:08.206453
-#+ Revised: 	2026/12/10 13:59:09.027080
+#+ Revised: 	2026/12/22 12:47:26.850448
 # ------------------------------------------------------------------------------
 
 # The release workflow's build step (GitHub Actions and GitLab CI run the
@@ -21,7 +21,7 @@ tag="${1:?usage: release-build.sh <tag>}"
 version="$(sed -n 's/^mkmPocketVersion=//p' gradle.properties)"
 [ "$tag" = "v$version" ] || { echo "tag $tag doesn't match mkmPocketVersion=$version" >&2; exit 1; }
 
-./gradlew --no-daemon build :tools:sign:installDist
+packaging/ci/ci.sh :tools:sign:installDist
 MKM_POCKET_RELEASE_TARGET="android-universal" ./gradlew --no-daemon :app:assembleRelease
 
 sign_tool="tools/sign/build/install/mkm-pocket-sign/bin/mkm-pocket-sign"
