@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/22 12:47:26.893580
++ Revised: 	2026/12/23 23:20:31.166415
 -->
 
 # Changelog
@@ -13,8 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- The check workflow runs `packaging/ci/ci.sh`, the same script the dev PC runs before pushing, so the local checks and GitHub's can't drift apart
+- The checks are one script, `packaging/ci/ci.sh`, which the dev PC runs before each push; GitHub runs it only for releases, pull requests and by hand
 - The release workflow's build step runs the same `packaging/ci/ci.sh` checks, then the release-only steps (the tag check, the unsigned APK and the notes)
+
+### Removed
+- The GitLab pipeline, which built each tag a second time
 
 ## [0.3.1] - 2026-12-20
 

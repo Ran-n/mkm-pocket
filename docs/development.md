@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/22 12:37:31.097629
++ Revised: 	2026/12/23 23:20:31.602271
 -->
 
 # Development guide
@@ -38,7 +38,7 @@ Windows).
 | `config/` | detekt and Android lint settings |
 | `gradle/libs.versions.toml` | Every dependency and tool version |
 | `packaging/android/sign-release.sh` | Signs a release on the dev PC |
-| `packaging/ci/ci.sh` | The checks every push runs (the check workflow and the dev PC) |
+| `packaging/ci/ci.sh` | The checks before every push (the dev PC), also run by GitHub for pull requests and releases |
 | `packaging/ci/release-build.sh` | The release workflow's build step |
 | `assets/breren-logo.svg` | Breren's original logo (README footer; About draws it from `ui` drawables) |
 | `assets/mkm-pocket-icon.svg` | The app icon for the README |
@@ -69,7 +69,7 @@ set up a login and check that the browser opens.
 ## Checks and tests
 
 ```sh
-bash packaging/ci/ci.sh                # the checks every push runs: run it before pushing (same script as GitHub's check workflow)
+bash packaging/ci/ci.sh                # the checks: run it before every push to main (same script as GitHub's check workflow)
 ./gradlew build                        # the same as ci.sh, by hand: ktlint, detekt, size checks, lint, unit tests, release build
 ./gradlew --stop                       # stops the Gradle daemon that ci.sh leaves warm on the dev PC
 ./gradlew ktlintFormat                 # fix formatting
@@ -141,16 +141,15 @@ certificate's SHA-256 is in the README too. Never delete the `.gpg` files.
 
 ## Checks on every push
 
-`.github/workflows/check.yml` runs `packaging/ci/ci.sh` on GitHub for every push
-to a branch and every pull request: ktlint, detekt, source sizes, Android
-lint, every JVM test and the release build. Run `bash packaging/ci/ci.sh` on the
-dev PC before pushing: it is the same script, and faster there with warm caches. The instrumented tests stay on
-the dev PC. GitLab builds tags only for now (TODO 4), and a tag's GitLab
-pipeline fails with `ci_quota_exceeded` when the month's free minutes are
-used up; releases don't depend on it.
+Run `bash packaging/ci/ci.sh` on the dev PC before every push to `main`: ktlint,
+detekt, source sizes, Android lint, every JVM test and the release build. GitHub
+runs the same script for pull requests (`.github/workflows/check.yml`; by hand,
+`gh workflow run check.yml --ref <branch>`) and in the release workflow, not on
+every push. The instrumented tests stay on the dev PC. GitLab runs nothing: a
+pipeline there only repeated these checks, on 400 free minutes a month.
 
 Workflows name every action by its full commit, never by a tag its owner can
-move, and `.gitlab-ci.yml` its image by digest (`WorkflowPinTest` checks both). To update one, take its latest release and that release's commit:
+move (`WorkflowPinTest` checks it). To update one, take its latest release and that release's commit:
 
 ```sh
 tag=$(gh api repos/actions/checkout/releases/latest --jq .tag_name)

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/20 01:10:24.996175
++ Revised: 	2026/12/23 23:20:31.273527
 -->
 
 # TODO
@@ -29,7 +29,6 @@ Next item number: 5
 
 - [1. Back up the release keys to KeePass and delete the plain copies](#1-back-up-the-release-keys-to-keepass-and-delete-the-plain-copies)
 - [2. Find out how long Cardmarket keeps the app signed in](#2-find-out-how-long-cardmarket-keeps-the-app-signed-in)
-- [4. Check every push and merge request on GitLab too](#4-check-every-push-and-merge-request-on-gitlab-too)
 
 ## Adding an item
 
@@ -173,49 +172,3 @@ without pressing anything.
 ### Done when
 - [ ] Opening the app shows Cardmarket signed in for several days running, with nothing pressed.
 - [ ] A wrong password brings the form back filled and not pressed again within half an hour.
-
-## 4. Check every push and merge request on GitLab too
-
-[Blocking for 1.0]
-
-**Why:** GitHub checks every push and pull request
-(`.github/workflows/check.yml`), but GitLab runs only on a `v*` tag. A
-`check` job could not be run on 2026-12-19: the account's free GitLab compute
-minutes were used up, so the pipelines of v0.2.0, v0.2.1 and v0.3.0 failed
-with `ci_quota_exceeded` before starting (GitHub built those releases). The
-minutes are shared by all the owner's projects and come back on the first of
-the month; they are never bought. One build took about 15 minutes on GitLab
-(v0.1.0). The image is already pinned by digest and checked for JDK 21, and
-the release build was proven in it on GitHub's runner.
-**Goal:** GitLab runs the same checks as GitHub without using up the month's
-minutes.
-
-### Behaviour
-- A push to `main` and every merge request runs `./gradlew --no-daemon build`
-  (ktlint, detekt, source size, Android lint, every JVM test). Other branches
-  are checked on GitHub only, to save minutes.
-- No signing, no APK upload, no release on those runs; a tag keeps `release-build`.
-- Codeberg gets no CI (its runners are FLOSS-only and time-limited).
-
-### Out of scope
-- Instrumented tests in CI (they need an emulator with a screen lock).
-- Paid minutes.
-
-### Implementation
-1. From 2027-01-01, look that minutes are back: GitLab, the user's Usage
-   Quotas page, Pipelines.
-2. `.gitlab-ci.yml`: move the image and the JDK check to a hidden `.jdk21`
-   job both jobs extend, and add a `check` job with
-   `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and
-   `- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH`, running
-   `./gradlew --no-daemon build`.
-3. Prove it on a throwaway branch with a merge request, then delete the branch.
-
-### Tests
-- One green GitLab run for a merge request and one for `main`.
-
-### Docs
-- `docs/development.md`, "Checks on every push": GitLab's part. No changelog line (CI only).
-
-### Done when
-- [ ] A merge request and a push to `main` run `build` on GitLab, and it passes.
