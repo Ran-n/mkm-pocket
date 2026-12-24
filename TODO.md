@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.589686
-+ Revised: 	2026/12/23 23:20:31.273527
++ Revised: 	2026/12/24 09:41:22.943323
 -->
 
 # TODO
@@ -154,6 +154,10 @@ without pressing anything.
 
 ### Implementation
 1. On the phone, update to the version after 0.3.0 and use it for a few days.
+   Started: 0.3.1 installed fresh on 2026-12-21 (an unpinned test run had
+   uninstalled the app on 2026-12-20, so the sign-in was typed in again);
+   the days count from then. Read the phone only, with `adb -s <phone serial>`
+   when an emulator is running too.
 2. With the phone on USB after a sign-in: `adb logcat -d | grep form_filled`.
    `stay_signed_in_box=ticked` means Cardmarket's form has the box and it is
    ticked: a session that still ends is Cardmarket's own limit, and signing
