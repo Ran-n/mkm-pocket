@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.726756
-+ Revised: 	2026/12/20 01:10:25.966133
++ Revised: 	2026/12/24 03:08:34.585709
 -->
 
 # User guide
@@ -177,6 +177,5 @@ The app never logs your username, password, key, codes or cookies.
 ## Help
 
 Report problems as [CONTRIBUTING](../CONTRIBUTING.md#reporting-bugs)
-describes, on [GitHub](https://github.com/Ran-n/mkm-pocket/issues),
-[GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/issues) or
-[Codeberg](https://codeberg.org/Ran-n/mkm-pocket/issues).
+describes, on [GitHub](https://github.com/Ran-n/mkm-pocket/issues) or
+[GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/issues).

@@ -1,7 +1,7 @@
 /*
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 11:18:06.538803
-+ Revised: 	2026/12/10 13:59:03.390935
++ Revised: 	2026/12/24 03:08:34.737927
 */
 
 /*
@@ -60,7 +60,6 @@ data class AboutLinks(
     val source: String = "https://github.com/Ran-n/mkm-pocket",
     val releases: String = "https://github.com/Ran-n/mkm-pocket/releases",
     val gitlabReleases: String = "https://gitlab.com/Ran-n/mkm-pocket/-/releases",
-    val codebergReleases: String = "https://codeberg.org/Ran-n/mkm-pocket/releases",
     val changelog: String = "https://github.com/Ran-n/mkm-pocket/blob/main/CHANGELOG.md",
     val issues: String = "https://github.com/Ran-n/mkm-pocket/issues",
 )

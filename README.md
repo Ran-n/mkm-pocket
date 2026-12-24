@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.356462
-+ Revised: 	2026/12/20 01:10:24.936263
++ Revised: 	2026/12/24 03:08:34.093261
 -->
 
 <div align="center">
@@ -20,7 +20,6 @@ your fingerprint, and signs you in for you.
 
 [![GitHub-releases](assets/badges/github-releases.svg)](https://github.com/Ran-n/mkm-pocket/releases)
 [![GitLab-releases](assets/badges/gitlab-releases.svg)](https://gitlab.com/Ran-n/mkm-pocket/-/releases)
-[![Codeberg-releases](assets/badges/codeberg-releases.svg)](https://codeberg.org/Ran-n/mkm-pocket/releases)
 
 [![Android 9+](assets/badges/android-9.svg)](#download-and-install)
 [![Status: pre-release](assets/badges/status.svg)](CHANGELOG.md)
@@ -70,7 +69,7 @@ at the same time. mkm pocket removes that step.
 
 ## Download and install
 
-mkm pocket is in the [latest release](https://github.com/Ran-n/mkm-pocket/releases/latest), also on [GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/releases) and [Codeberg](https://codeberg.org/Ran-n/mkm-pocket/releases).
+mkm pocket is in the [latest release](https://github.com/Ran-n/mkm-pocket/releases/latest), also on [GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/releases).
 
 | System | File | What it is |
 |---|---|---|
@@ -194,9 +193,8 @@ away). Builds made from source never update themselves.
 <details><summary><b>How do I report a problem?</b></summary>
 
 See [Reporting Bugs](CONTRIBUTING.md#reporting-bugs) and open an issue on
-[GitHub](https://github.com/Ran-n/mkm-pocket/issues),
-[GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/issues) or
-[Codeberg](https://codeberg.org/Ran-n/mkm-pocket/issues). Never put your
+[GitHub](https://github.com/Ran-n/mkm-pocket/issues) or
+[GitLab](https://gitlab.com/Ran-n/mkm-pocket/-/issues). Never put your
 password or authenticator key in an issue.
 
 </details>

@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.396243
-+ Revised: 	2026/12/23 23:20:31.166415
++ Revised: 	2026/12/24 03:08:33.924498
 -->
 
 # Changelog
@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 - The GitLab pipeline, which built each tag a second time
+- Codeberg, from the About screen, the README, the guides and the release steps; mkm pocket is published on GitHub and GitLab only
 
 ## [0.3.1] - 2026-12-20
 

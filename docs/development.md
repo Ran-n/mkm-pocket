@@ -1,7 +1,7 @@
 <!--
 + Authors: 	Ran# <ran.hash@proton.me>
 + Created: 	2026/12/01 10:18:08.693855
-+ Revised: 	2026/12/23 23:20:31.602271
++ Revised: 	2026/12/24 03:08:34.429954
 -->
 
 # Development guide
@@ -19,7 +19,6 @@ How to build, test and release mkm pocket. New here? Read
 |---|---|---|
 | GitHub | `https://github.com/Ran-n/mkm-pocket.git` | `git@github.com:Ran-n/mkm-pocket.git` |
 | GitLab | `https://gitlab.com/Ran-n/mkm-pocket.git` | `git@gitlab.com:Ran-n/mkm-pocket.git` |
-| Codeberg | `https://codeberg.org/Ran-n/mkm-pocket.git` | `git@codeberg.org:Ran-n/mkm-pocket.git` |
 
 You need JDK 21 and the Android SDK (platform 36, build-tools 36); put the
 SDK folder in `local.properties` as `sdk.dir=...` (forward slashes on
@@ -174,5 +173,5 @@ workflow, after reading the release notes of any new major version.
    and `.minisig`.
 4. Delete the draft's `-unsigned` APK and its `.b3` (no unsigned build is
    ever published), attach the three signed files to the GitHub draft and
-   to new GitLab and Codeberg releases, then publish. Phones find the
+   to a new GitLab release, then publish. Phones find the
    release on GitHub and GitLab.
